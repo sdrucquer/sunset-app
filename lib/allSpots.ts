@@ -2,6 +2,7 @@ import { cookies } from "next/headers";
 import { CANDIDATES } from "./candidates";
 import { dbConfigured, sql } from "./db";
 import { mineToSpot, parseMine } from "./mine";
+import { listSpots } from "./lists";
 import { SPOTS, type Spot } from "./spots";
 
 // Spots we researched can gain photos or fixes after they were approved.
@@ -36,11 +37,11 @@ export async function findPublicSpot(id: string): Promise<Spot | undefined> {
   return (await publicSpots()).find((s) => s.id === id);
 }
 
-/** This phone's own private spots. */
+/** Private spots this phone can see: its own, and the ones in shared lists its person is in. */
 export async function mySpots(): Promise<Spot[]> {
-  return parseMine((await cookies()).get("mine")?.value).map(mineToSpot);
+  return [...parseMine((await cookies()).get("mine")?.value).map(mineToSpot), ...(await listSpots())];
 }
 
 export async function findSpot(id: string): Promise<Spot | undefined> {
-  return id.startsWith("mine-") ? (await mySpots()).find((s) => s.id === id) : findPublicSpot(id);
+  return /^(mine|list)-/.test(id) ? (await mySpots()).find((s) => s.id === id) : findPublicSpot(id);
 }

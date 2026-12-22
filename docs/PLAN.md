@@ -43,11 +43,14 @@ What makes it different from other sunset apps: it combines the forecast, the ti
 - Reviews from Google or AllTrails are never copied in. Spots link out to them.
 - Still not built: tree height data, trail maps, a spots map.
 
-## Next up (agreed 22 Dec 2026)
+## Plans, shared lists and friends (built 22 Dec 2026)
 
-1. **Plan page:** turn an invite into a page to drop in an existing group chat: "I'm in", who's coming, when each person should leave from their own home, and an alert if the sky changes.
-2. **Shared lists:** like shared albums, for private spots. Invite by link, members can add, the owner can remove people. Needs a simple sign-in and locations stored on the server, locked to members.
-3. **Friends:** build themselves from people who join your lists or plans. No username search.
+- **No passwords.** A person is a first name plus a random key in an httpOnly cookie (`me`); only the key's hash is stored (`person_keys`). A one-time 8-character code, good for ten minutes, makes another phone the same person and merges what it had joined.
+- **Plan** (`/p/[id]`, made at `/plan/new`): spot, day, note, who's in. Anyone with the link can open it and answer without the app. Each person sees their own leave time; nobody sees anyone else's home area. The owner can change it or call it off.
+- **Shared list** (`/l/[id]`, joined at `/join/[invite]`): private spots stored on the server, readable only by members. Removing someone also changes the invite link.
+- **Friends:** worked out from being in on the same plan or in the same list. No username search. Removing hides both ways.
+- **Private spot in a plan:** its location is copied into the plan and wiped the day after next.
+- **Alerts** (`lib/planAlerts.ts`, same five-minute cron): asked, answered, changed, called off, sky better or worse (once a day at most, 3 points past the line), and 30 minutes before that person's own leave time. A phone with a plan tonight skips the everyday alert.
 
 Decided against: messages and group chats in the app. Everything stays free for now. If anything is ever paid, it would be shared lists, paid by the owner only.
 

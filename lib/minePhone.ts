@@ -20,8 +20,8 @@ export async function saveMine(spots: MineSpot[]): Promise<MineSpot[]> {
 }
 
 /** Asks for the hills to be measured. It carries on by itself; `keepalive` lets the request leave even if the app closes. */
-export async function startHills(spot: MineSpot): Promise<string | null> {
-  const res = await fetch("/api/mine/survey", { method: "POST", keepalive: true, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ spot }) }).catch(() => null);
+export async function startHills(id: string): Promise<string | null> {
+  const res = await fetch("/api/mine/survey", { method: "POST", keepalive: true, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id }) }).catch(() => null);
   if (res?.ok) return null;
   return ((await res?.json().catch(() => null)) as { error?: string } | null)?.error ?? "No connection. Try again when you have signal.";
 }

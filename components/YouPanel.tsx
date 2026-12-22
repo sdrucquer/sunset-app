@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { crew } from "@/lib/crewPhone";
 import { useEffect, useState } from "react";
 
 type LogEntry = { spotName?: string; spotId: string; date: string; rating: string; observedTime?: string };
@@ -49,8 +50,8 @@ export default function YouPanel() {
     <div className="stack" style={{ gap: 10 }}>
       <section className="card stack" style={{ gap: 10 }}>
         <label className="stack" style={{ gap: 6 }}>
-          <span className="note">Your name (shown on invites you send)</span>
-          <input className="field" type="text" value={name} autoComplete="given-name" onChange={(e) => { setName(e.target.value); write("my-name", e.target.value); }} />
+          <span className="note">Your first name, shown on plans and lists</span>
+          <input className="field" type="text" value={name} autoComplete="given-name" onChange={(e) => { setName(e.target.value); write("my-name", e.target.value); }} onBlur={() => { if (name.trim()) void crew("/api/me", { do: "name", name: name.trim() }); }} />
         </label>
         <div className="row" style={{ justifyContent: "space-between", gap: 12 }}>
           <span className="note">{home ? `Home area saved (${home.replace(",", ", ")})` : "Home area: Pottstown (default)"}</span>
@@ -93,12 +94,11 @@ export default function YouPanel() {
 
       <div className="row" style={{ gap: 8 }}>
         <Link href="/feedback" className="btn small ghost" style={{ flex: 1 }}>Send feedback</Link>
-        <Link href="/suggest" className="btn small ghost" style={{ flex: 1 }}>Suggest a spot</Link>
+        <Link href="/suggest" className="btn small ghost" style={{ flex: 1 }}>Add a spot</Link>
       </div>
-      <Link href="/mine" className="quiet-link">Add a private spot from a link</Link>
       <Link href="/review" className="quiet-link">Review spots</Link>
       <Link href="/welcome" className="quiet-link">Run the setup walkthrough again</Link>
-      <p className="foot">Your name, pace and sunset log are kept on this phone only. There are no accounts yet.</p>
+      <p className="foot">Your pace and sunset log stay on this phone. Plans and shared lists are kept on our server for the people in them. There are no passwords.</p>
     </div>
   );
 }

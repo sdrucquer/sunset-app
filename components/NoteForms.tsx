@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { MAX_MINE, type MineSpot } from "@/lib/mine";
 import { startHills, newMineId, readMine, saveMine } from "@/lib/minePhone";
+import { crew } from "@/lib/crewPhone";
 import PinMap, { type Pins } from "./PinMap";
 import { useEffect, useState } from "react";
 
@@ -104,9 +105,12 @@ export function FeedbackForm() {
   );
 }
 
-export function SuggestForm({ startPublic = false }: { startPublic?: boolean }) {
+export function SuggestForm({ lists = [], start }: { lists?: { id: string; name: string }[]; start?: string }) {
   const router = useRouter();
-  const [mine, setMine] = useState(!startPublic);
+  // Who can see it: just this phone, one shared list, or everyone.
+  const [who, setWho] = useState(start ?? "me");
+  const mine = who !== "everyone";
+  const list = lists.find((l) => l.id === who);
   const [by, setBy] = useName();
   const [name, setSpotName] = useState("");
   const [notes, setNotes] = useState("");
@@ -119,10 +123,19 @@ export function SuggestForm({ startPublic = false }: { startPublic?: boolean }) 
 
   async function keepPrivate() {
     if (!pins.view) return setError("Move the map to the spot and tap Stand here first.");
-    const others = readMine();
-    if (others.length >= MAX_MINE) return setError(`You can keep ${MAX_MINE} private spots. Remove one first.`);
     const num = (v: string) => (v.trim() && Number.isFinite(Number(v)) ? Number(v) : undefined);
     const spot: MineSpot = { id: newMineId(), n: name.trim(), v: [pins.view.lat, pins.view.lon], p: pins.park ? [pins.park.lat, pins.park.lon] : undefined, w: num(walk), e: num(early) };
+    if (list) {
+      setBusy("Saving…");
+      const r = await crew("/api/lists", { do: "add-spot", id: list.id, spot });
+      if (r.error || !r.spot) {
+        setBusy("");
+        return setError(r.error ?? "That didn't save. Try again in a minute.");
+      }
+      return router.push(`/spot/${r.spot}`);
+    }
+    const others = readMine();
+    if (others.length >= MAX_MINE) return setError(`You can keep ${MAX_MINE} private spots. Remove one first.`);
     setBusy("Saving…");
     try {
       await saveMine([...others, spot]);
@@ -131,7 +144,7 @@ export function SuggestForm({ startPublic = false }: { startPublic?: boolean }) 
       return setError((e as Error).message);
     }
     // The hills are measured in the background. The spot's own page shows when they're done.
-    void startHills(spot);
+    void startHills(spot.id);
     router.push(`/spot/${spot.id}`);
   }
 
@@ -155,11 +168,12 @@ export function SuggestForm({ startPublic = false }: { startPublic?: boolean }) 
     <div className="stack" style={{ gap: 14 }}>
       <h1 className="display h1">Add a sunset spot</h1>
       <div className="stack" style={{ gap: 6 }}>
-        <div className="seg" role="group" aria-label="Who can see it">
-          <button type="button" aria-pressed={mine} onClick={() => { setMine(true); setError(""); }}>Just me</button>
-          <button type="button" aria-pressed={!mine} onClick={() => { setMine(false); setError(""); }}>Everyone</button>
+        <div className="chips" role="group" aria-label="Who can see it">
+          {[{ id: "me", name: "Just me" }, ...lists, { id: "everyone", name: "Everyone" }].map((x) => (
+            <button key={x.id} type="button" aria-pressed={who === x.id} onClick={() => { setWho(x.id); setError(""); }}>{x.name}</button>
+          ))}
         </div>
-        <p className="note">{mine ? "Only on this phone. Good for your own backyard. We never save where it is." : "Goes to us to check first, then into the app for everyone. Only places anyone can visit, please."}</p>
+        <p className="note">{list ? `Only people in ${list.name} will see it.` : mine ? "Only on this phone. Good for your own backyard. You can share it with a few people later." : "Goes to us to check first, then into the app for everyone. Only places anyone can visit, please."}</p>
       </div>
       <PinMap pins={pins} onChange={setPins} onNamed={(n) => setSpotName((old) => old || n)} />
       <label className="stack" style={{ gap: 6 }}>
@@ -190,7 +204,7 @@ export function SuggestForm({ startPublic = false }: { startPublic?: boolean }) 
         </>
       )}
       {error && <p className="status error" role="alert">{error}</p>}
-      <button type="button" className="btn" onClick={send} disabled={!!busy}>{busy || (mine ? "Save to my phone" : "Send for review")}</button>
+      <button type="button" className="btn" onClick={send} disabled={!!busy}>{busy || (list ? `Add to ${list.name}` : mine ? "Save to my phone" : "Send for review")}</button>
     </div>
   );
 }

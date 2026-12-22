@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { InTime } from "@/components/Countdown";
 import GlowStrip from "@/components/GlowStrip";
 import Lock from "@/components/Lock";
+import PlanRow from "@/components/PlanRow";
 import KeepFresh from "@/components/KeepFresh";
 import Sky from "@/components/Sky";
 import SunSwitch from "@/components/SunSwitch";
@@ -13,7 +14,9 @@ import TestNote from "@/components/TestNote";
 import Waiting from "@/components/Waiting";
 import { readHomeLabel } from "@/lib/home";
 import { loadNext, type When } from "@/lib/next";
+import { me } from "@/lib/people";
 import type { Plan } from "@/lib/plan";
+import { plansOf } from "@/lib/plans";
 import { ampm, clockAp, dayLabel, dayWord, whenQuery } from "@/lib/sun";
 
 export const dynamic = "force-dynamic";
@@ -33,8 +36,13 @@ export default async function NextPage({ searchParams }: { searchParams: Promise
   );
 }
 
+async function myPlans() {
+  const who = await me().catch(() => null);
+  return who ? { who, plans: await plansOf(who).catch(() => []) } : null;
+}
+
 async function NextScreen({ when }: { when: When }) {
-  const [{ now, kind, day, plans, picks, mine, ratings, days, forecast, missed }, homeLabel] = await Promise.all([loadNext(when), readHomeLabel()]);
+  const [{ now, kind, day, plans, picks, mine, ratings, days, forecast, missed }, homeLabel, crew] = await Promise.all([loadNext(when), readHomeLabel(), myPlans()]);
   const tooFar = picks.length > 0 && picks.every(({ plan: p }) => p.driveReal && p.driveMin > 120);
   const word = dayWord(day.date, "long", now);
   const lastLeave = new Date(Math.max(...plans.map((p) => p.leave.getTime())));
@@ -71,6 +79,7 @@ async function NextScreen({ when }: { when: When }) {
       </div>
 
       <main className="body" style={{ gap: 12, paddingTop: 14 }}>
+        {crew?.plans.slice(0, 2).map((p) => <PlanRow key={p.id} plan={p} me={crew.who.id} />)}
         <nav className="days" aria-label="Pick a day">
           {days.map((d) => (
             <Link key={d.date} href={`/?k=${kind}&d=${d.date}`} replace scroll={false} aria-current={d.date === day.date ? "true" : undefined}>
@@ -100,7 +109,7 @@ async function NextScreen({ when }: { when: When }) {
             <Link href="/setup" className="btn small">Fix my home area</Link>
           </div>
         )}
-        {[...picks, ...mine.map((plan) => ({ plan, tag: "Just you" }))].map(({ plan, tag }, i) => {
+        {[...picks, ...mine.map((plan) => ({ plan, tag: plan.spot.tag }))].map(({ plan, tag }, i) => {
           const gone = plan.leave < now;
           const lead = i === 0 && !gone;
           const rating = ratings[plan.spot.id];

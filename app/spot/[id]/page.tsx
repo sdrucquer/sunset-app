@@ -10,6 +10,8 @@ import Sky from "@/components/Sky";
 import Skyline from "@/components/Skyline";
 import TestNote from "@/components/TestNote";
 import { readHomeLabel } from "@/lib/home";
+import { myLists } from "@/lib/lists";
+import { me } from "@/lib/people";
 import { loadSpotPlan, rateSpot, type When } from "@/lib/next";
 import { POST_WORDS, readPosts } from "@/lib/posts";
 import { ampm, clockAp, dayLabel, dayWord, whenQuery } from "@/lib/sun";
@@ -24,6 +26,9 @@ export default async function SpotPage({ params, searchParams }: { params: Promi
   if (!data) notFound();
   const { plan, spot, day } = data;
   const [homeLabel, rating, posts] = await Promise.all([readHomeLabel(), rateSpot(plan, day, now), spot.private ? [] : readPosts(spot.id)]);
+  const [who, lists] = spot.id.startsWith("list-") ? await Promise.all([me(), myLists()]) : [null, []];
+  const list = lists.find((l) => l.spots.some((x) => x.id === spot.id));
+  const inList = list?.spots.find((x) => x.id === spot.id);
   const sunset = plan.kind === "sunset";
   const photos = posts.filter((p) => p.hasPhoto);
   const reviews = posts.filter((p) => p.words || p.rating);
@@ -81,14 +86,14 @@ export default async function SpotPage({ params, searchParams }: { params: Promi
         <div className="stack" style={{ gap: 10 }}>
           <div className="row" style={{ gap: 10 }}>
             <Link href={over ? "/" : `/leave/${spot.id}${q}`} className="btn" style={{ flex: 1 }}>{over ? "See the next one" : "I’m going"}</Link>
-            {!spot.private && <Link href={`/share${q}&spot=${spot.id}`} className="btn ghost" style={{ width: "auto", fontSize: 15 }}>Invite</Link>}
+            <Link href={over ? `/plan/new?spot=${spot.id}&k=${day.kind}` : `/plan/new${q}&spot=${spot.id}`} className="btn ghost" style={{ width: "auto", fontSize: 15 }}>Invite</Link>
           </div>
           <p className="note" style={{ textAlign: "center", color: sunset && spot.accessOk ? undefined : "#FFC56B" }}>{sunset ? spot.access : spot.sunrise.note}</p>
         </div>
 
         <p className="sub">{spot.blurb}</p>
 
-        {spot.private ? <MineTools id={spot.id} name={spot.name} hillsDone={plan.horizon != null} /> : <section className="stack" style={{ gap: 12 }}>
+        {spot.private ? <MineTools id={spot.id} name={spot.name} hillsDone={plan.horizon != null} list={list && inList ? { id: list.id, name: list.name, canRemove: inList.mine || list.owner === who?.id } : undefined} /> : <section className="stack" style={{ gap: 12 }}>
           <div className="row" style={{ justifyContent: "space-between" }}>
             <h2 className="h2">Photos and reviews</h2>
             {posts.length > 0 && <Link href={`/spot/${spot.id}/add`} style={{ display: "flex", alignItems: "center", minHeight: 44, fontSize: 14, fontWeight: 600, textDecoration: "none" }}>Add yours</Link>}

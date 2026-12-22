@@ -87,6 +87,21 @@ export function ensureSchema(): Promise<void> {
         logged_at timestamptz not null default now(),
         primary key (sunset_date, home_lat, home_lon)
       )`;
+      // People, plans, shared lists. A person is a first name and a scrambled key kept on their phone.
+      await q`create table if not exists people (id text primary key, name text not null, created_at timestamptz not null default now())`;
+      await q`create table if not exists person_keys (key_hash text primary key, person_id text not null, created_at timestamptz not null default now())`;
+      await q`create table if not exists move_codes (code_hash text primary key, person_id text not null, expires_at timestamptz not null)`;
+      await q`create table if not exists hidden_friends (person_id text not null, friend_id text not null, primary key (person_id, friend_id))`;
+      await q`create table if not exists plans (id text primary key, owner text not null, spot_id text not null, spot_name text not null, spot_data text, kind text not null, date text not null, note text, status text not null default 'on', told_level text, told_on text, created_at timestamptz not null default now())`;
+      await q`create table if not exists plan_people (plan_id text not null, person_id text not null, answer text not null, updated_at timestamptz not null default now(), primary key (plan_id, person_id))`;
+      await q`create table if not exists plan_alerts_sent (plan_id text not null, endpoint text not null, date text not null, primary key (plan_id, endpoint, date))`;
+      await q`create table if not exists lists (id text primary key, name text not null, owner text not null, invite text not null unique, created_at timestamptz not null default now())`;
+      await q`create table if not exists list_people (list_id text not null, person_id text not null, joined_at timestamptz not null default now(), primary key (list_id, person_id))`;
+      await q`create table if not exists list_spots (id text primary key, list_id text not null, data text not null, added_by text not null, created_at timestamptz not null default now())`;
+      await q`alter table push_subscriptions add column if not exists person_id text`;
+      await q`create index if not exists plan_people_person on plan_people (person_id)`;
+      await q`create index if not exists list_people_person on list_people (person_id)`;
+      await q`create index if not exists list_spots_list on list_spots (list_id)`;
     })().catch((err) => {
       schemaReady = null;
       throw err;

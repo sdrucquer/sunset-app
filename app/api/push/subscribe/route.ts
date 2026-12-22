@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { me } from "@/lib/people";
 import { dbConfigured, ensureSchema, sql } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
@@ -37,9 +38,11 @@ export async function POST(req: Request) {
   const minQuality = QUALITIES.includes(body.minQuality ?? "") ? (body.minQuality as string) : "average";
   try {
     await ensureSchema();
+    // If this phone has a name, its plans' alerts come here too.
+    const who = await me();
     await sql()`
-      insert into push_subscriptions (endpoint, p256dh, auth, home_lat, home_lon, min_quality, sunrise)
-      values (${endpoint}, ${p256dh}, ${auth}, ${homeLat}, ${homeLon}, ${minQuality}, ${body.sunrise === true})
+      insert into push_subscriptions (endpoint, p256dh, auth, home_lat, home_lon, min_quality, sunrise, person_id)
+      values (${endpoint}, ${p256dh}, ${auth}, ${homeLat}, ${homeLon}, ${minQuality}, ${body.sunrise === true}, ${who?.id ?? null})
       on conflict (endpoint) do update set
         p256dh = excluded.p256dh,
         auth = excluded.auth,
@@ -47,6 +50,7 @@ export async function POST(req: Request) {
         home_lon = coalesce(excluded.home_lon, push_subscriptions.home_lon),
         min_quality = excluded.min_quality,
         sunrise = excluded.sunrise,
+        person_id = coalesce(excluded.person_id, push_subscriptions.person_id),
         updated_at = now()`;
     return NextResponse.json({ ok: true });
   } catch {

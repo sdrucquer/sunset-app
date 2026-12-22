@@ -5,6 +5,7 @@ import { sendPush } from "@/lib/push";
 import { addDays, clockAp, parseHome, sunDay, todayYmd, TZ } from "@/lib/sun";
 import { plansFor, rateSpot } from "@/lib/next";
 import { choosePicks } from "@/lib/picks";
+import { planAlerts } from "@/lib/planAlerts";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 120;
@@ -45,8 +46,11 @@ export async function GET(req: Request) {
     return { sun, forecast, plan };
   }
 
-  let sent = 0;
-  for (const s of subs) {
+  const plans = await planAlerts(now).catch((e) => (console.error("plan alerts", e), { sent: 0, busy: new Set<string>() }));
+  let sent = plans.sent;
+  const hour = Number(new Intl.DateTimeFormat("en-US", { timeZone: TZ, hour: "numeric", hourCycle: "h23" }).format(now));
+  // Everyday sunset alerts only matter from midday. Anyone with a plan tonight gets that plan's alert instead.
+  for (const s of hour >= 12 ? subs.filter((x) => !plans.busy.has(x.endpoint as string)) : []) {
     const homeKey = s.home_lat != null && s.home_lon != null ? `${s.home_lat},${s.home_lon}` : "";
     if (!byHome.has(homeKey)) byHome.set(homeKey, await work(homeKey));
     const t = byHome.get(homeKey);
@@ -64,7 +68,6 @@ export async function GET(req: Request) {
   }
 
   // Sunrises, for people who asked: one message around eight the evening before.
-  const hour = Number(new Intl.DateTimeFormat("en-US", { timeZone: TZ, hour: "numeric", hourCycle: "h23" }).format(now));
   if (hour === 20) {
     for (const s of subs.filter((x) => x.sunrise)) {
       const home = parseHome(s.home_lat != null && s.home_lon != null ? `${s.home_lat},${s.home_lon}` : "");

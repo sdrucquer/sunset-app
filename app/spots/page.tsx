@@ -53,7 +53,7 @@ async function SpotList({ query }: { query: When & { f?: string } }) {
             );
           })}
         </div>
-        {shown.length === 0 && <p className="sub">{f === "mine" ? "No private spots yet. Add one, like your own backyard, and only you will see it." : "No spots match that yet. Try another filter, or add one you know."}</p>}
+        {shown.length === 0 && <p className="sub">{f === "mine" ? "No private spots yet. Add one, like your own backyard. Keep it to yourself or share it with a few people." : "No spots match that yet. Try another filter, or add one you know."}</p>}
         {shown.map((p) => (
           <Link key={p.spot.id} href={`/spot/${p.spot.id}${whenQuery(day)}`} className="card row" style={{ gap: 12, padding: 10, color: "#FFF4E6", textDecoration: "none" }}>
             <span className="thumb" style={p.spot.photo ? { backgroundImage: `url("${p.spot.photo.src}")` } : undefined} />
@@ -63,7 +63,7 @@ async function SpotList({ query }: { query: When & { f?: string } }) {
               <span className="note">
                 {p.driveMin} min drive · {p.hikeMin} min {p.spot.walkWord}
               </span>
-              <span className="note" style={{ color: open(p) || p.spot.private ? "#C9B8CF" : "#FFC56B" }}>Leave by {clockAp(p.leave)} · {p.spot.private ? "just you" : open(p) ? `open at ${kind}` : "check hours"}</span>
+              <span className="note" style={{ color: open(p) || p.spot.private ? "#C9B8CF" : "#FFC56B" }}>Leave by {clockAp(p.leave)} · {p.spot.private ? (p.spot.tag === "Just you" ? "just you" : p.spot.tag) : open(p) ? `open at ${kind}` : "check hours"}</span>
             </span>
           </Link>
         ))}

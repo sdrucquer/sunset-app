@@ -26,7 +26,7 @@ export default function AcceptMine() {
     if (others.length >= MAX_MINE) return setError(`You can keep ${MAX_MINE} private spots. Remove one first.`);
     try {
       await saveMine([...others, spot]);
-      void startHills(spot);
+      void startHills(spot.id);
       router.replace(`/spot/${spot.id}`);
     } catch (e) {
       setError((e as Error).message);
@@ -41,7 +41,7 @@ export default function AcceptMine() {
           <h1 className="display h1">Add {spot.n} to this phone?</h1>
           <p className="sub">Someone shared their private spot with you. It&rsquo;ll show in your app next to the others, and nobody else can see it.</p>
           <button type="button" className="btn" onClick={add}>Add it</button>
-          <p className="note">On iPhone, links open in Safari, not in the app on your Home Screen. If the spot doesn&rsquo;t show there, copy the link, then in the app go to You, then &ldquo;Add a private spot from a link&rdquo;.</p>
+          <p className="note">On iPhone, links open in Safari, not in the app on your Home Screen. If the spot doesn&rsquo;t show there, copy the link, then in the app go to You, then &ldquo;I have a link or a code&rdquo;.</p>
         </>
       ) : (
         <>
