@@ -17,6 +17,7 @@ export default async function TonightPage() {
   // First visit on this phone: walk through setup before showing anything else.
   if (!(await cookies()).get("onboarded")) redirect("/welcome");
   const [{ sun, forecast, plans }, homeLabel] = await Promise.all([loadTonight(), readHomeLabel()]);
+  const tooFar = plans.every((p) => p.driveReal && p.driveMin > 120);
   const when = sun.isTomorrow ? "Tomorrow" : "Tonight";
 
   return (
@@ -51,6 +52,13 @@ export default async function TonightPage() {
             Drive times from {homeLabel} · <Link href="/setup">Change</Link>
           </p>
         </div>
+        {tooFar && (
+          <div className="card stack" style={{ gap: 8, borderColor: "#FFC56B" }} role="alert">
+            <strong style={{ fontSize: 15 }}>Your home area looks a long way from our spots.</strong>
+            <span className="note">It&rsquo;s set {homeLabel}, more than two hours&rsquo; drive from every spot we cover so far, so the times below won&rsquo;t make sense. The address may have matched the wrong town.</span>
+            <Link href="/setup" className="btn small">Fix my home area</Link>
+          </div>
+        )}
         {plans.map((plan, i) => (
           <Link key={plan.spot.id} href={`/spot/${plan.spot.id}`} className={`card pick${i === 0 ? " lead" : ""}`}>
             <span className="pick-main">
