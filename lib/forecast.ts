@@ -48,9 +48,9 @@ function band(x: number, zeroLo: number, lo: number, hi: number, zeroHi: number)
 }
 
 export function levelFor(score: number): { level: Level; word: string } {
-  if (score >= 75) return { level: "magic", word: "Magic" };
-  if (score >= 55) return { level: "great", word: "Great" };
-  if (score >= 32) return { level: "good", word: "Good" };
+  if (score >= 85) return { level: "magic", word: "Magic" };
+  if (score >= 65) return { level: "great", word: "Great" };
+  if (score >= 40) return { level: "good", word: "Good" };
   return { level: "dud", word: "Dud" };
 }
 
@@ -81,13 +81,14 @@ export async function getForecast(at: LatLon, sunset: Date): Promise<Forecast | 
   const aod = k >= 0 ? num(air!.hourly, "aerosol_optical_depth", k) : null;
 
   const canvasCover = Math.min(100, high * 0.6 + mid * 0.8);
-  // A solid sheet of high cloud is less reliable than broken cloud, so it scores a little lower.
-  const canvas = band(canvasCover, 0, 25, 65, 100) * (high > 90 && mid < 10 ? 0.75 : 1);
+  // The best skies have cloud at more than one height. One layer alone, or a solid sheet of high cloud, scores lower.
+  const layered = high >= 15 && mid >= 10;
+  const canvas = band(canvasCover, 0, 30, 65, 100) * (high > 90 && mid < 10 ? 0.6 : layered ? 1 : 0.6);
   const blockLocal = 1 - band(low, -1, 0, 25, 80);
   const westBlockCover = westLow == null ? low : Math.min(100, westLow + (westMid ?? 0) * 0.3);
   const gap = band(westBlockCover, -1, 0, 30, 85);
   const dry = 1 - Math.min(1, rain / 70);
-  const clarity = (aod == null ? 0.7 : band(aod, -0.2, 0.05, 0.25, 0.7)) * 0.6 + band(humidity, 0, 20, 75, 100) * 0.2 + Math.min(1, visKm / 15) * 0.2;
+  const clarity = (aod == null ? 0.7 : band(aod, -0.2, 0.05, 0.25, 0.7)) * 0.5 + band(humidity, 0, 20, 60, 95) * 0.3 + Math.min(1, visKm / 20) * 0.2;
 
   const factors: Factor[] = [
     {
@@ -96,7 +97,7 @@ export async function getForecast(at: LatLon, sunset: Date): Promise<Forecast | 
       value: `${Math.round(high)}% high · ${Math.round(mid)}% mid`,
       points: Math.round(canvas * 35),
       max: 35,
-      note: canvasCover < 10 ? "Almost no high cloud. A clean, simple sunset with little colour overhead." : canvasCover > 85 ? "A thick deck. Colour only if it breaks." : "Mid and high cloud is what lights up pink and orange.",
+      note: canvasCover < 10 ? "Almost no high cloud. A clean, simple sunset with little colour overhead." : canvasCover > 85 ? "A thick deck. Colour only if it breaks." : layered ? "Cloud at two heights: the mix that lights up pink and orange." : "Some cloud to catch colour, but only at one height.",
     },
     {
       key: "gap",

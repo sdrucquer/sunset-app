@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE),
   title: "Sunset",
   description: "Know when to leave to catch a good sunset nearby.",
-  appleWebApp: { capable: true, title: "Sunset", statusBarStyle: "black-translucent" },
+  appleWebApp: { capable: true, title: "Sunset", statusBarStyle: "black" },
   icons: { icon: "/icon-192.png", apple: "/apple-touch-icon.png" },
 };
 
