@@ -7,6 +7,7 @@ Read `docs/PLAN.md` first. It holds the goal, the decisions already made and the
 - Plain, friendly wording in the app. The audience is people who want to get outside, not photographers.
 - Never present placeholder numbers as real. While `lib/spots.ts` holds sample values, every screen keeps the test-build note (`components/TestNote.tsx`).
 - The family's own house is a private test spot. Never add it to the public spot list, and never commit its address or coordinates.
+- Private spots stay on the person's phone. Never write their name or location to the database or logs.
 - Home areas are stored rounded to about a kilometre. Do not store exact user locations.
 - No secrets in the repo or in chat. Vercel holds environment variables; the app generates its own push keys.
 - Alerts must come from the server. A web app cannot schedule its own notifications or track location in the background.

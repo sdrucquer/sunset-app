@@ -38,7 +38,18 @@ What makes it different from other sunset apps: it combines the forecast, the ti
 - Sharing: the app itself (`/share`) or an invite to a spot, with an editable message and a picture.
 - Sunrise alerts are opt-in and go out around 8 pm the evening before.
 - Free public services in use: Open-Meteo (weather, air quality), Open Topo Data (elevation), OSRM demo router (driving), FOSSGIS foot router, Nominatim. Fine for a beta; need paid or self-hosted replacements before a public launch.
-- Still not built: tree height data, trail maps, a spots map, a moderation screen.
+- Private spots ("Just me" when adding a spot): the list lives on the person's phone (cookie plus browser copy). The server works out times and forgets the location. The kept hills carry no coordinates. "Send to family" makes a link; the person gets their own copy, which can't be taken back.
+- Review page (`/review`, linked from You): first visitor sets the passcode. Shows spots people sent in and the screened candidates in `lib/candidates.json`. Approved spots go live without a deploy (`approved_spots` table). Delete the "review" row in `app_config` to reset the passcode.
+- Reviews from Google or AllTrails are never copied in. Spots link out to them.
+- Still not built: tree height data, trail maps, a spots map.
+
+## Next up (agreed 22 Dec 2026)
+
+1. **Plan page:** turn an invite into a page to drop in an existing group chat: "I'm in", who's coming, when each person should leave from their own home, and an alert if the sky changes.
+2. **Shared lists:** like shared albums, for private spots. Invite by link, members can add, the owner can remove people. Needs a simple sign-in and locations stored on the server, locked to members.
+3. **Friends:** build themselves from people who join your lists or plans. No username search.
+
+Decided against: messages and group chats in the app. Everything stays free for now. If anything is ever paid, it would be shared lists, paid by the owner only.
 
 ## Needed from the person who knows the spots
 
