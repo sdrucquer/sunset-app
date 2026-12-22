@@ -1,0 +1,62 @@
+import { NextResponse } from "next/server";
+import { dbConfigured, ensureSchema, sql } from "@/lib/db";
+import { getForecast, type Level } from "@/lib/forecast";
+import { planFor } from "@/lib/plan";
+import { sendPush } from "@/lib/push";
+import { SPOTS } from "@/lib/spots";
+import { nextSunDay, parseHome } from "@/lib/sun";
+
+export const dynamic = "force-dynamic";
+export const maxDuration = 120;
+
+// Runs every five minutes (see vercel.json). For each phone signed up for alerts it
+// works out tonight's first pick and sends one alert about 30 minutes before the
+// time to leave, if the forecast is good enough for that person's setting.
+const RANK: Record<Level, number> = { bad: 0, good: 1, better: 2, best: 3 };
+const NEEDED: Record<string, number> = { any: 0, average: 1, great: 3 };
+const LEAD_MIN = 30;
+const WINDOW_MIN = 6;
+
+export async function GET(req: Request) {
+  // Vercel sends this header on scheduled runs when CRON_SECRET is set.
+  const secret = process.env.CRON_SECRET;
+  if (secret && req.headers.get("authorization") !== `Bearer ${secret}`) return NextResponse.json({ error: "Not allowed." }, { status: 401 });
+  if (!dbConfigured()) return NextResponse.json({ ok: true, skipped: "no database" });
+  await ensureSchema();
+  const q = sql();
+  const subs = await q`select endpoint, p256dh, auth, home_lat, home_lon, min_quality from push_subscriptions`;
+  const now = new Date();
+  const byHome = new Map<string, Awaited<ReturnType<typeof work>>>();
+
+  async function work(homeKey: string) {
+    const home = parseHome(homeKey);
+    const sun = nextSunDay(home, now);
+    if (sun.isTomorrow) return null;
+    const [forecast, plan] = await Promise.all([getForecast(home, sun.sunset), planFor(SPOTS[0], sun, home)]);
+    if (forecast) {
+      await q`insert into forecast_log (sunset_date, home_lat, home_lon, score, level, factors)
+        values (${sun.date}, ${home.lat}, ${home.lon}, ${forecast.score}, ${forecast.level}, ${JSON.stringify(forecast.factors)})
+        on conflict (sunset_date, home_lat, home_lon) do update set score = excluded.score, level = excluded.level, factors = excluded.factors, logged_at = now()`;
+    }
+    return { sun, forecast, plan };
+  }
+
+  let sent = 0;
+  for (const s of subs) {
+    const homeKey = s.home_lat != null && s.home_lon != null ? `${s.home_lat},${s.home_lon}` : "";
+    if (!byHome.has(homeKey)) byHome.set(homeKey, await work(homeKey));
+    const t = byHome.get(homeKey);
+    if (!t || !t.forecast) continue;
+    const minutesToLeave = (t.plan.leave.getTime() - now.getTime()) / 60000;
+    if (minutesToLeave > LEAD_MIN || minutesToLeave <= LEAD_MIN - WINDOW_MIN) continue;
+    if (RANK[t.forecast.level] < (NEEDED[s.min_quality as string] ?? 1)) continue;
+    const claimed = await q`insert into alerts_sent (endpoint, sunset_date, spot_id, level) values (${s.endpoint}, ${t.sun.date}, ${t.plan.spot.id}, ${t.forecast.level}) on conflict do nothing returning endpoint`;
+    if (claimed.length === 0) continue;
+    const ok = await sendPush(
+      { endpoint: s.endpoint as string, p256dh: s.p256dh as string, auth: s.auth as string },
+      { title: `Sunset tonight: ${t.forecast.word}`, body: `${t.forecast.headline} Leave by ${t.plan.leaveStr} for ${t.plan.spot.name}. Two more picks inside.`, url: "/" },
+    ).catch(() => false);
+    if (ok) sent++;
+  }
+  return NextResponse.json({ ok: true, phones: subs.length, sent });
+}

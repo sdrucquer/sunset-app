@@ -62,6 +62,24 @@ export function ensureSchema(): Promise<void> {
         status text not null default 'new',
         created_at timestamptz not null default now()
       )`;
+      await q`create table if not exists alerts_sent (
+        endpoint text not null,
+        sunset_date date not null,
+        spot_id text not null,
+        level text not null,
+        sent_at timestamptz not null default now(),
+        primary key (endpoint, sunset_date)
+      )`;
+      await q`create table if not exists forecast_log (
+        sunset_date date not null,
+        home_lat double precision not null,
+        home_lon double precision not null,
+        score integer not null,
+        level text not null,
+        factors text not null,
+        logged_at timestamptz not null default now(),
+        primary key (sunset_date, home_lat, home_lon)
+      )`;
     })().catch((err) => {
       schemaReady = null;
       throw err;
