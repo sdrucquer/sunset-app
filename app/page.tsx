@@ -22,7 +22,7 @@ export default async function TonightPage() {
 
   return (
     <>
-      <div className="hero" style={{ height: 264 }}>
+      <div className="hero" style={{ height: "calc(264px + env(safe-area-inset-top))" }}>
         <Sky height={264} mood="tonight" label="Sunset sky with the sun meeting a ridge" />
         <div className="hero-text stack" style={{ gap: 8, top: "calc(38px + env(safe-area-inset-top))" }}>
           <span className="label" style={{ color: "#E2D2E8" }}>

@@ -15,7 +15,8 @@ export default function Sky({ height, mood = "tonight", label }: Props) {
   const h = height;
   const colours = mood === "dusk" ? DUSK : BANDS;
   // Band tops as fractions of the height, tightening toward the horizon.
-  const tops = mood === "dusk" ? [0, 0.44, 0.65, 0.79, 0.87, 0.93] : [0, 0.32, 0.5, 0.64, 0.75, 0.83, 0.89];
+  // The top band is deep enough to run behind the phone's clock and the headline without a seam between them.
+  const tops = mood === "dusk" ? [0, 0.44, 0.65, 0.79, 0.87, 0.93] : [0, 0.52, 0.63, 0.72, 0.8, 0.86, 0.91];
   const ridgeFar = `M0 ${h - 34} L52 ${h - 52} L112 ${h - 40} L170 ${h - 64} L226 ${h - 46} L280 ${h - 60} L336 ${h - 42} L390 ${h - 56} L390 ${h} L0 ${h}Z`;
   const ridgeNear = `M0 ${h - 10} L70 ${h - 28} L130 ${h - 16} L196 ${h - 36} L250 ${h - 20} L312 ${h - 32} L390 ${h - 14} L390 ${h} L0 ${h}Z`;
   return (
