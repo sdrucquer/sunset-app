@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import BackLink from "@/components/BackLink";
 import InviteButton from "@/components/InviteButton";
+import Skyline from "@/components/Skyline";
 import TestNote from "@/components/TestNote";
 import { readHomeLabel } from "@/lib/home";
 import { loadSpotPlan } from "@/lib/tonight";
@@ -34,16 +35,7 @@ export default async function SpotPage({ params }: { params: Promise<{ id: strin
         </div>
 
         <section className="card stack" style={{ gap: 10, borderColor: "transparent" }} aria-label="When the sun disappears here">
-          <svg viewBox="0 0 314 84" role="img" aria-label="The sun meets the skyline before the official sunset" style={{ display: "block", width: "100%", borderRadius: 10 }}>
-            <rect width="314" height="30" fill="#4A2260" />
-            <rect y="30" width="314" height="18" fill="#872C62" />
-            <rect y="48" width="314" height="14" fill="#EC683B" />
-            <rect y="62" width="314" height="22" fill="#FFC56B" />
-            <path d="M118 8 L182 46" fill="none" stroke="#FFF4E6" strokeWidth="1.5" strokeDasharray="1 6" strokeLinecap="round" />
-            <circle cx="190" cy="51" r="10" fill="#FFF0CF" />
-            <path d="M0 68 L48 58 L100 66 L152 46 L204 62 L256 52 L314 64 L314 84 L0 84Z" fill="#3A2350" />
-            <circle cx="230" cy="77" r="7" fill="none" stroke="#FFF4E6" strokeWidth="1.5" strokeDasharray="2 3" />
-          </svg>
+          {plan.horizon && <Skyline horizon={plan.horizon} at={spot.view} sunset={plan.sunset} hidden={plan.ridge} trees={spot.treeAllowanceDeg} />}
           <div className="row" style={{ gap: 16, fontSize: 13 }}>
             <span>
               <strong className="gold">{plan.ridgeStr}</strong> here
@@ -55,6 +47,15 @@ export default async function SpotPage({ params }: { params: Promise<{ id: strin
               ? `The skyline to the ${plan.sunDirection} hides the sun about ${plan.earlyMin} minutes early. The times below allow for it.`
               : `The view to the ${plan.sunDirection} is open, so the sun sets here at about the official time.`}
           </p>
+          {plan.horizon && (
+            <p className="note">
+              Solid shape: the real hills, from elevation data. Dashed line: our guess for trees.
+              {plan.earlyHillsMin != null && ` Hills alone hide it ${plan.earlyHillsMin} min early; trees bring that to ${plan.earlyMin}.`}
+            </p>
+          )}
+          {plan.earlyReal && plan.earlyMin >= 35 && (
+            <p className="note" style={{ color: "#FFC56B" }}>That&rsquo;s unusually early, so we may have the wrong standing point. Treat this time as rough until someone checks it.</p>
+          )}
         </section>
 
         <ol className="timeline">

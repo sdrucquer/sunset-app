@@ -1,6 +1,6 @@
-import { buildHorizon, compass, sunHiddenTime } from "./horizon";
+import { buildHorizon, compass, sunHiddenTime, type Horizon } from "./horizon";
 import { SETTLE_MIN, type Spot } from "./spots";
-import { clock, type Home, type SunDay } from "./sun";
+import { clock, nextSunDay, type Home, type SunDay } from "./sun";
 import { driveMinutes, walkMinutes } from "./travel";
 
 const MIN = 60 * 1000;
@@ -16,6 +16,9 @@ export type Plan = {
   hikeReal: boolean;
   earlyMin: number;
   earlyReal: boolean;
+  /** Minutes early from the hills alone, before the guess for trees. */
+  earlyHillsMin: number | null;
+  horizon: Horizon | null;
   terrainDeg: number | null;
   skylineDeg: number | null;
   sunDirection: string;
@@ -43,11 +46,14 @@ export const PACES: Record<string, number> = { easy: 1.25, average: 1, quick: 0.
  */
 export async function planFor(spot: Spot, sun: SunDay, home: Home, pace = 1): Promise<Plan> {
   const [drive, walk, horizon] = await Promise.all([driveMinutes(home, spot.park), walkMinutes(spot.park, spot.view, pace), buildHorizon(spot.view)]);
-  const hidden = horizon ? sunHiddenTime(horizon, spot.view, sun.sunset, spot.treeAllowanceDeg) : null;
+  // Official sunset where you'll be standing, not at home.
+  const sunset = nextSunDay(spot.view, new Date(), sun.date).sunset;
+  const hidden = horizon ? sunHiddenTime(horizon, spot.view, sunset, spot.treeAllowanceDeg) : null;
+  const hills = horizon ? sunHiddenTime(horizon, spot.view, sunset, 0) : null;
   const earlyMin = hidden ? hidden.minutesEarly : spot.fallbackEarlyMin;
   const driveMin = drive ? drive.minutes : spot.fallbackDriveMin;
   const hikeMin = walk ? walk.minutes : Math.round(spot.fallbackHikeMin * pace);
-  const ridge = new Date(sun.sunset.getTime() - earlyMin * MIN);
+  const ridge = new Date(sunset.getTime() - earlyMin * MIN);
   const atView = new Date(ridge.getTime() - SETTLE_MIN * MIN);
   const park = new Date(atView.getTime() - hikeMin * MIN);
   const leave = new Date(park.getTime() - driveMin * MIN);
@@ -62,6 +68,8 @@ export async function planFor(spot: Spot, sun: SunDay, home: Home, pace = 1): Pr
     hikeReal: Boolean(walk?.measured),
     earlyMin,
     earlyReal: Boolean(hidden),
+    earlyHillsMin: hills?.minutesEarly ?? null,
+    horizon,
     terrainDeg: hidden?.terrainDeg ?? null,
     skylineDeg: hidden?.skylineDeg ?? null,
     sunDirection: hidden ? compass(hidden.azimuth) : "west",
@@ -69,13 +77,13 @@ export async function planFor(spot: Spot, sun: SunDay, home: Home, pace = 1): Pr
     park,
     atView,
     ridge,
-    sunset: sun.sunset,
+    sunset,
     dark: sun.dark,
     leaveStr: clock(leave),
     parkStr: clock(park),
     atViewStr: clock(atView),
     ridgeStr: clock(ridge),
-    sunsetStr: clock(sun.sunset),
+    sunsetStr: clock(sunset),
     darkStr: clock(sun.dark),
     allReal: Boolean(drive) && Boolean(hidden) && (Boolean(walk?.measured) || spot.park.lat === spot.view.lat),
   };

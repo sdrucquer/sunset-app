@@ -67,7 +67,7 @@ export async function buildHorizon(eye: LatLon): Promise<Horizon | null> {
   return { fromAz: FROM_AZ, stepAz: STEP_AZ, angles, eyeElevation: Math.round(eyeElevation) };
 }
 
-function horizonAt(h: Horizon, az: number): number {
+export function horizonAt(h: Horizon, az: number): number {
   const x = (az - h.fromAz) / h.stepAz;
   if (x <= 0) return h.angles[0];
   if (x >= h.angles.length - 1) return h.angles[h.angles.length - 1];

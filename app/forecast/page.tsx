@@ -37,7 +37,7 @@ export default async function ForecastPage() {
               <strong style={{ fontSize: 15 }}>Two forecasts, averaged</strong>
               <div className="kv"><span>Our score</span><span>{f.ours}</span></div>
               <div className="kv"><span>Sunsethue</span><span>{f.sunsethue}</span></div>
-              {Math.abs(f.ours - f.sunsethue) >= 25 && <span className="note" style={{ color: "#FFC56B" }}>These two disagree by a lot tonight, so treat the rating as uncertain.</span>}
+              {Math.abs(f.ours - f.sunsethue) >= 25 && <span className="note" style={{ color: "#FFC56B" }}>These two disagree by a lot, so treat the rating as uncertain.</span>}
             </section>
           )}
           {f.factors.map((x) => (

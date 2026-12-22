@@ -16,7 +16,7 @@ const LEVELS = ["dud", "good", "great", "magic"] as const;
 export default async function TonightPage() {
   // First visit on this phone: walk through setup before showing anything else.
   if (!(await cookies()).get("onboarded")) redirect("/welcome");
-  const [{ sun, forecast, plans }, homeLabel] = await Promise.all([loadTonight(), readHomeLabel()]);
+  const [{ sun, forecast, plans, outlook }, homeLabel] = await Promise.all([loadTonight(), readHomeLabel()]);
   const tooFar = plans.every((p) => p.driveReal && p.driveMin > 120);
   const when = sun.isTomorrow ? "Tomorrow" : "Tonight";
 
@@ -75,6 +75,14 @@ export default async function TonightPage() {
             </span>
           </Link>
         ))}
+        {outlook.length > 0 && (
+          <section className="card stack" style={{ gap: 8, borderColor: "transparent" }} aria-label="Coming up">
+            <span className="label" style={{ fontSize: 11 }}>Coming up</span>
+            {outlook.map((o) => (
+              <div key={o.date} className="kv"><span>{dayLabel(o.date)}</span><strong className="gold">{o.forecast!.word}</strong></div>
+            ))}
+          </section>
+        )}
         <TestNote estimated={plans.some((p) => !p.driveReal || !p.earlyReal)} />
       </main>
       <TabBar active="tonight" />

@@ -35,7 +35,7 @@ export async function GET(req: Request) {
     const [forecast, plan] = await Promise.all([getForecast(home, sun.sunset), planFor(SPOTS[0], sun, home)]);
     if (forecast) {
       await q`insert into forecast_log (sunset_date, home_lat, home_lon, score, level, factors)
-        values (${sun.date}, ${home.lat}, ${home.lon}, ${forecast.score}, ${forecast.level}, ${JSON.stringify(forecast.factors)})
+        values (${sun.date}, ${home.lat}, ${home.lon}, ${forecast.score}, ${forecast.level}, ${JSON.stringify({ ours: forecast.ours, sunsethue: forecast.sunsethue, factors: forecast.factors })})
         on conflict (sunset_date, home_lat, home_lon) do update set score = excluded.score, level = excluded.level, factors = excluded.factors, logged_at = now()`;
     }
     return { sun, forecast, plan };

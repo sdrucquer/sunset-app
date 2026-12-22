@@ -66,13 +66,19 @@ async function sunsethueScore(at: LatLon, sunset: Date): Promise<number | null> 
   const key = process.env.SUNSETHUE_API_KEY;
   if (!key) return null;
   const date = new Intl.DateTimeFormat("en-CA", { timeZone: TZ }).format(sunset);
+  // The service forecasts on a 0.25 degree grid, so snapping to it gives the same answer
+  // while letting everyone in the area share one lookup and stay inside the daily quota.
+  const snap = (v: number) => (Math.round(v * 4) / 4).toFixed(2);
   try {
-    const res = await fetch(`https://api.sunsethue.com/event?latitude=${at.lat.toFixed(2)}&longitude=${at.lon.toFixed(2)}&date=${date}&type=sunset`, {
+    const res = await fetch(`https://api.sunsethue.com/event?latitude=${snap(at.lat)}&longitude=${snap(at.lon)}&date=${date}&type=sunset`, {
       headers: { "x-api-key": key, Accept: "application/json" },
-      next: { revalidate: 2 * HOUR },
+      next: { revalidate: 3 * HOUR },
       signal: AbortSignal.timeout(8000),
     });
-    if (!res.ok) return null;
+    if (!res.ok) {
+      console.warn(`Sunsethue answered ${res.status} for ${date}`);
+      return null;
+    }
     const data = (await res.json()) as { data?: { quality?: number } };
     const q = data.data?.quality;
     if (typeof q !== "number") return null;
@@ -88,11 +94,11 @@ export async function getForecast(at: LatLon, sunset: Date): Promise<Forecast | 
   // The light for a sunset comes in low from beyond the horizon, so the sky about 100 km toward the sun matters as much as the sky overhead.
   const west = destination(at, az, 100000);
   const vars = "cloud_cover_low,cloud_cover_mid,cloud_cover_high,visibility,relative_humidity_2m,precipitation_probability";
-  const base = (p: LatLon) => `https://api.open-meteo.com/v1/forecast?latitude=${p.lat.toFixed(3)}&longitude=${p.lon.toFixed(3)}&hourly=${vars}&timezone=${encodeURIComponent(TZ)}&forecast_days=3`;
+  const base = (p: LatLon) => `https://api.open-meteo.com/v1/forecast?latitude=${p.lat.toFixed(1)}&longitude=${p.lon.toFixed(1)}&hourly=${vars}&timezone=${encodeURIComponent(TZ)}&forecast_days=5`;
   const [here, away, air, hue] = await Promise.all([
     getJson<{ hourly: Hourly }>(base(at), HOUR),
     getJson<{ hourly: Hourly }>(base(west), HOUR),
-    getJson<{ hourly: Hourly }>(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${at.lat.toFixed(3)}&longitude=${at.lon.toFixed(3)}&hourly=aerosol_optical_depth&timezone=${encodeURIComponent(TZ)}&forecast_days=3`, HOUR),
+    getJson<{ hourly: Hourly }>(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${at.lat.toFixed(3)}&longitude=${at.lon.toFixed(3)}&hourly=aerosol_optical_depth&timezone=${encodeURIComponent(TZ)}&forecast_days=5`, HOUR),
     sunsethueScore(at, sunset),
   ]);
   if (!here?.hourly?.time) return null;
@@ -172,7 +178,7 @@ export async function getForecast(at: LatLon, sunset: Date): Promise<Forecast | 
   if (hue != null) score = Math.round((ours + hue) / 2);
   const { level, word } = levelFor(score);
   const headline =
-    level === "magic" ? "This one looks like magic. Go." : level === "great" ? "A great one tonight. Go see it." : level === "good" ? "A decent sunset. Worth it if you're free." : "Probably a dud tonight.";
+    level === "magic" ? "This one looks like magic. Go." : level === "great" ? "Looks like a great one. Go see it." : level === "good" ? "A decent sunset. Worth it if you're free." : "Probably a dud. Save your legs.";
   const hourLabel = new Intl.DateTimeFormat("en-US", { timeZone: TZ, hour: "numeric" }).format(new Date(Math.round(sunset.getTime() / 3600000) * 3600000));
   return { score, level, word, headline, factors, updated: new Date().toISOString(), hourLabel, ours, sunsethue: hue };
 }
