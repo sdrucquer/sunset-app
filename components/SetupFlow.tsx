@@ -169,7 +169,10 @@ export default function SetupFlow({ only }: { only?: "alerts" | "home" } = {}) {
       return;
     }
     navigator.geolocation.getCurrentPosition(
-      (pos) => saveHome(pos.coords.latitude, pos.coords.longitude, "Home area saved, rounded to about a kilometre."),
+      (pos) => {
+        document.cookie = "homeLabel=; path=/; max-age=0";
+        saveHome(pos.coords.latitude, pos.coords.longitude, "Home area saved, rounded to about a kilometre. Drive times are measured from there.");
+      },
       () => setHomeNote({ text: "Couldn't get a location. Check location permission, or use Pottstown.", error: true }),
       { enableHighAccuracy: false, timeout: 10000, maximumAge: 600000 },
     );
@@ -184,7 +187,8 @@ export default function SetupFlow({ only }: { only?: "alerts" | "home" } = {}) {
         setHomeNote({ text: data.error ?? "Couldn't find that place.", error: true });
         return;
       }
-      await saveHome(data.lat, data.lon, `Home area set near ${data.place}.`);
+      document.cookie = `homeLabel=${encodeURIComponent(data.place ?? "")}; path=/; max-age=31536000; samesite=lax`;
+      await saveHome(data.lat, data.lon, `Home area set near ${data.place}. Drive times are measured from there.`);
     } catch {
       setHomeNote({ text: "No connection. Try again in a moment.", error: true });
     }
@@ -254,18 +258,21 @@ export default function SetupFlow({ only }: { only?: "alerts" | "home" } = {}) {
           <span className={`step-num${home ? " done" : ""}`}>{home ? "✓" : "3"}</span>
           <div className="stack" style={{ gap: 4 }}>
             <strong>{home ? "Home area saved" : "Set your home area"}</strong>
-            <span className="note">Alerts are worked out before you open the app, so we need a rough starting point. A town or ZIP is enough. No street address, no tracking.</span>
+            <span className="note">Alerts are worked out before you open the app, so we need a rough starting point. Type an address, town or ZIP. We keep only the rough area (about a kilometre), never the exact address.</span>
           </div>
         </div>
         <div className="row" style={{ gap: 8 }}>
-          <input className="field" type="text" autoComplete="postal-code" aria-label="Town or ZIP code" placeholder="Town or ZIP code" value={place} onChange={(e) => setPlace(e.target.value)} style={{ flex: 1, minWidth: 0 }} />
+          <input className="field" type="text" autoComplete="street-address" aria-label="Address, town or ZIP code" placeholder="Address, town or ZIP" value={place} onChange={(e) => setPlace(e.target.value)} style={{ flex: 1, minWidth: 0 }} />
           <button type="button" className="btn small" style={{ width: "auto" }} onClick={findPlace}>Set</button>
         </div>
         <div className="row" style={{ gap: 8 }}>
           <button type="button" className="btn small ghost" style={{ flex: 1 }} onClick={useMyLocation}>
             Use where I am
           </button>
-          <button type="button" className="btn small ghost" style={{ flex: 1 }} onClick={() => saveHome(DEFAULT_HOME.lat, DEFAULT_HOME.lon, "Home area set to Pottstown.")}>
+          <button type="button" className="btn small ghost" style={{ flex: 1 }} onClick={() => {
+            document.cookie = "homeLabel=Pottstown; path=/; max-age=31536000; samesite=lax";
+            saveHome(DEFAULT_HOME.lat, DEFAULT_HOME.lon, "Home area set to Pottstown. Drive times are measured from there.");
+          }}>
             Use Pottstown
           </button>
         </div>

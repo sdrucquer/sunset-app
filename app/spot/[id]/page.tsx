@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import BackLink from "@/components/BackLink";
 import InviteButton from "@/components/InviteButton";
 import TestNote from "@/components/TestNote";
+import { readHomeLabel } from "@/lib/home";
 import { loadSpotPlan } from "@/lib/tonight";
 
 export const dynamic = "force-dynamic";
@@ -13,6 +14,7 @@ export default async function SpotPage({ params }: { params: Promise<{ id: strin
   const data = await loadSpotPlan(id);
   if (!data) notFound();
   const { plan, spot, sun } = data;
+  const homeLabel = await readHomeLabel();
 
   return (
     <>
@@ -56,7 +58,7 @@ export default async function SpotPage({ params }: { params: Promise<{ id: strin
         </section>
 
         <ol className="timeline">
-          <li><span className="t">{plan.leaveStr}</span><span className="dot" /><span className="what">Leave home ({plan.driveMin} min drive)</span></li>
+          <li><span className="t">{plan.leaveStr}</span><span className="dot" /><span className="what">Leave home ({plan.driveMin} min drive from {homeLabel})</span></li>
           <li><span className="t">{plan.parkStr}</span><span className="dot" /><span className="what">Park at {spot.parkAt}</span></li>
           <li><span className="t">{plan.atViewStr}</span><span className="dot" /><span className="what">At the view, 10 minutes early</span></li>
           <li className="key"><span className="t">{plan.ridgeStr}</span><span className="dot" /><span className="what">The sun meets the skyline</span></li>

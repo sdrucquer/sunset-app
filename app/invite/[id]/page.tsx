@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import Sky from "@/components/Sky";
 import type { Metadata } from "next";
-import { mapsLink } from "@/lib/spots";
+import Directions from "@/components/Directions";
 import { dayLabel, isYmd } from "@/lib/sun";
 import { loadSpotPlan } from "@/lib/tonight";
 
@@ -63,9 +63,9 @@ export default async function InvitePage({ params, searchParams }: { params: Pro
           </li>
         </ul>
 
-        <a href={mapsLink(spot)} className="btn" style={{ marginTop: 18 }}>
-          Open directions
-        </a>
+        <div style={{ marginTop: 18 }}>
+          <Directions query={spot.mapsQuery} />
+        </div>
         <Link href="/setup" className="btn ghost" style={{ marginTop: 10, fontSize: 15 }}>
           Get sunset alerts like this
         </Link>

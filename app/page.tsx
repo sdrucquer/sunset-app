@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import Sky from "@/components/Sky";
 import TabBar from "@/components/TabBar";
 import TestNote from "@/components/TestNote";
+import { readHomeLabel } from "@/lib/home";
 import { loadTonight } from "@/lib/tonight";
 import { clock, dayLabel } from "@/lib/sun";
 
@@ -15,7 +16,7 @@ const LEVELS = ["dud", "good", "great", "magic"] as const;
 export default async function TonightPage() {
   // First visit on this phone: walk through setup before showing anything else.
   if (!(await cookies()).get("onboarded")) redirect("/welcome");
-  const { sun, forecast, plans } = await loadTonight();
+  const [{ sun, forecast, plans }, homeLabel] = await Promise.all([loadTonight(), readHomeLabel()]);
   const when = sun.isTomorrow ? "Tomorrow" : "Tonight";
 
   return (
@@ -44,7 +45,12 @@ export default async function TonightPage() {
 
       <main className="body" style={{ gap: 10, paddingTop: 14 }}>
         {sun.isTomorrow && <p className="note">Today&rsquo;s sunset has passed. These are tomorrow&rsquo;s times.</p>}
-        <h2 className="h2">Three ways to catch it</h2>
+        <div className="stack" style={{ gap: 2 }}>
+          <h2 className="h2">Three ways to catch it</h2>
+          <p className="note">
+            Drive times from {homeLabel} · <Link href="/setup">Change</Link>
+          </p>
+        </div>
         {plans.map((plan, i) => (
           <Link key={plan.spot.id} href={`/spot/${plan.spot.id}`} className={`card pick${i === 0 ? " lead" : ""}`}>
             <span className="pick-main">

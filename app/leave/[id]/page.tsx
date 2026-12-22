@@ -4,7 +4,8 @@ import BackLink from "@/components/BackLink";
 import { LeaveCountdown } from "@/components/Countdown";
 import Sky from "@/components/Sky";
 import TestNote from "@/components/TestNote";
-import { SETTLE_MIN, mapsLink } from "@/lib/spots";
+import Directions from "@/components/Directions";
+import { SETTLE_MIN } from "@/lib/spots";
 import { loadSpotPlan } from "@/lib/tonight";
 
 export const dynamic = "force-dynamic";
@@ -53,9 +54,7 @@ export default async function LeavePage({ params }: { params: Promise<{ id: stri
 
         <p className="sub">Worth grabbing on the way out: a blanket, a light, and something warm to drink.</p>
 
-        <a href={mapsLink(spot)} className="btn">
-          Open directions
-        </a>
+        <Directions query={spot.mapsQuery} />
         <Link href={`/trail/${spot.id}`} className="btn ghost">
           I&rsquo;m at the trailhead
         </Link>
