@@ -17,20 +17,25 @@ const EYE_HEIGHT = 1.7;
 const REFRACTION = 0.13;
 const FROM_AZ = 214;
 const TO_AZ = 314;
-const STEP_AZ = 2;
+const STEP_AZ = 3;
 
 async function elevations(points: LatLon[]): Promise<number[] | null> {
   const chunks: LatLon[][] = [];
   for (let i = 0; i < points.length; i += 100) chunks.push(points.slice(i, i + 100));
-  const results = await Promise.all(
-    chunks.map((chunk) =>
-      getJson<{ elevation: number[] }>(
-        `https://api.open-meteo.com/v1/elevation?latitude=${chunk.map((p) => p.lat.toFixed(5)).join(",")}&longitude=${chunk.map((p) => p.lon.toFixed(5)).join(",")}`,
-        30 * DAY,
-        12000,
+  // A few requests at a time, so three spots loading together don't trip the service's limits.
+  const results: ({ elevation: number[] } | null)[] = [];
+  for (let i = 0; i < chunks.length; i += 3) {
+    const part = await Promise.all(
+      chunks.slice(i, i + 3).map((chunk) =>
+        getJson<{ elevation: number[] }>(
+          `https://api.open-meteo.com/v1/elevation?latitude=${chunk.map((p) => p.lat.toFixed(4)).join(",")}&longitude=${chunk.map((p) => p.lon.toFixed(4)).join(",")}`,
+          30 * DAY,
+          15000,
+        ),
       ),
-    ),
-  );
+    );
+    results.push(...part);
+  }
   const out: number[] = [];
   for (const r of results) {
     if (!r?.elevation) return null;

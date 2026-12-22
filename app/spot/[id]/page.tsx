@@ -6,6 +6,7 @@ import TestNote from "@/components/TestNote";
 import { loadSpotPlan } from "@/lib/tonight";
 
 export const dynamic = "force-dynamic";
+export const maxDuration = 60;
 
 export default async function SpotPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;

@@ -81,7 +81,8 @@ export async function getForecast(at: LatLon, sunset: Date): Promise<Forecast | 
   const aod = k >= 0 ? num(air!.hourly, "aerosol_optical_depth", k) : null;
 
   const canvasCover = Math.min(100, high * 0.6 + mid * 0.8);
-  const canvas = band(canvasCover, 0, 25, 65, 100);
+  // A solid sheet of high cloud is less reliable than broken cloud, so it scores a little lower.
+  const canvas = band(canvasCover, 0, 25, 65, 100) * (high > 90 && mid < 10 ? 0.75 : 1);
   const blockLocal = 1 - band(low, -1, 0, 25, 80);
   const westBlockCover = westLow == null ? low : Math.min(100, westLow + (westMid ?? 0) * 0.3);
   const gap = band(westBlockCover, -1, 0, 30, 85);

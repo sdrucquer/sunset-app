@@ -4,6 +4,7 @@ import TestNote from "@/components/TestNote";
 import { loadTonight } from "@/lib/tonight";
 
 export const dynamic = "force-dynamic";
+export const maxDuration = 60;
 
 export default async function SpotsPage({ searchParams }: { searchParams: Promise<{ f?: string }> }) {
   const { f } = await searchParams;

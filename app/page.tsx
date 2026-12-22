@@ -6,6 +6,7 @@ import { loadTonight } from "@/lib/tonight";
 import { clock, dayLabel } from "@/lib/sun";
 
 export const dynamic = "force-dynamic";
+export const maxDuration = 60;
 
 const LEVELS = ["bad", "good", "better", "best"] as const;
 
