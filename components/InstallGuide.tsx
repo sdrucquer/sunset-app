@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-type Flow = { kind: "inapp" | "prompt" | "steps"; name?: string; arrow?: "bottom-right" | "bottom-center" | "top-right"; steps: [string, string][]; help: [string, string][] };
+type Flow = { kind: "inapp" | "prompt" | "steps"; name?: string; arrow?: "bottom-right" | "bottom-left" | "bottom-center" | "top-right"; steps: [string, string][]; help: [string, string][] };
 type InstallPrompt = Event & { prompt: () => Promise<void> };
 
 const OPEN_ICON: [string, string] = ["Open the new Sunset icon", "The rest of setup happens there"];
@@ -23,17 +23,19 @@ function detect(ua: string, touchMac: boolean): Flow {
   if (ios) {
     const version = Number(ua.match(/Version\/(\d+)/)?.[1] ?? ua.match(/OS (\d+)_/)?.[1] ?? 0);
     if (version >= 26)
-      // iOS 26 Safari has several toolbar layouts, so no arrow here: it would point at the wrong button on some of them.
+      // Checked on a real iPhone on iOS 26: the page menu is the lines icon at the left end of the address bar.
       return {
         kind: "steps",
+        arrow: "bottom-left",
         steps: [
-          ["Open the page menu", "Tap ••• by the address bar. No •••? Tap the lines icon at the left end of the address bar"],
-          ["Tap Share", "Near the top of the menu"],
-          ["Tap Add to Home Screen", "Don't see it? Tap View More or scroll down"],
+          ["Tap the three lines", "At the left end of the address bar. Some phones show ••• on the right instead"],
+          ["Tap Share", "Second row of the menu"],
+          ["Tap View More", "The down arrow at the end of the bottom row"],
+          ["Tap Add to Home Screen", "At the bottom of the list"],
           ["Tap Add", "Keep Open as Web App switched on"],
           OPEN_ICON,
         ],
-        help: [["Can't find the menu?", "Look for a square with an arrow pointing up anywhere in Safari's toolbar. That is Share. Tap it, then Add to Home Screen."], ...iosHelp],
+        help: [["Can't find the menu?", "Look for a square with an arrow pointing up anywhere in Safari's toolbar. That is Share. Tap it, then View More, then Add to Home Screen."], ...iosHelp],
       };
     return { kind: "steps", arrow: "bottom-center", steps: [["Tap the Share button", "The square with an arrow, at the bottom"], ["Tap Add to Home Screen", "Scroll down the list if you don't see it"], ["Tap Add", "Top right corner"], OPEN_ICON], help: iosHelp };
   }

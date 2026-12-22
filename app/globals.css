@@ -108,6 +108,7 @@ h1, h2, p { margin: 0; }
 .install-steps li.on .n { background: var(--gold); color: var(--ink); }
 .install-arrow { position: fixed; z-index: 6; color: var(--gold); pointer-events: none; }
 .install-arrow.bottom-right { right: 26px; bottom: calc(10px + env(safe-area-inset-bottom)); }
+.install-arrow.bottom-left { left: 26%; margin-left: -15px; bottom: calc(10px + env(safe-area-inset-bottom)); }
 .install-arrow.bottom-center { left: 50%; margin-left: -15px; bottom: calc(10px + env(safe-area-inset-bottom)); }
 .install-arrow.top-right { right: 22px; top: 8px; transform: rotate(180deg); }
 @media (prefers-reduced-motion: no-preference) {
