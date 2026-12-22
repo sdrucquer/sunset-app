@@ -7,6 +7,7 @@ export default function manifest(): MetadataRoute.Manifest {
     description: "Know when to leave to catch a good sunset nearby.",
     start_url: "/",
     display: "standalone",
+    orientation: "portrait",
     background_color: "#17111F",
     theme_color: "#17111F",
     icons: [

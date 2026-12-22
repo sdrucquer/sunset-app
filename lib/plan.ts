@@ -16,6 +16,7 @@ export type Plan = {
   driveReal: boolean;
   rushHour: boolean;
   hikeMin: number;
+  settleMin: number;
   hikeMetres: number | null;
   hikeClimb: number | null;
   hikeReal: boolean;
@@ -67,8 +68,9 @@ export async function planFor(spot: Spot, day: SunDay, home: Home, pace = 1): Pr
   const land = horizon ? sunEdge(horizon, spot.view, here.time, kind, horizon.angles) : null;
   const lostMin = edge ? edge.minutesLost : spot.fallbackEarlyMin;
   const hikeMin = walk ? walk.minutes : Math.round(spot.fallbackHikeMin * pace);
+  const settleMin = spot.settleMin ?? SETTLE_MIN;
   const ridge = new Date(here.time.getTime() + (kind === "sunset" ? -lostMin : lostMin) * MIN);
-  const atView = kind === "sunset" ? new Date(ridge.getTime() - SETTLE_MIN * MIN) : new Date(here.time.getTime() - FIRST_COLOR_MIN * MIN);
+  const atView = kind === "sunset" ? new Date(ridge.getTime() - settleMin * MIN) : new Date(here.time.getTime() - FIRST_COLOR_MIN * MIN);
   const park = new Date(atView.getTime() - hikeMin * MIN);
   // The drive data has no live traffic, so weekday rush-hour drives get a 15% cushion.
   const rushHour = isRushHour(park);
@@ -83,6 +85,7 @@ export async function planFor(spot: Spot, day: SunDay, home: Home, pace = 1): Pr
     driveReal: drive.measured,
     rushHour,
     hikeMin,
+    settleMin,
     hikeMetres: walk?.metres ?? null,
     hikeClimb: walk?.climb ?? null,
     hikeReal: Boolean(walk?.measured),

@@ -5,7 +5,6 @@ import { LeaveCountdown } from "@/components/Countdown";
 import Sky from "@/components/Sky";
 import TestNote from "@/components/TestNote";
 import Directions from "@/components/Directions";
-import { SETTLE_MIN } from "@/lib/spots";
 import { loadSpotPlan, type When } from "@/lib/next";
 import { whenQuery } from "@/lib/sun";
 
@@ -17,7 +16,7 @@ export default async function LeavePage({ params, searchParams }: { params: Prom
   if (!data) notFound();
   const { plan, spot, day } = data;
   const sunset = plan.kind === "sunset";
-  const wait = sunset ? SETTLE_MIN : Math.max(5, Math.round((plan.ridge.getTime() - plan.atView.getTime()) / 60000));
+  const wait = sunset ? plan.settleMin : Math.max(5, Math.round((plan.ridge.getTime() - plan.atView.getTime()) / 60000));
   const total = plan.driveMin + plan.hikeMin + wait;
 
   return (

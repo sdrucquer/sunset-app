@@ -197,3 +197,9 @@ a, button, label, summary { touch-action: manipulation; -webkit-tap-highlight-co
 .photos figure { margin: 0; flex: 0 0 210px; }
 .photos img { display: block; width: 210px; height: 150px; object-fit: cover; border-radius: 16px; background: var(--surface); }
 .photos figcaption { display: flex; align-items: center; justify-content: space-between; }
+
+/* iPhone won't let a web app lock its rotation, so a sideways phone gets a nudge instead of a broken layout. */
+.upright { display: none; }
+@media (orientation: landscape) and (max-height: 500px) and (min-width: 560px) and (pointer: coarse) {
+  .upright { position: fixed; inset: 0; z-index: 20; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: var(--ink); font-size: 24px; }
+}

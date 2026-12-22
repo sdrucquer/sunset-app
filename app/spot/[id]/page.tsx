@@ -116,7 +116,7 @@ export default async function SpotPage({ params, searchParams }: { params: Promi
               <li><span className="t">{plan.leaveStr}</span><span className="dot" /><span className="what">Leave home</span></li>
               <li><span className="t">{plan.parkStr}</span><span className="dot" /><span className="what">Park at {spot.parkAt}</span></li>
               {!sunset && plan.park < plan.twilight && plan.twilight < plan.atView && <li className="last"><span className="t">{plan.twilightStr}</span><span className="dot" /><span className="what">Light enough to see. Bring a light until then</span></li>}
-              <li className={sunset ? undefined : "key"}><span className="t">{plan.atViewStr}</span><span className="dot" /><span className="what">{sunset ? "At the view, 10 minutes early" : "At the view for the first color"}</span></li>
+              <li className={sunset ? undefined : "key"}><span className="t">{plan.atViewStr}</span><span className="dot" /><span className="what">{sunset ? `At the view, ${plan.settleMin} minutes early` : "At the view for the first color"}</span></li>
               <li className="key"><span className="t">{plan.ridgeStr}</span><span className="dot" /><span className="what">The sun {sunset ? "drops behind" : "clears"} the hills</span></li>
               {sunset && <li className="last"><span className="t">{plan.twilightStr}</span><span className="dot" /><span className="what">Dark. Bring a light</span></li>}
             </ol>
@@ -140,7 +140,7 @@ export default async function SpotPage({ params, searchParams }: { params: Promi
               <div className="kv"><span>Drive</span><span>{`${(plan.driveKm / 1.609).toFixed(1)} mi from ${homeLabel}${plan.driveReal ? "" : " (rough estimate; road lookup failed)"}${plan.rushHour ? ", plus 15% for weekday traffic" : ""}. Not live traffic`}</span></div>
               <div className="kv"><span>{spot.walkWord === "hike" ? "Hike" : "Walk"}</span><span>{plan.hikeMetres != null ? `${(plan.hikeMetres / 1609).toFixed(1)} mi and ${Math.round((plan.hikeClimb ?? 0) * 3.28)} ft of climb${plan.hikeReal ? "" : " (straight-line estimate)"}` : "Stored estimate"}</span></div>
               <div className="kv"><span>{sunset ? "Sun hidden early" : "Sun held back"}</span><span>{plan.terrainReal ? `${plan.lostMin} min with trees, ${plan.lostToLandMin} from the land alone` : `${plan.lostMin} min (stored estimate)`}</span></div>
-              <div className="kv"><span>{sunset ? "Settle-in time" : "First color"}</span><span>{sunset ? "10 min before the sun goes" : "25 min before the official sunrise"}</span></div>
+              <div className="kv"><span>{sunset ? "Settle-in time" : "First color"}</span><span>{sunset ? `${plan.settleMin} min before the sun goes` : "25 min before the official sunrise"}</span></div>
               {rating && <div className="kv"><span>Rating</span><span>{rating.forecast.score} for the sky here{rating.score !== rating.forecast.score ? `, ${rating.score} after the hills` : ""}. <Link href={`/forecast/${day.date}?k=${plan.kind}`}>See the forecast</Link></span></div>}
               <div className="kv"><span>Hours</span><span>{spot.accessSource}</span></div>
               <p className="note">{spot.coordSource} Official {plan.kind}: {clockAp(plan.official)}.</p>

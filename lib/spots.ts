@@ -21,6 +21,8 @@ export type Spot = {
   fallbackEarlyMin: number;
   /** Our guess at the trees: how tall, and how far the open ground runs before they start. Terrain data can't see them. */
   trees: { heightM: number; clearM: number };
+  /** Minutes to be there before the sun goes, when the usual 10 isn't safe yet. */
+  settleMin?: number;
   /** Walk from the car to the view, measured along mapped paths. */
   trail?: { metres: number; climb: number };
   /** Whether it can be reached for sunrise, and what to say about it. */
@@ -47,12 +49,14 @@ export const SPOTS: Spot[] = [
     blurb: "A steep, rocky climb to an opening just below the top, looking out over the Schuylkill valley.",
     park: { lat: 40.280882, lon: -75.753465 },
     view: { lat: 40.276204, lon: -75.763248 },
-    coordSource: "Parking from a published hike report (approximate). View point is the USGS summit location; the real viewing spot is just below it and needs a pin.",
+    coordSource: "Parking from a published hike report (approximate). View point is the USGS summit location; the real viewing spot is just below it and needs a pin. We allow 10 extra minutes because the trees there haven't been checked.",
     parkAt: "the Geiger Road lot",
     walkWord: "hike",
     fallbackHikeMin: 25,
     fallbackEarlyMin: 10,
     trees: { heightM: 20, clearM: 750 },
+    // Nobody has checked the trees around this opening yet, and they could take the sun early.
+    settleMin: 20,
     trail: { metres: 1094, climb: 55 },
     sunrise: { ok: true, note: "Township park: opens at dawn. We haven't checked that the opening faces the sunrise" },
     access: "Township park: open dawn to dusk",
