@@ -4,16 +4,17 @@
 type Props = {
   height: number;
   /** tonight: sun on the ridge. leave: sun still up, with its path. dusk: after sunset. */
-  mood?: "tonight" | "leave" | "dusk";
+  mood?: "tonight" | "leave" | "dusk" | "sunrise";
   label?: string;
 };
 
 const BANDS = ["#2A1A47", "#4A2260", "#872C62", "#C4414F", "#EC683B", "#F7953F", "#FFC56B"];
+const DAWN = ["#1E2350", "#3A2F6B", "#6E3F7E", "#B5536F", "#E87B5A", "#F9A857", "#FFD98A"];
 const DUSK = ["#1F1538", "#2A1A47", "#4A2260", "#872C62", "#C4414F", "#EC683B"];
 
 export default function Sky({ height, mood = "tonight", label }: Props) {
   const h = height;
-  const colours = mood === "dusk" ? DUSK : BANDS;
+  const colours = mood === "dusk" ? DUSK : mood === "sunrise" ? DAWN : BANDS;
   // Band tops as fractions of the height, tightening toward the horizon.
   // The top band is deep enough to run behind the phone's clock and the headline without a seam between them.
   const tops = mood === "dusk" ? [0, 0.44, 0.65, 0.79, 0.87, 0.93] : [0, 0.52, 0.63, 0.72, 0.8, 0.86, 0.91];
@@ -35,6 +36,7 @@ export default function Sky({ height, mood = "tonight", label }: Props) {
         </g>
       )}
       {mood === "tonight" && <circle cx="268" cy={h - 64} r="22" fill="#FFF0CF" />}
+      {mood === "sunrise" && <circle cx="113" cy={h - 58} r="22" fill="#FFF0CF" />}
       {mood === "leave" && (
         <g>
           <path d={`M196 ${h - 150} L274 ${h - 72}`} fill="none" stroke="#FFF4E6" strokeWidth="2" strokeDasharray="1 8" strokeLinecap="round" />

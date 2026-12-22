@@ -7,7 +7,7 @@ const ICONS = {
       <circle cx="12" cy="10.5" r="2.3" />
     </>
   ),
-  tonight: <path d="M3 17h18M6.5 17a5.5 5.5 0 0 1 11 0M12 5v2.5M4.8 9.3l1.8 1.6M19.2 9.3l-1.8 1.6M7 20.5h10" />,
+  next: <path d="M3 17h18M6.5 17a5.5 5.5 0 0 1 11 0M12 5v2.5M4.8 9.3l1.8 1.6M19.2 9.3l-1.8 1.6M7 20.5h10" />,
   you: (
     <>
       <circle cx="12" cy="8.5" r="3.7" />
@@ -18,11 +18,11 @@ const ICONS = {
 
 const TABS = [
   { key: "spots", href: "/spots", label: "Spots" },
-  { key: "tonight", href: "/", label: "Tonight" },
+  { key: "next", href: "/", label: "Next" },
   { key: "you", href: "/you", label: "You" },
 ] as const;
 
-export default function TabBar({ active }: { active: "spots" | "tonight" | "you" }) {
+export default function TabBar({ active }: { active: "spots" | "next" | "you" }) {
   return (
     <nav className="tabbar" aria-label="Main">
       {TABS.map((t) => (

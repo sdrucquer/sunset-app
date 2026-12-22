@@ -1,100 +1,153 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import BackLink from "@/components/BackLink";
-import InviteButton from "@/components/InviteButton";
+import { InTime } from "@/components/Countdown";
+import GlowStrip from "@/components/GlowStrip";
+import ReportButton from "@/components/ReportButton";
 import Skyline from "@/components/Skyline";
 import TestNote from "@/components/TestNote";
 import { readHomeLabel } from "@/lib/home";
-import { loadSpotPlan } from "@/lib/tonight";
+import { loadSpotPlan, rateSpot, type When } from "@/lib/next";
+import { POST_WORDS, readPosts } from "@/lib/posts";
+import { ampm, clockAp, dayLabel, dayWord, whenQuery } from "@/lib/sun";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
-export default async function SpotPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function SpotPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<When> }) {
   const { id } = await params;
-  const data = await loadSpotPlan(id);
+  const now = new Date();
+  const data = await loadSpotPlan(id, await searchParams, now);
   if (!data) notFound();
-  const { plan, spot, sun } = data;
-  const homeLabel = await readHomeLabel();
+  const { plan, spot, day } = data;
+  const [homeLabel, rating, posts] = await Promise.all([readHomeLabel(), rateSpot(plan, day, now), readPosts(spot.id)]);
+  const sunset = plan.kind === "sunset";
+  const photos = posts.filter((p) => p.hasPhoto);
+  const reviews = posts.filter((p) => p.words || p.rating);
+  const w = rating?.forecast.weather;
+  const gone = plan.leave < now;
+  const over = (sunset ? plan.twilight : plan.ridge) < now;
+  const q = whenQuery(day);
+  const cover = photos[0] ? { src: `/api/posts/${photos[0].id}/photo`, credit: photos[0].name ? `Photo: ${photos[0].name}` : "" } : spot.photo;
+
+  const skylineLine =
+    plan.lostMin === 0
+      ? `The view to the ${plan.sunDirection} is open, so the sun ${sunset ? "sets" : "comes up"} at about the official time.`
+      : plan.lostMin < 0
+        ? `You're high above the land to the ${plan.sunDirection}, so you ${sunset ? "keep the sun" : "see the sun"} about ${-plan.lostMin} min ${sunset ? "longer" : "sooner"} than the official time.`
+        : sunset
+          ? `Hills to the ${plan.sunDirection} hide the sun about ${plan.lostMin} min before the official ${plan.officialStr}. We already allow for it.`
+          : `Hills to the ${plan.sunDirection} hold the sun back about ${plan.lostMin} min. The color starts well before that.`;
 
   return (
     <>
-      <div className="hero" style={{ height: 220, background: spot.photo ? `#3A2350 url("${spot.photo.src}") center / cover no-repeat` : "#3A2350" }}>
-        <BackLink href="/" label="Back to the three picks" />
-        <span className="note" style={{ position: "absolute", left: 12, right: 12, bottom: 10, textAlign: spot.photo ? "right" : "center", color: "#E2D2E8" }}>
-          {spot.photo ? (
-            <span style={{ color: "#FFF4E6", background: "rgba(23,17,31,0.75)", padding: "2px 6px", borderRadius: 6 }}>
-              <a href={spot.photo.link} style={{ color: "inherit" }}>{spot.photo.credit}</a>
-              {spot.photo.licence && <>{" · "}<a href={spot.photo.licence.url} style={{ color: "inherit" }}>{spot.photo.licence.name}</a></>}
-            </span>
-          ) : "Photo from this spot coming soon"}
-        </span>
+      <div className="hero" style={{ height: "calc(236px + env(safe-area-inset-top))", background: cover ? `#3A2350 url("${cover.src}") center / cover no-repeat` : "#2A1A47" }}>
+        {!cover && plan.horizon && <Skyline hero horizon={plan.horizon} at={spot.view} official={plan.official} edge={plan.ridge} kind={plan.kind} />}
+        <BackLink href={`/${q}`} label="Back to the picks" />
+        {cover?.credit && (
+          <span className="note" style={{ position: "absolute", right: 12, bottom: 10, color: "#FFF4E6", background: "rgba(23,17,31,0.75)", padding: "2px 6px", borderRadius: 6, fontSize: 11 }}>
+            {"link" in cover ? <a href={cover.link} style={{ color: "inherit" }}>{cover.credit}</a> : cover.credit}
+            {"licence" in cover && cover.licence && <>{" · "}<a href={cover.licence.url} style={{ color: "inherit" }}>{cover.licence.name}</a></>}
+          </span>
+        )}
       </div>
 
-      <main className="body" style={{ gap: 12 }}>
-        <div className="stack" style={{ gap: 6 }}>
-          <span className="tag">{spot.tag}</span>
+      <main className="body" style={{ gap: 20 }}>
+        <div className="stack" style={{ gap: 8 }}>
           <h1 className="display h1">{spot.name}</h1>
-          <p className="sub">{spot.blurb}</p>
-          <p className="note" style={{ color: spot.accessOk ? "#C9B8CF" : "#FFC56B" }}>{spot.access}</p>
+          <div className="row" style={{ gap: 10 }}>
+            {rating && <strong className={rating.score >= 65 ? "gold" : undefined} style={{ fontSize: 16 }}>{rating.word}</strong>}
+            {rating && <span style={{ width: 96 }}><GlowStrip score={rating.score} faded={rating.early} /></span>}
+            <span className="note" style={{ fontSize: 14 }}>{dayWord(day.date)}{w ? ` · ${w.tempF}° ${w.label.toLowerCase()}` : ` · ${dayLabel(day.date).replace(/^\w+, /, "")}`}</span>
+          </div>
         </div>
 
-        <section className="card stack" style={{ gap: 10, borderColor: "transparent" }} aria-label="When the sun disappears here">
-          {plan.horizon && <Skyline horizon={plan.horizon} at={spot.view} sunset={plan.sunset} hidden={plan.ridge} trees={spot.treeAllowanceDeg} />}
-          <div className="row" style={{ gap: 16, fontSize: 13 }}>
-            <span>
-              <strong className="gold">{plan.ridgeStr}</strong> here
-            </span>
-            <span className="note">{plan.sunsetStr} official</span>
-          </div>
-          <p className="note">
-            {plan.earlyMin > 0
-              ? `The skyline to the ${plan.sunDirection} hides the sun about ${plan.earlyMin} minutes early. The times below allow for it.`
-              : plan.earlyMin < 0
-                ? `You're high above the land to the ${plan.sunDirection}, so the sun stays up about ${-plan.earlyMin} min longer here than the official time.`
-                : `The view to the ${plan.sunDirection} is open, so the sun sets here at about the official time.`}
-          </p>
-          {plan.horizon && (
-            <p className="note">
-              Solid shape: the real hills, from elevation data. Dashed line: our guess for trees.
-              {plan.earlyHillsMin != null && ` From the land alone, the sun goes ${Math.abs(plan.earlyHillsMin)} min ${plan.earlyHillsMin < 0 ? "after" : "before"} the official time. The tree guess makes that ${Math.abs(plan.earlyMin)} min ${plan.earlyMin < 0 ? "after" : "before"}.`}
-            </p>
-          )}
-          {plan.earlyReal && plan.earlyMin >= 35 && (
-            <p className="note" style={{ color: "#FFC56B" }}>That&rsquo;s unusually early, so we may have the wrong standing point. Treat this time as rough until someone checks it.</p>
-          )}
+        <section className="leaveby" aria-label="When to leave">
+          <span className="label">{over ? "That one's over" : gone ? "You needed to leave by" : "Leave by"}</span>
+          <span className="figure">{plan.leaveStr}<small>{ampm(plan.leave)}</small></span>
+          {!over && <span className="sub"><InTime iso={plan.leave.toISOString()} startMin={Math.round((plan.leave.getTime() - now.getTime()) / 60000)} />{gone ? ", so you may only catch the end" : ""}</span>}
         </section>
 
-        <ol className="timeline">
-          <li><span className="t">{plan.leaveStr}</span><span className="dot" /><span className="what">Leave home ({plan.driveMin} min drive from {homeLabel})</span></li>
-          <li><span className="t">{plan.parkStr}</span><span className="dot" /><span className="what">Park at {spot.parkAt}</span></li>
-          <li><span className="t">{plan.atViewStr}</span><span className="dot" /><span className="what">At the view, 10 minutes early</span></li>
-          <li className="key"><span className="t">{plan.ridgeStr}</span><span className="dot" /><span className="what">The sun meets the skyline</span></li>
-          <li className="last"><span className="t">{plan.darkStr}</span><span className="dot" /><span className="what">Dark. Bring a light</span></li>
-        </ol>
+        <dl className="three">
+          <div><dt>Drive</dt><dd>{plan.driveMin}<small> min</small></dd></div>
+          <div><dt>{spot.walkWord === "hike" ? "Hike" : "Walk"}</dt><dd>{plan.hikeMin}<small> min</small></dd></div>
+          <div><dt>{sunset ? "Sun gone" : "First color"}</dt><dd>{sunset ? plan.ridgeStr : plan.atViewStr}</dd></div>
+        </dl>
 
-        <div className="row" style={{ gap: 10 }}>
-          <Link href={`/leave/${spot.id}`} className="btn" style={{ flex: 1 }}>I&rsquo;m going</Link>
-          <InviteButton spotId={spot.id} spotName={spot.name} date={sun.date} />
+        <div className="stack" style={{ gap: 10 }}>
+          <div className="row" style={{ gap: 10 }}>
+            <Link href={over ? "/" : `/leave/${spot.id}${q}`} className="btn" style={{ flex: 1 }}>{over ? "See the next one" : "I’m going"}</Link>
+            <Link href={`/share${q}&spot=${spot.id}`} className="btn ghost" style={{ width: "auto", fontSize: 15 }}>Invite</Link>
+          </div>
+          <p className="note" style={{ textAlign: "center", color: sunset && spot.accessOk ? undefined : "#FFC56B" }}>{sunset ? spot.access : spot.sunrise.note}</p>
         </div>
 
-        <section className="card stack" style={{ gap: 8, borderColor: "transparent" }}>
-          <span className="label" style={{ fontSize: 11 }}>Good to know</span>
-          <ul className="facts">{spot.facts.map((f) => <li key={f}>{f}</li>)}</ul>
+        <p className="sub">{spot.blurb}</p>
+
+        <section className="stack" style={{ gap: 12 }}>
+          <div className="row" style={{ justifyContent: "space-between" }}>
+            <h2 className="h2">Photos and reviews</h2>
+            {posts.length > 0 && <Link href={`/spot/${spot.id}/add`} style={{ display: "flex", alignItems: "center", minHeight: 44, fontSize: 14, fontWeight: 600, textDecoration: "none" }}>Add yours</Link>}
+          </div>
+          {photos.length > 0 && (
+            <div className="photos">
+              {photos.map((p) => (
+                <figure key={p.id}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={`/api/posts/${p.id}/photo`} alt={`${spot.name}${p.name ? `, by ${p.name}` : ""}`} loading="lazy" />
+                  <figcaption className="note">{p.name ?? p.when}<ReportButton id={p.id} /></figcaption>
+                </figure>
+              ))}
+            </div>
+          )}
+          {reviews.map((p) => (
+            <article key={p.id} className="stack" style={{ gap: 3 }}>
+              <span className="row" style={{ gap: 8, fontSize: 14 }}><strong>{p.name ?? "Someone"}</strong>{p.rating && <span className="gold" style={{ fontWeight: 600 }}>{POST_WORDS[p.rating]}</span>}<span className="note">{p.when}</span>{!p.hasPhoto && <span style={{ marginLeft: "auto" }}><ReportButton id={p.id} /></span>}</span>
+              {p.words && <p className="sub" style={{ overflowWrap: "anywhere" }}>{p.words}</p>}
+            </article>
+          ))}
+          {posts.length === 0 && <Link href={`/spot/${spot.id}/add`} className="btn ghost" style={{ borderStyle: "dashed", minHeight: 64 }}>Be the first to add a photo or review</Link>}
         </section>
 
-        <details className="card" style={{ borderColor: "transparent" }}>
-          <summary style={{ cursor: "pointer", fontSize: 14, fontWeight: 600, minHeight: 28 }}>How these times were worked out</summary>
-          <div className="stack" style={{ gap: 6, marginTop: 10 }}>
-            <div className="kv"><span>Drive</span><span>{plan.driveReal ? `${plan.driveMin} min, ${plan.driveKm} km by road from your home area (typical${plan.rushHour ? ", plus 15% for weekday traffic" : ""}; not live traffic)` : `${plan.driveMin} min (stored estimate; live lookup failed)`}</span></div>
-            <div className="kv"><span>{spot.walkWord === "hike" ? "Hike" : "Walk"}</span><span>{plan.hikeMetres != null ? `${plan.hikeMin} min for ${(plan.hikeMetres / 1609).toFixed(1)} mi and ${Math.round((plan.hikeClimb ?? 0) * 3.28)} ft of climb${plan.hikeReal ? "" : " (straight-line estimate)"}` : `${plan.hikeMin} min (stored estimate; view point not pinned yet)`}</span></div>
-            <div className="kv"><span>Sun hidden early</span><span>{plan.earlyReal ? `${plan.earlyMin} min: the land sits ${Math.abs(plan.terrainDeg ?? 0)}° ${(plan.terrainDeg ?? 0) < 0 ? "below" : "above"} level to the ${plan.sunDirection}, plus ${spot.treeAllowanceDeg}° allowed for trees` : `${plan.earlyMin} min (stored estimate; terrain lookup failed)`}</span></div>
-            <div className="kv"><span>Settle-in time</span><span>10 min before the sun goes</span></div>
-            <div className="kv"><span>Hours</span><span>{spot.accessSource}</span></div>
-            <p className="note">{spot.coordSource} Terrain is 90 m elevation data, which sees hills but not trees or buildings.</p>
-          </div>
-        </details>
-        <TestNote estimated={!plan.driveReal || !plan.earlyReal} />
+        <div className="stack more">
+          <details>
+            <summary>The plan, step by step</summary>
+            <ol className="timeline">
+              <li><span className="t">{plan.leaveStr}</span><span className="dot" /><span className="what">Leave home</span></li>
+              <li><span className="t">{plan.parkStr}</span><span className="dot" /><span className="what">Park at {spot.parkAt}</span></li>
+              {!sunset && plan.park < plan.twilight && plan.twilight < plan.atView && <li className="last"><span className="t">{plan.twilightStr}</span><span className="dot" /><span className="what">Light enough to see. Bring a light until then</span></li>}
+              <li className={sunset ? undefined : "key"}><span className="t">{plan.atViewStr}</span><span className="dot" /><span className="what">{sunset ? "At the view, 10 minutes early" : "At the view for the first color"}</span></li>
+              <li className="key"><span className="t">{plan.ridgeStr}</span><span className="dot" /><span className="what">The sun {sunset ? "drops behind" : "clears"} the hills</span></li>
+              {sunset && <li className="last"><span className="t">{plan.twilightStr}</span><span className="dot" /><span className="what">Dark. Bring a light</span></li>}
+            </ol>
+          </details>
+          <details>
+            <summary>Where the sun {sunset ? "goes" : "comes up"}</summary>
+            <div className="stack" style={{ gap: 10 }}>
+              {plan.horizon && <Skyline horizon={plan.horizon} at={spot.view} official={plan.official} edge={plan.ridge} kind={plan.kind} />}
+              <p className="sub">{skylineLine}</p>
+              {plan.horizon && <p className="note">Black is the real shape of the land. The dashed line adds trees, which is our guess.</p>}
+              {plan.terrainReal && plan.lostMin >= 35 && <p className="note" style={{ color: "#FFC56B" }}>That&rsquo;s a lot of sun to lose, so we may have the wrong standing point. Treat this time as rough until someone checks it.</p>}
+            </div>
+          </details>
+          <details>
+            <summary>Good to know</summary>
+            <ul className="facts">{spot.facts.map((f) => <li key={f}>{f}</li>)}</ul>
+          </details>
+          <details>
+            <summary>How these times were worked out</summary>
+            <div className="stack" style={{ gap: 8 }}>
+              <div className="kv"><span>Drive</span><span>{`${(plan.driveKm / 1.609).toFixed(1)} mi from ${homeLabel}${plan.driveReal ? "" : " (rough estimate; road lookup failed)"}${plan.rushHour ? ", plus 15% for weekday traffic" : ""}. Not live traffic`}</span></div>
+              <div className="kv"><span>{spot.walkWord === "hike" ? "Hike" : "Walk"}</span><span>{plan.hikeMetres != null ? `${(plan.hikeMetres / 1609).toFixed(1)} mi and ${Math.round((plan.hikeClimb ?? 0) * 3.28)} ft of climb${plan.hikeReal ? "" : " (straight-line estimate)"}` : "Stored estimate"}</span></div>
+              <div className="kv"><span>{sunset ? "Sun hidden early" : "Sun held back"}</span><span>{plan.terrainReal ? `${plan.lostMin} min with trees, ${plan.lostToLandMin} from the land alone` : `${plan.lostMin} min (stored estimate)`}</span></div>
+              <div className="kv"><span>{sunset ? "Settle-in time" : "First color"}</span><span>{sunset ? "10 min before the sun goes" : "25 min before the official sunrise"}</span></div>
+              {rating && <div className="kv"><span>Rating</span><span>{rating.forecast.score} for the sky here{rating.score !== rating.forecast.score ? `, ${rating.score} after the hills` : ""}. <Link href={`/forecast/${day.date}?k=${plan.kind}`}>See the forecast</Link></span></div>}
+              <div className="kv"><span>Hours</span><span>{spot.accessSource}</span></div>
+              <p className="note">{spot.coordSource} Official {plan.kind}: {clockAp(plan.official)}.</p>
+            </div>
+          </details>
+        </div>
+        <TestNote estimated={!plan.driveReal || !plan.terrainReal} />
       </main>
     </>
   );

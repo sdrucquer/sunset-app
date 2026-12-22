@@ -17,11 +17,14 @@ export type Spot = {
   coordSource: string;
   parkAt: string;
   walkWord: "hike" | "walk";
-  fallbackDriveMin: number;
   fallbackHikeMin: number;
   fallbackEarlyMin: number;
-  /** Extra skyline height in degrees for trees, which the terrain data cannot see. */
-  treeAllowanceDeg: number;
+  /** Our guess at the trees: how tall, and how far the open ground runs before they start. Terrain data can't see them. */
+  trees: { heightM: number; clearM: number };
+  /** Walk from the car to the view, measured along mapped paths. */
+  trail?: { metres: number; climb: number };
+  /** Whether it can be reached for sunrise, and what to say about it. */
+  sunrise: { ok: boolean; note: string };
   access: string;
   accessOk: boolean;
   accessSource: string;
@@ -32,6 +35,8 @@ export type Spot = {
 };
 
 export const SETTLE_MIN = 10;
+/** The best sunrise color comes before the sun does, so aim to be at the view this long before the official time. */
+export const FIRST_COLOR_MIN = 25;
 
 export const SPOTS: Spot[] = [
   {
@@ -45,10 +50,11 @@ export const SPOTS: Spot[] = [
     coordSource: "Parking from a published hike report (approximate). View point is the USGS summit location; the real viewing spot is just below it and needs a pin.",
     parkAt: "the Geiger Road lot",
     walkWord: "hike",
-    fallbackDriveMin: 16,
     fallbackHikeMin: 25,
     fallbackEarlyMin: 10,
-    treeAllowanceDeg: 1.5,
+    trees: { heightM: 20, clearM: 750 },
+    trail: { metres: 1094, climb: 55 },
+    sunrise: { ok: true, note: "Township park: opens at dawn. We haven't checked that the opening faces the sunrise" },
     access: "Township park: open dawn to dusk",
     accessOk: true,
     accessSource: "Amity Township park rules",
@@ -66,10 +72,11 @@ export const SPOTS: Spot[] = [
     coordSource: "Visitor parking from the location code Green Valleys publishes for events. View point is the meadow above the pond, taken from the location stored in a public photo looking toward the winter sunset.",
     parkAt: "the visitor lot west of the main entrance",
     walkWord: "walk",
-    fallbackDriveMin: 15,
     fallbackHikeMin: 5,
     fallbackEarlyMin: 15,
-    treeAllowanceDeg: 3,
+    trees: { heightM: 20, clearM: 350 },
+    trail: { metres: 820, climb: 15 },
+    sunrise: { ok: false, note: "Opens at 9 on weekdays, after sunrise" },
     access: "Grounds open weekdays from 9. Closing time varies, so call ahead for sunset",
     accessOk: false,
     accessSource: "Schuylkill River Greenways listing for Welkinweir",
@@ -93,10 +100,11 @@ export const SPOTS: Spot[] = [
     coordSource: "Pavilion from a published listing. Parking estimated at the end of Klapperthal Road, to be replaced by a pin.",
     parkAt: "the lot at the end of Klapperthal Road",
     walkWord: "hike",
-    fallbackDriveMin: 30,
     fallbackHikeMin: 30,
     fallbackEarlyMin: 5,
-    treeAllowanceDeg: 1,
+    trees: { heightM: 20, clearM: 1000 },
+    trail: { metres: 2309, climb: 145 },
+    sunrise: { ok: true, note: "Preserve hours not confirmed yet, and it's a dark walk in" },
     access: "Preserve hours not confirmed yet",
     accessOk: false,
     accessSource: "Berks Nature lists the parking areas; hours still to check",

@@ -3,46 +3,52 @@ import { notFound } from "next/navigation";
 import Sky from "@/components/Sky";
 import type { Metadata } from "next";
 import Directions from "@/components/Directions";
-import { dayLabel, isYmd } from "@/lib/sun";
-import { loadSpotPlan } from "@/lib/tonight";
+import { clockAp, dayLabel, parseKind, whenQuery } from "@/lib/sun";
+import { cleanName } from "@/lib/share";
+import { loadSpotPlan } from "@/lib/next";
+
+type Query = { d?: string; k?: string; from?: string };
 
 export const dynamic = "force-dynamic";
 
-export async function generateMetadata({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ d?: string }> }): Promise<Metadata> {
+export async function generateMetadata({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<Query> }): Promise<Metadata> {
   const { id } = await params;
-  const { d } = await searchParams;
-  const data = await loadSpotPlan(id, isYmd(d) ? d : undefined);
+  const { d, k, from } = await searchParams;
+  const name = cleanName(from);
+  const data = await loadSpotPlan(id, { d, k: parseKind(k) ?? "sunset" });
   if (!data) return {};
-  const title = `Sunset at ${data.spot.name}: be there by ${data.plan.parkStr}`;
-  const description = `Come watch the sunset with me. Be at the trailhead by ${data.plan.parkStr}; the sun goes at ${data.plan.ridgeStr}.`;
-  const image = `/invite/${id}/card${isYmd(d) ? `?d=${d}` : ""}`;
+  const title = `${name ? `${name}: ` : ""}${data.plan.kind === "sunset" ? "Sunset" : "Sunrise"} at ${data.spot.name}, ${dayLabel(data.day.date)}`;
+  const description = `Come watch the ${data.plan.kind} with me. Be at the trailhead by ${clockAp(data.plan.park)}.`;
+  const image = `/invite/${id}/card${whenQuery(data.day)}`;
   return { title, description, openGraph: { title, description, images: [{ url: image, width: 1200, height: 630 }] }, twitter: { card: "summary_large_image", title, description, images: [image] } };
 }
 
 // What a friend sees from a share link. No account and no install needed.
-export default async function InvitePage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ d?: string }> }) {
+export default async function InvitePage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<Query> }) {
   const { id } = await params;
-  const { d } = await searchParams;
-  const data = await loadSpotPlan(id, isYmd(d) ? d : undefined);
+  const { d, k, from } = await searchParams;
+  const name = cleanName(from);
+  const data = await loadSpotPlan(id, { d, k: parseKind(k) ?? "sunset" });
   if (!data) notFound();
-  const { plan, spot, sun } = data;
+  const { plan, spot, day } = data;
+  const sunset = plan.kind === "sunset";
 
   return (
     <>
       <div className="hero" style={{ height: 290 }}>
-        <Sky height={290} mood="tonight" />
-        <span className="pill label" style={{ position: "absolute", left: 24, top: "calc(52px + env(safe-area-inset-top))", color: "#FFF4E6" }}>You&rsquo;re invited</span>
+        <Sky height={290} mood={sunset ? "tonight" : "sunrise"} />
+        <span className="pill label" style={{ position: "absolute", left: 24, top: "calc(52px + env(safe-area-inset-top))", color: "#FFF4E6" }}>{name ? `${name} invited you` : "You're invited"}</span>
       </div>
 
       <main className="body">
-        <span className="label">{dayLabel(sun.date)}</span>
+        <span className="label">{dayLabel(day.date)}</span>
         <h1 className="display" style={{ fontSize: 28, lineHeight: "32px", marginTop: 6 }}>
-          Come watch the sunset at {spot.name}.
+          Come watch the {plan.kind} at {spot.name}.
         </h1>
 
         <div className="card lead stack" style={{ gap: 2, marginTop: 16 }}>
           <span className="label" style={{ fontSize: 11 }}>Be at the trailhead by</span>
-          <span className="display gold" style={{ fontWeight: 800, fontSize: 52, lineHeight: "54px" }}>{plan.parkStr}</span>
+          <span className="display gold" style={{ fontWeight: 800, fontSize: 52, lineHeight: "54px" }}>{clockAp(plan.park)}</span>
           <span className="note">
             {spot.parkAt.replace(/^the /, "The ")}, {spot.town}
           </span>
@@ -54,20 +60,20 @@ export default async function InvitePage({ params, searchParams }: { params: Pro
             {spot.walkWord} up to the view
           </li>
           <li className="row" style={{ gap: 10 }}>
-            <strong className="gold" style={{ width: 56, flexShrink: 0 }}>{plan.ridgeStr}</strong>
-            the sun meets the skyline
+            <strong className="gold" style={{ width: 56, flexShrink: 0 }}>{sunset ? plan.ridgeStr : plan.atViewStr}</strong>
+            {sunset ? "the sun meets the skyline" : "first color"}
           </li>
           <li className="row" style={{ gap: 10 }}>
-            <strong className="gold" style={{ width: 56, flexShrink: 0 }}>{plan.darkStr}</strong>
-            dark, so bring a light
+            <strong className="gold" style={{ width: 56, flexShrink: 0 }}>{sunset ? plan.twilightStr : plan.ridgeStr}</strong>
+            {sunset ? "dark, so bring a light" : "the sun clears the skyline"}
           </li>
         </ul>
 
         <div style={{ marginTop: 18 }}>
           <Directions query={spot.mapsQuery} />
         </div>
-        <Link href="/setup" className="btn ghost" style={{ marginTop: 10, fontSize: 15 }}>
-          Get sunset alerts like this
+        <Link href="/welcome" className="btn ghost" style={{ marginTop: 10, fontSize: 15 }}>
+          Get the app
         </Link>
         <p className="note" style={{ textAlign: "center", marginTop: 10 }}>No account needed to join in.</p>
       </main>

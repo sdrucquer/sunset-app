@@ -7,6 +7,7 @@ type Body = {
   subscription?: { endpoint?: string; keys?: { p256dh?: string; auth?: string } };
   home?: { lat?: number; lon?: number };
   minQuality?: string;
+  sunrise?: boolean;
 };
 
 const QUALITIES = ["any", "average", "great"];
@@ -37,14 +38,15 @@ export async function POST(req: Request) {
   try {
     await ensureSchema();
     await sql()`
-      insert into push_subscriptions (endpoint, p256dh, auth, home_lat, home_lon, min_quality)
-      values (${endpoint}, ${p256dh}, ${auth}, ${homeLat}, ${homeLon}, ${minQuality})
+      insert into push_subscriptions (endpoint, p256dh, auth, home_lat, home_lon, min_quality, sunrise)
+      values (${endpoint}, ${p256dh}, ${auth}, ${homeLat}, ${homeLon}, ${minQuality}, ${body.sunrise === true})
       on conflict (endpoint) do update set
         p256dh = excluded.p256dh,
         auth = excluded.auth,
         home_lat = coalesce(excluded.home_lat, push_subscriptions.home_lat),
         home_lon = coalesce(excluded.home_lon, push_subscriptions.home_lon),
         min_quality = excluded.min_quality,
+        sunrise = excluded.sunrise,
         updated_at = now()`;
     return NextResponse.json({ ok: true });
   } catch {

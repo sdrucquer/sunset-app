@@ -6,24 +6,27 @@ import Sky from "@/components/Sky";
 import TestNote from "@/components/TestNote";
 import Directions from "@/components/Directions";
 import { SETTLE_MIN } from "@/lib/spots";
-import { loadSpotPlan } from "@/lib/tonight";
+import { loadSpotPlan, type When } from "@/lib/next";
+import { whenQuery } from "@/lib/sun";
 
 export const dynamic = "force-dynamic";
 
-export default async function LeavePage({ params }: { params: Promise<{ id: string }> }) {
+export default async function LeavePage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<When> }) {
   const { id } = await params;
-  const data = await loadSpotPlan(id);
+  const data = await loadSpotPlan(id, await searchParams);
   if (!data) notFound();
-  const { plan, spot } = data;
-  const total = plan.driveMin + plan.hikeMin + SETTLE_MIN;
+  const { plan, spot, day } = data;
+  const sunset = plan.kind === "sunset";
+  const wait = sunset ? SETTLE_MIN : Math.max(5, Math.round((plan.ridge.getTime() - plan.atView.getTime()) / 60000));
+  const total = plan.driveMin + plan.hikeMin + wait;
 
   return (
     <>
       <div className="hero" style={{ height: 470 }}>
-        <Sky height={470} mood="leave" label="The sun still above the ridge, with its path down to it" />
-        <BackLink href={`/spot/${spot.id}`} label={`Back to ${spot.name}`} />
+        <Sky height={470} mood={sunset ? "leave" : "sunrise"} label={sunset ? "The sun still above the ridge, with its path down to it" : "The sun coming over the ridge"} />
+        <BackLink href={`/spot/${spot.id}${whenQuery(day)}`} label={`Back to ${spot.name}`} />
         <div className="hero-text" style={{ top: "calc(74px + env(safe-area-inset-top))" }}>
-          <LeaveCountdown leaveIso={plan.leave.toISOString()} ridgeIso={plan.ridge.toISOString()} spotName={spot.name} leaveStr={plan.leaveStr} />
+          <LeaveCountdown leaveIso={plan.leave.toISOString()} ridgeIso={plan.ridge.toISOString()} spotName={spot.name} kind={plan.kind} leaveStr={plan.leaveStr} />
         </div>
       </div>
 
@@ -34,8 +37,8 @@ export default async function LeavePage({ params }: { params: Promise<{ id: stri
             <span className="sheet-figure gold">{plan.leaveStr}</span>
           </div>
           <div className="stack" style={{ gap: 2, alignItems: "flex-end" }}>
-            <span className="label" style={{ fontSize: 11 }}>Sun at the skyline</span>
-            <span className="sheet-figure">{plan.ridgeStr}</span>
+            <span className="label" style={{ fontSize: 11 }}>{sunset ? "Sun at the skyline" : "First color"}</span>
+            <span className="sheet-figure">{sunset ? plan.ridgeStr : plan.atViewStr}</span>
           </div>
         </div>
 
@@ -43,22 +46,22 @@ export default async function LeavePage({ params }: { params: Promise<{ id: stri
           <div className="bar" aria-hidden="true">
             <span style={{ flex: plan.driveMin / total, background: "#A894B0" }} />
             <span style={{ flex: plan.hikeMin / total, background: "#FFC56B" }} />
-            <span style={{ flex: SETTLE_MIN / total, background: "#FFF0CF" }} />
+            <span style={{ flex: wait / total, background: "#FFF0CF" }} />
           </div>
           <div className="bar-labels">
             <span style={{ flex: plan.driveMin / total }}>Drive {plan.driveMin}</span>
             <span style={{ flex: plan.hikeMin / total, whiteSpace: "nowrap" }}>{spot.walkWord === "hike" ? "Hike" : "Walk"} {plan.hikeMin}</span>
-            <span style={{ flex: SETTLE_MIN / total, whiteSpace: "nowrap" }}>Settle {SETTLE_MIN}</span>
+            <span style={{ flex: wait / total, whiteSpace: "nowrap" }}>{sunset ? "Settle" : "Color"} {wait}</span>
           </div>
         </div>
 
         <p className="sub">Worth grabbing on the way out: a blanket, a light, and something warm to drink.</p>
 
         <Directions query={spot.mapsQuery} />
-        <Link href={`/trail/${spot.id}`} className="btn ghost">
+        <Link href={`/trail/${spot.id}${whenQuery(day)}`} className="btn ghost">
           I&rsquo;m at the trailhead
         </Link>
-        <TestNote estimated={!plan.driveReal || !plan.earlyReal} />
+        <TestNote estimated={!plan.driveReal || !plan.terrainReal} />
       </main>
     </>
   );

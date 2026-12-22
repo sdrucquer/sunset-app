@@ -13,12 +13,21 @@ async function once<T>(url: string, revalidateSeconds: number, timeoutMs: number
   }
 }
 
+// The same address asked for twice at once is fetched once.
+const inFlight = new Map<string, Promise<unknown>>();
+
 /** One retry after a short pause: the free services drop the odd request. */
-export async function getJson<T>(url: string, revalidateSeconds: number, timeoutMs = 8000): Promise<T | null> {
-  const first = await once<T>(url, revalidateSeconds, timeoutMs);
-  if (first !== null) return first;
-  await new Promise((r) => setTimeout(r, 600));
-  return once<T>(url, revalidateSeconds, timeoutMs);
+export function getJson<T>(url: string, revalidateSeconds: number, timeoutMs = 8000): Promise<T | null> {
+  const already = inFlight.get(url);
+  if (already) return already as Promise<T | null>;
+  const work = (async () => {
+    const first = await once<T>(url, revalidateSeconds, timeoutMs);
+    if (first !== null) return first;
+    await new Promise((r) => setTimeout(r, 600));
+    return once<T>(url, revalidateSeconds, timeoutMs);
+  })().finally(() => inFlight.delete(url));
+  inFlight.set(url, work);
+  return work;
 }
 
 export const HOUR = 3600;

@@ -15,7 +15,7 @@ function standalone(): boolean {
 // First-open walkthrough, one thing per screen. On iPhone the Home Screen app
 // keeps its own storage, so opening the new icon starts here again and skips
 // straight past the install step.
-export default function Welcome() {
+export default function Welcome({ from }: { from?: string }) {
   const router = useRouter();
   const [step, setStep] = useState<Step | null>(null);
   const [installed, setInstalled] = useState(false);
@@ -106,7 +106,7 @@ export default function Welcome() {
           <h1 className="display h1">Want a nudge on the good nights?</h1>
           <p className="sub">One alert, only when the sunset clears the bar you set, in time for you to get there.</p>
           <SetupFlow only="alerts" />
-          <button type="button" className="btn" style={{ marginTop: "auto" }} onClick={finish}>Show me tonight</button>
+          <button type="button" className="btn" style={{ marginTop: "auto" }} onClick={finish}>Show me the next one</button>
         </div>
       )}
     </main>

@@ -1,100 +1,108 @@
-import { compass, horizonFrom, sunHiddenTime, type Horizon } from "./horizon";
-import { loadTerrain } from "./terrain";
-import { SETTLE_MIN, type Spot } from "./spots";
 import { TZ } from "./constants";
-import { clock, nextSunDay, type Home, type SunDay } from "./sun";
+import { compass, horizonFrom, sunEdge, type Horizon } from "./horizon";
+import { FIRST_COLOR_MIN, SETTLE_MIN, type Spot } from "./spots";
+import { clock, sunDay, type Home, type Kind, type SunDay } from "./sun";
+import { loadTerrain } from "./terrain";
 import { driveMinutes, walkMinutes } from "./travel";
 
 const MIN = 60 * 1000;
 
 export type Plan = {
   spot: Spot;
+  kind: Kind;
+  date: string;
   driveMin: number;
-  driveKm: number | null;
+  driveKm: number;
   driveReal: boolean;
   rushHour: boolean;
   hikeMin: number;
   hikeMetres: number | null;
   hikeClimb: number | null;
   hikeReal: boolean;
-  earlyMin: number;
-  earlyReal: boolean;
-  /** Minutes early from the hills alone, before the guess for trees. */
-  earlyHillsMin: number | null;
+  /** Minutes of sun the skyline takes away here. Negative when height adds some. */
+  lostMin: number;
+  /** The same from the bare land, before our guess for trees. */
+  lostToLandMin: number | null;
+  terrainReal: boolean;
   horizon: Horizon | null;
   terrainDeg: number | null;
-  skylineDeg: number | null;
   sunDirection: string;
   leave: Date;
   park: Date;
+  /** When to be standing at the view. */
   atView: Date;
+  /** When the sun really goes, or first shows, over this skyline. */
   ridge: Date;
-  sunset: Date;
-  dark: Date;
+  /** The official time at the spot. */
+  official: Date;
+  twilight: Date;
   leaveStr: string;
   parkStr: string;
   atViewStr: string;
   ridgeStr: string;
-  sunsetStr: string;
-  darkStr: string;
-  allReal: boolean;
+  officialStr: string;
+  twilightStr: string;
 };
 
 export const PACES: Record<string, number> = { easy: 1.25, average: 1, quick: 0.8 };
 
+function isRushHour(when: Date): boolean {
+  const day = new Intl.DateTimeFormat("en-US", { timeZone: TZ, weekday: "short" }).format(when);
+  const hour = Number(new Intl.DateTimeFormat("en-US", { timeZone: TZ, hour: "numeric", hourCycle: "h23" }).format(when));
+  return day !== "Sat" && day !== "Sun" && ((hour >= 15 && hour < 19) || (hour >= 7 && hour < 9));
+}
+
 /**
- * Leave-by time = when the sun really disappears at this spot
- *   - time to settle in - the walk - the drive.
- * Each part comes from a live lookup, with a stored fallback if that fails.
+ * Leave-by time, worked backwards.
+ *   Sunset: when the sun really goes at this spot - settling in - the walk - the drive.
+ *   Sunrise: first color (before the official time) - the walk - the drive.
  */
-export async function planFor(spot: Spot, sun: SunDay, home: Home, pace = 1): Promise<Plan> {
-  const [drive, walk, terrain] = await Promise.all([driveMinutes(home, spot.park), walkMinutes(spot.park, spot.view, pace), loadTerrain(spot.view, "west")]);
-  const horizon = terrain ? horizonFrom(terrain) : null;
-  // Official sunset where you'll be standing, not at home.
-  const sunset = nextSunDay(spot.view, new Date(), sun.date).sunset;
-  const hidden = horizon ? sunHiddenTime(horizon, spot.view, sunset, spot.treeAllowanceDeg) : null;
-  const hills = horizon ? sunHiddenTime(horizon, spot.view, sunset, 0) : null;
-  const earlyMin = hidden ? hidden.minutesEarly : spot.fallbackEarlyMin;
-  let driveMin = drive ? drive.minutes : spot.fallbackDriveMin;
+export async function planFor(spot: Spot, day: SunDay, home: Home, pace = 1): Promise<Plan> {
+  const { kind, date } = day;
+  const [drive, walk, terrain] = await Promise.all([driveMinutes(home, spot.park), walkMinutes(spot.park, spot.view, pace, spot.trail), loadTerrain(spot.view, kind === "sunset" ? "west" : "east")]);
+  // The official time where you'll be standing, not at home.
+  const here = sunDay(spot.view, kind, date);
+  const horizon = terrain ? horizonFrom(terrain, spot.trees) : null;
+  const edge = horizon ? sunEdge(horizon, spot.view, here.time, kind) : null;
+  const land = horizon ? sunEdge(horizon, spot.view, here.time, kind, horizon.angles) : null;
+  const lostMin = edge ? edge.minutesLost : spot.fallbackEarlyMin;
   const hikeMin = walk ? walk.minutes : Math.round(spot.fallbackHikeMin * pace);
-  const ridge = new Date(sunset.getTime() - earlyMin * MIN);
-  const atView = new Date(ridge.getTime() - SETTLE_MIN * MIN);
+  const ridge = new Date(here.time.getTime() + (kind === "sunset" ? -lostMin : lostMin) * MIN);
+  const atView = kind === "sunset" ? new Date(ridge.getTime() - SETTLE_MIN * MIN) : new Date(here.time.getTime() - FIRST_COLOR_MIN * MIN);
   const park = new Date(atView.getTime() - hikeMin * MIN);
-  // The drive data has no live traffic, so weekday late-afternoon drives get a 15% cushion.
-  const weekday = !["Sat", "Sun"].includes(new Intl.DateTimeFormat("en-US", { timeZone: TZ, weekday: "short" }).format(park));
-  const hour = Number(new Intl.DateTimeFormat("en-US", { timeZone: TZ, hour: "numeric", hourCycle: "h23" }).format(park));
-  const rushHour = weekday && hour >= 15 && hour < 19;
-  if (rushHour) driveMin = Math.round(driveMin * 1.15);
+  // The drive data has no live traffic, so weekday rush-hour drives get a 15% cushion.
+  const rushHour = isRushHour(park);
+  const driveMin = rushHour ? Math.round(drive.minutes * 1.15) : drive.minutes;
   const leave = new Date(park.getTime() - driveMin * MIN);
   return {
     spot,
+    kind,
+    date,
     driveMin,
-    driveKm: drive?.km ?? null,
-    driveReal: Boolean(drive),
+    driveKm: drive.km,
+    driveReal: drive.measured,
     rushHour,
     hikeMin,
     hikeMetres: walk?.metres ?? null,
     hikeClimb: walk?.climb ?? null,
     hikeReal: Boolean(walk?.measured),
-    earlyMin,
-    earlyReal: Boolean(hidden),
-    earlyHillsMin: hills?.minutesEarly ?? null,
+    lostMin,
+    lostToLandMin: land?.minutesLost ?? null,
+    terrainReal: Boolean(edge),
     horizon,
-    terrainDeg: hidden?.terrainDeg ?? null,
-    skylineDeg: hidden?.skylineDeg ?? null,
-    sunDirection: hidden ? compass(hidden.azimuth) : "west",
+    terrainDeg: edge?.terrainDeg ?? null,
+    sunDirection: edge ? compass(edge.azimuth) : kind === "sunset" ? "west" : "east",
     leave,
     park,
     atView,
     ridge,
-    sunset,
-    dark: sun.dark,
+    official: here.time,
+    twilight: here.twilight,
     leaveStr: clock(leave),
     parkStr: clock(park),
     atViewStr: clock(atView),
     ridgeStr: clock(ridge),
-    sunsetStr: clock(sunset),
-    darkStr: clock(sun.dark),
-    allReal: Boolean(drive) && Boolean(hidden) && (Boolean(walk?.measured) || spot.park.lat === spot.view.lat),
+    officialStr: clock(here.time),
+    twilightStr: clock(here.twilight),
   };
 }

@@ -3,15 +3,16 @@ import { notFound } from "next/navigation";
 import BackLink from "@/components/BackLink";
 import { TrailCountdown } from "@/components/Countdown";
 import TestNote from "@/components/TestNote";
-import { loadSpotPlan } from "@/lib/tonight";
+import { loadSpotPlan, type When } from "@/lib/next";
+import { whenQuery } from "@/lib/sun";
 
 export const dynamic = "force-dynamic";
 
-export default async function TrailPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function TrailPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<When> }) {
   const { id } = await params;
-  const data = await loadSpotPlan(id);
+  const data = await loadSpotPlan(id, await searchParams);
   if (!data) notFound();
-  const { plan, spot } = data;
+  const { plan, spot, day } = data;
 
   return (
     <>
@@ -28,7 +29,7 @@ export default async function TrailPage({ params }: { params: Promise<{ id: stri
           <text x="72" y="267" textAnchor="middle" fontFamily="Inter Variable, sans-serif" fontSize="14" fontWeight="600" fill="#FFF4E6">P</text>
           <circle cx="298" cy="62" r="15" fill="#FFF0CF" />
         </svg>
-        <BackLink href={`/leave/${spot.id}`} label="Back to the countdown" />
+        <BackLink href={`/leave/${spot.id}${whenQuery(day)}`} label="Back to the countdown" />
       </div>
 
       <main className="body" style={{ gap: 12 }}>
@@ -37,7 +38,7 @@ export default async function TrailPage({ params }: { params: Promise<{ id: stri
           <h1 className="display" style={{ fontSize: 36, lineHeight: "40px" }}>
             {plan.hikeMin} min to the view
           </h1>
-          <TrailCountdown ridgeIso={plan.ridge.toISOString()} hikeMin={plan.hikeMin} ridgeStr={plan.ridgeStr} />
+          <TrailCountdown ridgeIso={plan.ridge.toISOString()} atViewIso={plan.atView.toISOString()} kind={plan.kind} hikeMin={plan.hikeMin} ridgeStr={plan.ridgeStr} />
         </div>
 
         {plan.hikeMin > 10 && (
@@ -45,15 +46,15 @@ export default async function TrailPage({ params }: { params: Promise<{ id: stri
             <svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" style={{ flexShrink: 0 }}>
               <path d="M8 3h6l-1 5 2 3v8H7v-8l2-3-1-5zM7 13h8" fill="none" stroke="#FFC56B" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
-            <span style={{ fontSize: 14, lineHeight: "20px" }}>Dark by {plan.darkStr}. Take a light for the walk down.</span>
+            <span style={{ fontSize: 14, lineHeight: "20px" }}>{plan.kind === "sunset" ? `Dark by ${plan.twilightStr}. Take a light for the walk down.` : `Still dark until about ${plan.twilightStr}. Take a light for the walk up.`}</span>
           </div>
         )}
 
-        <Link href={`/rate/${spot.id}`} className="btn" style={{ marginTop: 6 }}>
+        <Link href={`/rate/${spot.id}${whenQuery(day)}`} className="btn" style={{ marginTop: 6 }}>
           I made it
         </Link>
         <p className="note" style={{ textAlign: "center" }}>The drawing above is an illustration. The real trail map comes next.</p>
-        <TestNote estimated={!plan.earlyReal} />
+        <TestNote estimated={!plan.terrainReal} />
       </main>
     </>
   );

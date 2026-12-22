@@ -34,7 +34,7 @@ function deviceId(): string {
   }
 }
 
-export default function RateForm({ spotId, spotName, date, predicted }: { spotId: string; spotName: string; date: string; predicted: string }) {
+export default function RateForm({ spotId, spotName, date, kind, predicted }: { spotId: string; spotName: string; date: string; kind: "sunset" | "sunrise"; predicted: string }) {
   const [rating, setRating] = useState<string | null>(null);
   const [offset, setOffset] = useState(0);
   const [state, setState] = useState<"idle" | "sending" | "saved" | "local">("idle");
@@ -48,7 +48,7 @@ export default function RateForm({ spotId, spotName, date, predicted }: { spotId
     }
     setError("");
     setState("sending");
-    const entry = { spotId, date, rating, observedTime: observed, predictedTime: predicted, deviceId: deviceId() };
+    const entry = { spotId, date, kind, rating, observedTime: observed, predictedTime: predicted, deviceId: deviceId() };
     try {
       const res = await fetch("/api/ratings", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(entry) });
       try {
@@ -95,7 +95,7 @@ export default function RateForm({ spotId, spotName, date, predicted }: { spotId
   return (
     <div className="stack" style={{ flex: 1 }}>
       <h1 className="display h1">How was it?</h1>
-      <p className="sub" style={{ marginTop: 6 }}>Two taps tonight make tomorrow&rsquo;s call sharper for everyone nearby.</p>
+      <p className="sub" style={{ marginTop: 6 }}>Two taps now make the next call sharper for everyone nearby.</p>
 
       <div style={{ marginTop: 18, display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 10 }}>
         {OPTIONS.map((o) => (
@@ -105,7 +105,7 @@ export default function RateForm({ spotId, spotName, date, predicted }: { spotId
         ))}
       </div>
 
-      <h2 className="h2" style={{ marginTop: 22, fontSize: 15 }}>When did the sun slip behind the ridge?</h2>
+      <h2 className="h2" style={{ marginTop: 22, fontSize: 15 }}>When did the sun {kind === "sunset" ? "slip behind" : "clear"} the skyline?</h2>
       <div className="stepper" style={{ marginTop: 10 }}>
         <button type="button" aria-label="One minute earlier" onClick={() => setOffset((v) => Math.max(-60, v - 1))}>−</button>
         <output aria-live="polite">{observed}</output>
@@ -118,7 +118,7 @@ export default function RateForm({ spotId, spotName, date, predicted }: { spotId
         {state === "sending" ? "Sending…" : "Send"}
       </button>
       <Link href="/" className="quiet-link">
-        Skip tonight
+        Skip
       </Link>
     </div>
   );

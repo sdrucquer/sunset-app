@@ -4,7 +4,8 @@ import { getForecast, type Level } from "@/lib/forecast";
 import { planFor } from "@/lib/plan";
 import { sendPush } from "@/lib/push";
 import { SPOTS } from "@/lib/spots";
-import { nextSunDay, parseHome } from "@/lib/sun";
+import { addDays, clockAp, parseHome, sunDay, todayYmd, TZ } from "@/lib/sun";
+import { spotsFor } from "@/lib/next";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 120;
@@ -24,15 +25,15 @@ export async function GET(req: Request) {
   if (!dbConfigured()) return NextResponse.json({ ok: true, skipped: "no database" });
   await ensureSchema();
   const q = sql();
-  const subs = await q`select endpoint, p256dh, auth, home_lat, home_lon, min_quality from push_subscriptions`;
+  const subs = await q`select endpoint, p256dh, auth, home_lat, home_lon, min_quality, sunrise from push_subscriptions`;
   const now = new Date();
   const byHome = new Map<string, Awaited<ReturnType<typeof work>>>();
 
   async function work(homeKey: string) {
     const home = parseHome(homeKey);
-    const sun = nextSunDay(home, now);
-    if (sun.isTomorrow) return null;
-    const [forecast, plan] = await Promise.all([getForecast(home, sun.sunset), planFor(SPOTS[0], sun, home)]);
+    const sun = sunDay(home, "sunset", todayYmd(now));
+    if (now > sun.time) return null;
+    const [forecast, plan] = await Promise.all([getForecast(home, sun, now), planFor(SPOTS[0], sun, home)]);
     if (forecast) {
       await q`insert into forecast_log (sunset_date, home_lat, home_lon, score, level, factors)
         values (${sun.date}, ${home.lat}, ${home.lon}, ${forecast.score}, ${forecast.level}, ${JSON.stringify({ ours: forecast.ours, sunsethue: forecast.sunsethue, factors: forecast.factors })})
@@ -54,9 +55,28 @@ export async function GET(req: Request) {
     if (claimed.length === 0) continue;
     const ok = await sendPush(
       { endpoint: s.endpoint as string, p256dh: s.p256dh as string, auth: s.auth as string },
-      { title: `Sunset tonight: ${t.forecast.word}`, body: `${t.forecast.headline} Leave by ${t.plan.leaveStr} for ${t.plan.spot.name}. Two more picks inside.`, url: "/" },
+      { title: `Sunset tonight: ${t.forecast.word}`, body: `${t.forecast.headline} Leave by ${t.plan.leaveStr} for ${t.plan.spot.name}. Two more picks inside.`, url: "/?k=sunset" },
     ).catch(() => false);
     if (ok) sent++;
+  }
+
+  // Sunrises, for people who asked: one message around eight the evening before.
+  const hour = Number(new Intl.DateTimeFormat("en-US", { timeZone: TZ, hour: "numeric", hourCycle: "h23" }).format(now));
+  if (hour === 20) {
+    for (const s of subs.filter((x) => x.sunrise)) {
+      const home = parseHome(s.home_lat != null && s.home_lon != null ? `${s.home_lat},${s.home_lon}` : "");
+      const day = sunDay(home, "sunrise", addDays(todayYmd(now), 1));
+      const forecast = await getForecast(home, day, now);
+      if (!forecast || RANK[forecast.level] < (NEEDED[s.min_quality as string] ?? 1)) continue;
+      const claimed = await q`insert into sunrise_alerts_sent (endpoint, sunrise_date) values (${s.endpoint}, ${day.date}) on conflict do nothing returning endpoint`;
+      if (claimed.length === 0) continue;
+      const plan = await planFor(spotsFor("sunrise")[0], day, home);
+      const ok = await sendPush(
+        { endpoint: s.endpoint as string, p256dh: s.p256dh as string, auth: s.auth as string },
+        { title: `Sunrise tomorrow: ${forecast.word}`, body: `${forecast.sentence} Leave by ${clockAp(plan.leave)} for ${plan.spot.name}.`, url: `/?k=sunrise&d=${day.date}` },
+      ).catch(() => false);
+      if (ok) sent++;
+    }
   }
   return NextResponse.json({ ok: true, phones: subs.length, sent });
 }

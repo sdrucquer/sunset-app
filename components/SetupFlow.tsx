@@ -45,6 +45,7 @@ export default function SetupFlow({ only }: { only?: "alerts" | "home" } = {}) {
   const [alertNote, setAlertNote] = useState<{ text: string; error?: boolean } | null>(null);
   const [busy, setBusy] = useState(false);
   const [quality, setQuality] = useState<Quality>("average");
+  const [sunrise, setSunrise] = useState(false);
   const [home, setHome] = useState<string | null>(null);
   const [homeNote, setHomeNote] = useState<{ text: string; error?: boolean } | null>(null);
   const [place, setPlace] = useState("");
@@ -56,6 +57,7 @@ export default function SetupFlow({ only }: { only?: "alerts" | "home" } = {}) {
     const standalone = window.matchMedia("(display-mode: standalone)").matches || (navigator as Navigator & { standalone?: boolean }).standalone === true;
     setInstalled(standalone);
     setHome(readStore("home"));
+    setSunrise(readStore("alert-sunrise") === "1");
     const q = readStore("alert-quality");
     if (q === "any" || q === "average" || q === "great") setQuality(q);
     const onPrompt = (e: Event) => {
@@ -78,7 +80,7 @@ export default function SetupFlow({ only }: { only?: "alerts" | "home" } = {}) {
     const res = await fetch("/api/push/subscribe", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ subscription: sub.toJSON(), home: { lat, lon }, minQuality: q }),
+      body: JSON.stringify({ subscription: sub.toJSON(), home: { lat, lon }, minQuality: q, sunrise: readStore("alert-sunrise") === "1" }),
     });
     if (!res.ok) {
       const data = (await res.json().catch(() => ({}))) as { error?: string };
@@ -143,6 +145,17 @@ export default function SetupFlow({ only }: { only?: "alerts" | "home" } = {}) {
     try {
       const sub = "serviceWorker" in navigator ? await currentSubscription() : null;
       if (sub) await saveSubscription(sub, q, home);
+    } catch {
+      setAlertNote({ text: "Couldn't save that setting. Try again in a minute.", error: true });
+    }
+  }
+
+  async function changeSunrise(on: boolean) {
+    setSunrise(on);
+    writeStore("alert-sunrise", on ? "1" : "0");
+    try {
+      const sub = "serviceWorker" in navigator ? await currentSubscription() : null;
+      if (sub) await saveSubscription(sub, quality, home);
     } catch {
       setAlertNote({ text: "Couldn't save that setting. Try again in a minute.", error: true });
     }
@@ -241,6 +254,10 @@ export default function SetupFlow({ only }: { only?: "alerts" | "home" } = {}) {
             </button>
           ))}
         </div>
+        <label className="row" style={{ gap: 12, minHeight: 44, cursor: "pointer" }}>
+          <input type="checkbox" checked={sunrise} onChange={(e) => changeSunrise(e.target.checked)} style={{ width: 22, height: 22, accentColor: "#FFC56B", flexShrink: 0 }} />
+          <span className="stack"><span style={{ fontSize: 14, fontWeight: 600 }}>Sunrises too</span><span className="note">Sent around 8 the evening before, so you can set an alarm.</span></span>
+        </label>
         {!alertsOn ? (
           <button type="button" className="btn small" onClick={turnOnAlerts} disabled={busy || needsInstallFirst}>
             {busy ? "Turning on…" : "Turn on alerts"}

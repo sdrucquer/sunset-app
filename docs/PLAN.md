@@ -30,8 +30,15 @@ What makes it different from other sunset apps: it combines the forecast, the ti
 
 ## Built since
 
-- Three tabs (Spots, Tonight, You), forecast score with a factor breakdown, live drive and walk times, and a terrain skyline for the sun-hidden time. All use free public services with no keys: Open-Meteo (weather, air quality, elevation), the OSRM demo router (driving) and the FOSSGIS foot router. These are fine for a beta but need paid or self-hosted replacements before a public launch.
-- Still not built: the nightly alert job, tree height data, trail maps, photos.
+- Three tabs: Spots, Next (opens first), You. Next shows the soonest sunset or sunrise that can still be reached, and rolls over once it is too late to leave for every spot. The Sunrise / Sunset choice is remembered on the phone.
+- A week forecast (`/forecast`) and a day view (`/forecast/[date]`). Up to three days out gets a full rating (our score averaged with Sunsethue). Later days are an "early look" from our score alone.
+- Each spot has its own rating: the sky over it, less up to 15 points when hills take the sun early.
+- Land around each spot is surveyed once from USGS 10 m data and kept in `lib/terrain.json`. If a pin moves, open `/api/terrain?spot=ID&side=west` and `side=east`, then copy the results in. Drive times are kept in the database per rounded home area.
+- Photos and reviews on each spot. Posts show right away; one report hides a post (it stays in the database).
+- Sharing: the app itself (`/share`) or an invite to a spot, with an editable message and a picture.
+- Sunrise alerts are opt-in and go out around 8 pm the evening before.
+- Free public services in use: Open-Meteo (weather, air quality), Open Topo Data (elevation), OSRM demo router (driving), FOSSGIS foot router, Nominatim. Fine for a beta; need paid or self-hosted replacements before a public launch.
+- Still not built: tree height data, trail maps, a spots map, a moderation screen.
 
 ## Needed from the person who knows the spots
 

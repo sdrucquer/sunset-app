@@ -29,37 +29,30 @@ const SPAN = 100;
 /** Every direction the sun sets or rises in through the year here, with room to spare. */
 export const FROM_AZ: Record<Side, number> = { west: 214, east: 46 };
 
-async function elevations(points: LatLon[]): Promise<number[] | null> {
-  const chunks: LatLon[][] = [];
-  for (let i = 0; i < points.length; i += 100) chunks.push(points.slice(i, i + 100));
-  // A few requests at a time, so three spots loading together don't trip the service's limits.
-  const results: ({ elevation: number[] } | null)[] = [];
-  for (let i = 0; i < chunks.length; i += 3) {
-    const part = await Promise.all(
-      chunks.slice(i, i + 3).map((chunk) =>
-        getJson<{ elevation: number[] }>(
-          `https://api.open-meteo.com/v1/elevation?latitude=${chunk.map((p) => p.lat.toFixed(4)).join(",")}&longitude=${chunk.map((p) => p.lon.toFixed(4)).join(",")}`,
-          30 * DAY,
-          15000,
-        ),
-      ),
-    );
-    results.push(...part);
-  }
+export type ElevationSource = (points: LatLon[]) => Promise<number[] | null>;
+
+const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+/** US Geological Survey elevation at 10 m, through Open Topo Data. Allows one request a second, 100 points each. */
+const usgs10m: ElevationSource = async (points) => {
   const out: number[] = [];
-  for (const r of results) {
-    if (!r?.elevation) return null;
-    out.push(...r.elevation);
+  for (let i = 0; i < points.length; i += 100) {
+    if (i) await pause(1100);
+    const locations = points.slice(i, i + 100).map((p) => `${p.lat.toFixed(5)},${p.lon.toFixed(5)}`).join("|");
+    const r = await getJson<{ results: { elevation: number | null }[] }>(`https://api.opentopodata.org/v1/ned10m?locations=${encodeURIComponent(locations)}`, 30 * DAY, 15000);
+    if (!r?.results) return null;
+    // Open water and gaps come back empty; treat them as sea level.
+    out.push(...r.results.map((x) => x.elevation ?? 0));
   }
   return out.length === points.length ? out : null;
-}
+};
 
-/** Asks the elevation service for the ground on one side of a viewpoint. About 17 requests, so do it once. */
-export async function surveyTerrain(eye: LatLon, side: Side): Promise<Terrain | null> {
+/** Measures the ground on one side of a viewpoint. About 20 seconds, so it is done once per spot and kept. */
+export async function surveyTerrain(eye: LatLon, side: Side, source: ElevationSource = usgs10m): Promise<Terrain | null> {
   const bearings = Array.from({ length: SPAN / STEP_AZ + 1 }, (_, i) => FROM_AZ[side] + i * STEP_AZ);
   const points: LatLon[] = [eye];
   for (const az of bearings) for (const d of DISTANCES) points.push(destination(eye, az, d));
-  const elev = await elevations(points);
+  const elev = await source(points);
   if (!elev) return null;
   const n = DISTANCES.length;
   return { lat: eye.lat, lon: eye.lon, side, eyeGround: Math.round(elev[0]), ground: bearings.map((_, i) => elev.slice(1 + i * n, 1 + (i + 1) * n).map(Math.round)) };
@@ -79,12 +72,12 @@ export function horizonFrom(t: Terrain, trees: Trees = { heightM: 0, clearM: 0 }
   return { fromAz: FROM_AZ[t.side], stepAz: STEP_AZ, angles: t.ground.map((r) => highest(r, 0)), wooded: t.ground.map((r) => highest(r, trees.heightM)), eyeElevation: Math.round(eye) };
 }
 
-export function horizonAt(h: Horizon, az: number): number {
+export function horizonAt(h: Horizon, az: number, line: number[] = h.angles): number {
   const x = (az - h.fromAz) / h.stepAz;
-  if (x <= 0) return h.angles[0];
-  if (x >= h.angles.length - 1) return h.angles[h.angles.length - 1];
+  if (x <= 0) return line[0];
+  if (x >= line.length - 1) return line[line.length - 1];
   const i = Math.floor(x);
-  return h.angles[i] + (h.angles[i + 1] - h.angles[i]) * (x - i);
+  return line[i] + (line[i + 1] - line[i]) * (x - i);
 }
 
 /** Sun altitude in degrees as seen (refraction included) and compass direction, straight from the library. */
@@ -93,38 +86,37 @@ export function sunAt(when: Date, at: LatLon): { altitude: number; azimuth: numb
   return { altitude: p.altitude, azimuth: p.azimuth };
 }
 
-export type Hidden = { time: Date; minutesEarly: number; skylineDeg: number; terrainDeg: number; azimuth: number };
+export type Edge = {
+  time: Date;
+  /** Minutes of sun the skyline takes away. Negative when standing high up adds some. */
+  minutesLost: number;
+  skylineDeg: number;
+  terrainDeg: number;
+  azimuth: number;
+};
 
 /**
- * The moment the last of the sun slips behind the skyline at this exact spot.
- *
- * Works both ways: hills and trees make it earlier than the official time, while
- * standing high above the land to the west puts the skyline below level and makes
- * it later. `extraDeg` raises the skyline, to allow for trees.
+ * The moment the sun really goes (sunset) or first shows (sunrise) at this exact
+ * spot. Hills and trees cut the sun short; standing high above the land puts the
+ * skyline below level and stretches it. `line` is which skyline to use.
  */
-export function sunHiddenTime(h: Horizon, at: LatLon, sunset: Date, extraDeg = 0): Hidden {
+export function sunEdge(h: Horizon, at: LatLon, official: Date, kind: "sunset" | "sunrise", line: number[] = h.wooded): Edge {
   const SUN_RADIUS = 0.27;
-  const STEP = 15 * 1000;
+  // Start 15 minutes on the dark side of the official time and step toward daylight until the sun shows.
+  const step = (kind === "sunset" ? -1 : 1) * 15 * 1000;
   const look = (t: number) => {
     const s = sunAt(new Date(t), at);
-    const terrain = horizonAt(h, s.azimuth);
-    const skyline = terrain + extraDeg;
-    return { t, terrain, skyline, az: s.azimuth, visible: s.altitude + SUN_RADIUS > skyline };
+    const skyline = horizonAt(h, s.azimuth, line);
+    return { t, skyline, terrain: horizonAt(h, s.azimuth), az: s.azimuth, visible: s.altitude + SUN_RADIUS > skyline };
   };
-  // Start 15 minutes after the official time and walk back to the last moment it can be seen.
-  let last = look(sunset.getTime() + 15 * 60000);
+  let last = look(official.getTime() - (step / 1000 / 15) * 15 * 60000);
   for (let i = 0; i < 13 * 60; i++) {
-    const now = look(last.t - STEP);
+    const now = look(last.t + step);
     if (now.visible) break;
     last = now;
   }
-  return {
-    time: new Date(last.t),
-    minutesEarly: Math.round((sunset.getTime() - last.t) / 60000),
-    skylineDeg: Math.round(last.skyline * 10) / 10,
-    terrainDeg: Math.round(last.terrain * 10) / 10,
-    azimuth: Math.round(last.az),
-  };
+  const lost = kind === "sunset" ? official.getTime() - last.t : last.t - official.getTime();
+  return { time: new Date(last.t), minutesLost: Math.round(lost / 60000), skylineDeg: Math.round(last.skyline * 10) / 10, terrainDeg: Math.round(last.terrain * 10) / 10, azimuth: Math.round(last.az) };
 }
 
 export function compass(az: number): string {

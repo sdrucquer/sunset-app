@@ -1,28 +1,35 @@
 import Link from "next/link";
+import GlowStrip from "@/components/GlowStrip";
 import TabBar from "@/components/TabBar";
 import TestNote from "@/components/TestNote";
-import { loadTonight } from "@/lib/tonight";
+import { loadNext, type When } from "@/lib/next";
+import { clockAp, dayWord, whenQuery } from "@/lib/sun";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
-export default async function SpotsPage({ searchParams }: { searchParams: Promise<{ f?: string }> }) {
-  const { f } = await searchParams;
-  const { plans } = await loadTonight();
+export default async function SpotsPage({ searchParams }: { searchParams: Promise<When & { f?: string }> }) {
+  const { f, ...when } = await searchParams;
+  const { plans, ratings, day, kind, now } = await loadNext(when);
+  const open = (p: (typeof plans)[number]) => kind === "sunset" && p.spot.accessOk;
   const filters = [
-    { id: "", label: "All" },
+    { id: "", label: "Nearest" },
+    { id: "best", label: "Best sky" },
     { id: "near", label: "Under 20 min" },
     { id: "short", label: "Short walk" },
-    { id: "open", label: "Open at sunset" },
+    { id: "open", label: `Open at ${kind}` },
   ];
   const shown = plans
-    .filter((p) => (f === "near" ? p.driveMin < 20 : f === "short" ? p.hikeMin <= 10 : f === "open" ? p.spot.accessOk : true))
-    .sort((a, b) => a.driveMin - b.driveMin);
+    .filter((p) => (f === "near" ? p.driveMin < 20 : f === "short" ? p.hikeMin <= 10 : f === "open" ? open(p) : true))
+    .sort((a, b) => (f === "best" ? (ratings[b.spot.id]?.score ?? 0) - (ratings[a.spot.id]?.score ?? 0) : 0) || a.driveMin - b.driveMin);
 
   return (
     <>
       <main className="body" style={{ paddingTop: "calc(40px + env(safe-area-inset-top))", gap: 12 }}>
-        <h1 className="display h1">Spots</h1>
+        <div className="stack" style={{ gap: 4 }}>
+          <h1 className="display h1">Spots</h1>
+          <p className="sub">Times are for {dayWord(day.date, "long", now).replace(/^T/, "t")}&rsquo;s {kind}.</p>
+        </div>
         <div className="row" style={{ gap: 8, flexWrap: "wrap" }} role="group" aria-label="Filter spots">
           {filters.map((x) => {
             const on = (f ?? "") === x.id;
@@ -35,20 +42,21 @@ export default async function SpotsPage({ searchParams }: { searchParams: Promis
         </div>
         {shown.length === 0 && <p className="sub">No spots match that yet. Try another filter, or add one you know.</p>}
         {shown.map((p) => (
-          <Link key={p.spot.id} href={`/spot/${p.spot.id}`} className="card row" style={{ gap: 12, padding: 10, color: "#FFF4E6", textDecoration: "none" }}>
+          <Link key={p.spot.id} href={`/spot/${p.spot.id}${whenQuery(day)}`} className="card row" style={{ gap: 12, padding: 10, color: "#FFF4E6", textDecoration: "none" }}>
             <span className="thumb" style={p.spot.photo ? { backgroundImage: `url("${p.spot.photo.src}")` } : undefined} />
             <span className="stack" style={{ gap: 3, minWidth: 0, flex: 1 }}>
               <span className="display" style={{ fontSize: 18, lineHeight: "22px", fontWeight: 600 }}>{p.spot.name}</span>
+              {ratings[p.spot.id] && <span className="row" style={{ gap: 8 }}><strong style={{ fontSize: 13, minWidth: 42 }}>{ratings[p.spot.id]!.word}</strong><span style={{ width: 80 }}><GlowStrip score={ratings[p.spot.id]!.score} faded={ratings[p.spot.id]!.early} /></span></span>}
               <span className="note">
                 {p.driveMin} min drive · {p.hikeMin} min {p.spot.walkWord}
               </span>
-              <span className="note" style={{ color: p.spot.accessOk ? "#C9B8CF" : "#FFC56B" }}>Leave by {p.leaveStr} · {p.spot.accessOk ? "open at sunset" : "check hours"}</span>
+              <span className="note" style={{ color: open(p) ? "#C9B8CF" : "#FFC56B" }}>Leave by {clockAp(p.leave)} · {open(p) ? `open at ${kind}` : "check hours"}</span>
             </span>
           </Link>
         ))}
         <Link href="/suggest" className="btn ghost" style={{ borderStyle: "dashed" }}>Add a spot</Link>
         <p className="note" style={{ textAlign: "center" }}>A map view comes once the pins are in.</p>
-        <TestNote estimated={plans.some((p) => !p.driveReal || !p.earlyReal)} />
+        <TestNote estimated={plans.some((p) => !p.driveReal || !p.terrainReal)} />
       </main>
       <TabBar active="spots" />
     </>

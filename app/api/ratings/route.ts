@@ -1,14 +1,14 @@
 import { NextResponse } from "next/server";
 import { dbConfigured, ensureSchema, sql } from "@/lib/db";
 import { getSpot } from "@/lib/spots";
-import { isYmd } from "@/lib/sun";
+import { isYmd, parseKind } from "@/lib/sun";
 
 export const dynamic = "force-dynamic";
 
 const RATINGS = ["dud", "good", "great", "unreal"];
 const TIME = /^\d{1,2}:\d{2}$/;
 
-type Body = { spotId?: string; date?: string; rating?: string; observedTime?: string; predictedTime?: string; deviceId?: string };
+type Body = { kind?: string; spotId?: string; date?: string; rating?: string; observedTime?: string; predictedTime?: string; deviceId?: string };
 
 export async function POST(req: Request) {
   if (!dbConfigured()) {
@@ -29,8 +29,8 @@ export async function POST(req: Request) {
   try {
     await ensureSchema();
     await sql()`
-      insert into ratings (spot_id, sunset_date, rating, observed_time, predicted_time, device_id)
-      values (${body.spotId}, ${body.date}, ${body.rating as string}, ${observed}, ${predicted}, ${device})`;
+      insert into ratings (spot_id, sunset_date, kind, rating, observed_time, predicted_time, device_id)
+      values (${body.spotId}, ${body.date}, ${parseKind(body.kind) ?? "sunset"}, ${body.rating as string}, ${observed}, ${predicted}, ${device})`;
     return NextResponse.json({ ok: true });
   } catch {
     return NextResponse.json({ error: "Couldn't save your rating. Try again in a minute." }, { status: 500 });

@@ -1,66 +1,59 @@
-import BackLink from "@/components/BackLink";
-import { getForecast } from "@/lib/forecast";
-import { readHome } from "@/lib/home";
-import { clock, dayLabel, nextSunDay } from "@/lib/sun";
+import type { Metadata } from "next";
+import Link from "next/link";
+import GlowStrip from "@/components/GlowStrip";
+import KeepFresh from "@/components/KeepFresh";
+import SunSwitch from "@/components/SunSwitch";
+import TabBar from "@/components/TabBar";
+import WeatherIcon from "@/components/WeatherIcon";
+import { loadWeek } from "@/lib/next";
+import { clock, dayLabel, dayWord } from "@/lib/sun";
 
 export const dynamic = "force-dynamic";
+export const maxDuration = 60;
+export const metadata: Metadata = { title: "The week ahead" };
 
-// The technical breakdown behind the one-word rating.
-export default async function ForecastPage() {
-  const home = await readHome();
-  const sun = nextSunDay(home);
-  const f = await getForecast(home, sun.sunset);
+export default async function WeekPage({ searchParams }: { searchParams: Promise<{ k?: string }> }) {
+  const { kind, days } = await loadWeek((await searchParams).k);
+  const rated = days.filter((d) => d.forecast);
+  const top = rated.reduce<(typeof rated)[number] | null>((a, b) => (!a || b.forecast!.score > a.forecast!.score ? b : a), null);
+  const best = top && top.forecast!.score >= 40 ? top : null;
 
   return (
-    <main className="body" style={{ paddingTop: "calc(72px + env(safe-area-inset-top))", gap: 12 }}>
-      <BackLink href="/" label="Back to tonight" />
-      <span className="label">
-        {sun.isTomorrow ? "Tomorrow" : "Tonight"} · {dayLabel(sun.date)} · sunset {clock(sun.sunset)}
-      </span>
-      {!f ? (
-        <>
-          <h1 className="display h1">No forecast right now.</h1>
-          <p className="sub">The weather service didn&rsquo;t answer. The leave-by times still work. Try again in a few minutes.</p>
-        </>
-      ) : (
-        <>
-          <div className="row" style={{ gap: 14, alignItems: "flex-end" }}>
-            <span className="display gold" style={{ fontWeight: 800, fontSize: 72, lineHeight: "64px" }}>{f.score}</span>
-            <div className="stack" style={{ gap: 2, paddingBottom: 4 }}>
-              <span className="display" style={{ fontSize: 24, lineHeight: "28px" }}>{f.word}</span>
-              <span className="note">out of 100</span>
-            </div>
-          </div>
-          <p className="sub">{f.headline}</p>
-          {f.sunsethue != null && (
-            <section className="card stack" style={{ gap: 6 }}>
-              <strong style={{ fontSize: 15 }}>Two forecasts, averaged</strong>
-              <div className="kv"><span>Our score</span><span>{f.ours}</span></div>
-              <div className="kv"><span>Sunsethue</span><span>{f.sunsethue}</span></div>
-              {Math.abs(f.ours - f.sunsethue) >= 25 && <span className="note" style={{ color: "#FFC56B" }}>These two disagree by a lot, so treat the rating as uncertain.</span>}
-            </section>
-          )}
-          {f.factors.map((x) => (
-            <section key={x.key} className="card stack" style={{ gap: 8, borderColor: "transparent" }}>
-              <div className="row" style={{ justifyContent: "space-between", gap: 12 }}>
-                <strong style={{ fontSize: 15 }}>{x.label}</strong>
-                <span className="note" style={{ whiteSpace: "nowrap" }}>
-                  {x.points} of {x.max}
-                </span>
-              </div>
-              <div className="meter" role="img" aria-label={`${x.points} of ${x.max} points`}>
-                <i style={{ width: `${Math.round((x.points / x.max) * 100)}%` }} />
-              </div>
-              <span className="note" style={{ color: "#E2D2E8" }}>{x.value}</span>
-              <span className="note">{x.note}</span>
-            </section>
-          ))}
-          <p className="note">
-            {f.sunsethue != null ? "The points below are our own score. " : ""}Weather at {f.hourLabel} from Open-Meteo, at your home area and at three points out to 250 km toward the setting sun. Dud is under 40, Good 40 to 64, Great 65 to 84, Magic 85 and up. This is a first version: the
-            weights get tuned against the ratings people send after each sunset.
+    <>
+      <KeepFresh />
+      <main className="body" style={{ paddingTop: "calc(20px + env(safe-area-inset-top))", gap: 14 }}>
+        <div><SunSwitch kind={kind} path="/forecast" /></div>
+        <h1 className="display h1">The next 7 {kind}s</h1>
+        {rated.length === 0 ? (
+          <p className="sub">The weather service didn&rsquo;t answer. Leave-by times still work. Try again in a few minutes.</p>
+        ) : best ? (
+          <p className="sub">
+            Best of the week: <strong className="gold">{dayWord(best.day.date)}</strong>. {best.forecast!.early ? "It's still far off, so check back closer to the day." : best.forecast!.sentence}
           </p>
-        </>
-      )}
-    </main>
+        ) : (
+          <p className="sub">Nothing special in sight. Cloud changes fast, so check back tomorrow.</p>
+        )}
+        <ul className="week">
+          {days.map(({ day, forecast: f }) => (
+            <li key={day.date} className={best?.day.date === day.date ? "best" : undefined}>
+              <Link href={`/forecast/${day.date}?k=${kind}`}>
+                <span className="d">{dayWord(day.date, "short")}<small>{clock(day.time)}</small></span>
+                {f?.weather ? <WeatherIcon icon={f.weather.icon} label={f.weather.label} /> : <span />}
+                <span className="t">{f?.weather ? `${f.weather.tempF}°` : ""}</span>
+                {f ? <GlowStrip score={f.score} faded={f.early} /> : <span />}
+                <span className="r" style={{ color: f?.early ? "#C9B8CF" : f && f.score >= 65 ? "#FFC56B" : undefined }}>
+                  {f?.word ?? "No data"}
+                  {f?.early && <small>Early look</small>}
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+        <p className="note">
+          Weather is for the minute of {kind} on {dayLabel(days[0].day.date)} and after, at your home area. The first few days get a full rating. Later ones are an early look, because cloud is hard to call that far out.
+        </p>
+      </main>
+      <TabBar active="next" />
+    </>
   );
 }

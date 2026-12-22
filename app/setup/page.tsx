@@ -4,7 +4,7 @@ import SetupFlow from "@/components/SetupFlow";
 export default function SetupPage() {
   return (
     <main className="body" style={{ paddingTop: "calc(72px + env(safe-area-inset-top))", gap: 14 }}>
-      <BackLink href="/" label="Back to tonight" />
+      <BackLink href="/" label="Back" />
       <svg width="68" height="68" viewBox="0 0 68 68" role="img" aria-label="App icon" style={{ borderRadius: 16, flexShrink: 0 }}>
         <rect width="68" height="24" fill="#2A1A47" />
         <rect y="24" width="68" height="10" fill="#872C62" />
