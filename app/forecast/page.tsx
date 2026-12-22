@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Suspense } from "react";
 import GlowStrip from "@/components/GlowStrip";
 import KeepFresh from "@/components/KeepFresh";
 import SunSwitch from "@/components/SunSwitch";
 import TabBar from "@/components/TabBar";
+import Waiting from "@/components/Waiting";
 import WeatherIcon from "@/components/WeatherIcon";
 import { loadWeek } from "@/lib/next";
 import { clock, dayLabel, dayWord } from "@/lib/sun";
@@ -13,7 +15,16 @@ export const maxDuration = 60;
 export const metadata: Metadata = { title: "The week ahead" };
 
 export default async function WeekPage({ searchParams }: { searchParams: Promise<{ k?: string }> }) {
-  const { kind, days } = await loadWeek((await searchParams).k);
+  const { k } = await searchParams;
+  return (
+    <Suspense key={k} fallback={<Waiting />}>
+      <Week k={k} />
+    </Suspense>
+  );
+}
+
+async function Week({ k }: { k?: string }) {
+  const { kind, days } = await loadWeek(k);
   const rated = days.filter((d) => d.forecast);
   const top = rated.reduce<(typeof rated)[number] | null>((a, b) => (!a || b.forecast!.score > a.forecast!.score ? b : a), null);
   const best = top && top.forecast!.score >= 40 ? top : null;

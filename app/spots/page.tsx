@@ -1,6 +1,8 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import GlowStrip from "@/components/GlowStrip";
 import TabBar from "@/components/TabBar";
+import Waiting from "@/components/Waiting";
 import TestNote from "@/components/TestNote";
 import { loadNext, type When } from "@/lib/next";
 import { clockAp, dayWord, whenQuery } from "@/lib/sun";
@@ -9,7 +11,16 @@ export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
 export default async function SpotsPage({ searchParams }: { searchParams: Promise<When & { f?: string }> }) {
-  const { f, ...when } = await searchParams;
+  const query = await searchParams;
+  return (
+    <Suspense key={query.f} fallback={<Waiting />}>
+      <SpotList query={query} />
+    </Suspense>
+  );
+}
+
+async function SpotList({ query }: { query: When & { f?: string } }) {
+  const { f, ...when } = query;
   const { plans, ratings, day, kind, now } = await loadNext(when);
   const open = (p: (typeof plans)[number]) => kind === "sunset" && p.spot.accessOk;
   const filters = [

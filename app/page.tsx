@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { Suspense } from "react";
 import { InTime } from "@/components/Countdown";
 import GlowStrip from "@/components/GlowStrip";
 import KeepFresh from "@/components/KeepFresh";
@@ -8,6 +9,7 @@ import Sky from "@/components/Sky";
 import SunSwitch from "@/components/SunSwitch";
 import TabBar from "@/components/TabBar";
 import TestNote from "@/components/TestNote";
+import Waiting from "@/components/Waiting";
 import { readHomeLabel } from "@/lib/home";
 import { loadNext, type When } from "@/lib/next";
 import type { Plan } from "@/lib/plan";
@@ -27,7 +29,17 @@ function tagFor(p: Plan, all: Plan[]): string {
 export default async function NextPage({ searchParams }: { searchParams: Promise<When> }) {
   // First visit on this phone: walk through setup before showing anything else.
   if (!(await cookies()).get("onboarded")) redirect("/welcome");
-  const [{ now, kind, day, plans, ratings, days, forecast, missed }, homeLabel] = await Promise.all([loadNext(await searchParams), readHomeLabel()]);
+  const when = await searchParams;
+  // Keyed, so switching day or sunrise/sunset answers the tap at once instead of waiting for the new times.
+  return (
+    <Suspense key={`${when.k}${when.d}`} fallback={<Waiting />}>
+      <NextScreen when={when} />
+    </Suspense>
+  );
+}
+
+async function NextScreen({ when }: { when: When }) {
+  const [{ now, kind, day, plans, ratings, days, forecast, missed }, homeLabel] = await Promise.all([loadNext(when), readHomeLabel()]);
   const tooFar = plans.every((p) => p.driveReal && p.driveMin > 120);
   const word = dayWord(day.date, "long", now);
   const lastLeave = new Date(Math.max(...plans.map((p) => p.leave.getTime())));
