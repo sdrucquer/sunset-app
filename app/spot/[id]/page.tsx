@@ -19,10 +19,15 @@ export default async function SpotPage({ params }: { params: Promise<{ id: strin
 
   return (
     <>
-      <div className="hero" style={{ height: 220, background: spot.photo ? `#3A2350 url(${spot.photo.src}) center / cover no-repeat` : "#3A2350" }}>
+      <div className="hero" style={{ height: 220, background: spot.photo ? `#3A2350 url("${spot.photo.src}") center / cover no-repeat` : "#3A2350" }}>
         <BackLink href="/" label="Back to the three picks" />
         <span className="note" style={{ position: "absolute", left: 12, right: 12, bottom: 10, textAlign: spot.photo ? "right" : "center", color: "#E2D2E8" }}>
-          {spot.photo ? <a href={spot.photo.link} style={{ color: "#FFF4E6", background: "rgba(23,17,31,0.7)", padding: "2px 6px", borderRadius: 6, textDecoration: "none" }}>{spot.photo.credit}</a> : "Photo from this spot coming soon"}
+          {spot.photo ? (
+            <span style={{ color: "#FFF4E6", background: "rgba(23,17,31,0.75)", padding: "2px 6px", borderRadius: 6 }}>
+              <a href={spot.photo.link} style={{ color: "inherit" }}>{spot.photo.credit}</a>
+              {spot.photo.licence && <>{" · "}<a href={spot.photo.licence.url} style={{ color: "inherit" }}>{spot.photo.licence.name}</a></>}
+            </span>
+          ) : "Photo from this spot coming soon"}
         </span>
       </div>
 

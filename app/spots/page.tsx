@@ -36,7 +36,7 @@ export default async function SpotsPage({ searchParams }: { searchParams: Promis
         {shown.length === 0 && <p className="sub">No spots match that yet. Try another filter, or add one you know.</p>}
         {shown.map((p) => (
           <Link key={p.spot.id} href={`/spot/${p.spot.id}`} className="card row" style={{ gap: 12, padding: 10, color: "#FFF4E6", textDecoration: "none" }}>
-            <span className="thumb" style={p.spot.photo ? { backgroundImage: `url(${p.spot.photo.src})` } : undefined} />
+            <span className="thumb" style={p.spot.photo ? { backgroundImage: `url("${p.spot.photo.src}")` } : undefined} />
             <span className="stack" style={{ gap: 3, minWidth: 0, flex: 1 }}>
               <span className="display" style={{ fontSize: 18, lineHeight: "22px", fontWeight: 600 }}>{p.spot.name}</span>
               <span className="note">

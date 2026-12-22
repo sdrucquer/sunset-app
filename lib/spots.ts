@@ -27,7 +27,8 @@ export type Spot = {
   accessSource: string;
   facts: string[];
   mapsQuery: string;
-  photo?: { src: string; credit: string; link: string };
+  /** Free-licence photo. `link` is its source page; `licence` is shown and linked when the licence asks for it. */
+  photo?: { src: string; credit: string; link: string; licence?: { name: string; url: string } };
 };
 
 export const SETTLE_MIN = 10;
@@ -73,6 +74,12 @@ export const SPOTS: Spot[] = [
     accessOk: false,
     accessSource: "Schuylkill River Greenways listing for Welkinweir",
     facts: ["Home of Green Valleys Watershed Association", "Trail around the pond, with about 2 miles of trails in all", "Connects to the Horse-Shoe Trail", "Runs after-hours evening walks some Fridays"],
+    photo: {
+      src: "https://commons.wikimedia.org/wiki/Special:FilePath/Panoramic_View_of_the_Pond_at_Welkinweir.jpg?width=960",
+      credit: "Photo: Nolabob, cropped",
+      link: "https://commons.wikimedia.org/wiki/File:Panoramic_View_of_the_Pond_at_Welkinweir.jpg",
+      licence: { name: "CC BY-SA 4.0", url: "https://creativecommons.org/licenses/by-sa/4.0/" },
+    },
     mapsQuery: "Welkinweir, 1368 Prizer Road, Pottstown, PA 19465",
   },
   {
@@ -94,6 +101,11 @@ export const SPOTS: Spot[] = [
     accessOk: false,
     accessSource: "Berks Nature lists the parking areas; hours still to check",
     facts: ["Klapperthal lot fits about 8 cars", "About 1.1 miles to the Witch's Hat on the usual loop", "Rocky in places, so wear proper shoes", "Other lots: South 15th Street, South 27th Street, 10th and South"],
+    photo: {
+      src: "https://commons.wikimedia.org/wiki/Special:FilePath/A_view_from_point_lookout%2C_on_Neversink_Mountain._The_Reading_Co._R._R._tracks_can_be_seen_as_well_as_Klapperthal_Dam_in_the_Schuylkill_River%2C_near_Reading%2C_Pa_%2870218%29.jpg?width=960",
+      credit: "Vintage postcard, 1930s-40s, Boston Public Library",
+      link: "https://commons.wikimedia.org/wiki/File:A_view_from_point_lookout%2C_on_Neversink_Mountain._The_Reading_Co._R._R._tracks_can_be_seen_as_well_as_Klapperthal_Dam_in_the_Schuylkill_River%2C_near_Reading%2C_Pa_%2870218%29.jpg",
+    },
     mapsQuery: "Klapperthal Road trailhead, Neversink Mountain Preserve, Reading, PA",
   },
 ];
