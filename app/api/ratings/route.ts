@@ -1,0 +1,38 @@
+import { NextResponse } from "next/server";
+import { dbConfigured, ensureSchema, sql } from "@/lib/db";
+import { getSpot } from "@/lib/spots";
+import { isYmd } from "@/lib/sun";
+
+export const dynamic = "force-dynamic";
+
+const RATINGS = ["dud", "good", "great", "unreal"];
+const TIME = /^\d{1,2}:\d{2}$/;
+
+type Body = { spotId?: string; date?: string; rating?: string; observedTime?: string; predictedTime?: string; deviceId?: string };
+
+export async function POST(req: Request) {
+  if (!dbConfigured()) {
+    return NextResponse.json({ error: "Ratings can't be saved on this build yet." }, { status: 503 });
+  }
+  let body: Body;
+  try {
+    body = (await req.json()) as Body;
+  } catch {
+    return NextResponse.json({ error: "Bad request." }, { status: 400 });
+  }
+  if (!body.spotId || !getSpot(body.spotId) || !isYmd(body.date) || !RATINGS.includes(body.rating ?? "")) {
+    return NextResponse.json({ error: "That rating was incomplete." }, { status: 400 });
+  }
+  const observed = body.observedTime && TIME.test(body.observedTime) ? body.observedTime : null;
+  const predicted = body.predictedTime && TIME.test(body.predictedTime) ? body.predictedTime : null;
+  const device = body.deviceId ? body.deviceId.slice(0, 64) : null;
+  try {
+    await ensureSchema();
+    await sql()`
+      insert into ratings (spot_id, sunset_date, rating, observed_time, predicted_time, device_id)
+      values (${body.spotId}, ${body.date}, ${body.rating as string}, ${observed}, ${predicted}, ${device})`;
+    return NextResponse.json({ ok: true });
+  } catch {
+    return NextResponse.json({ error: "Couldn't save your rating. Try again in a minute." }, { status: 500 });
+  }
+}
