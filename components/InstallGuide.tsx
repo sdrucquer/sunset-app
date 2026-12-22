@@ -23,11 +23,17 @@ function detect(ua: string, touchMac: boolean): Flow {
   if (ios) {
     const version = Number(ua.match(/Version\/(\d+)/)?.[1] ?? ua.match(/OS (\d+)_/)?.[1] ?? 0);
     if (version >= 26)
+      // iOS 26 Safari has several toolbar layouts, so no arrow here: it would point at the wrong button on some of them.
       return {
         kind: "steps",
-        arrow: "bottom-right",
-        steps: [["Tap •••", "Bottom right, next to the address bar"], ["Tap Share", "At the top of the menu"], ["Tap Add to Home Screen", "Don't see it? Tap View More or scroll down"], ["Tap Add", "Keep Open as Web App switched on"], OPEN_ICON],
-        help: [["No ••• button?", "Your Share button is right in the toolbar. Tap it, then Add to Home Screen."], ...iosHelp],
+        steps: [
+          ["Open the page menu", "Tap ••• by the address bar. No •••? Tap the lines icon at the left end of the address bar"],
+          ["Tap Share", "Near the top of the menu"],
+          ["Tap Add to Home Screen", "Don't see it? Tap View More or scroll down"],
+          ["Tap Add", "Keep Open as Web App switched on"],
+          OPEN_ICON,
+        ],
+        help: [["Can't find the menu?", "Look for a square with an arrow pointing up anywhere in Safari's toolbar. That is Share. Tap it, then Add to Home Screen."], ...iosHelp],
       };
     return { kind: "steps", arrow: "bottom-center", steps: [["Tap the Share button", "The square with an arrow, at the bottom"], ["Tap Add to Home Screen", "Scroll down the list if you don't see it"], ["Tap Add", "Top right corner"], OPEN_ICON], help: iosHelp };
   }
@@ -101,7 +107,7 @@ export default function InstallGuide({ onSkip }: { onSkip: () => void }) {
   );
 
   return (
-    <div className="stack" style={{ gap: 14, flex: 1 }}>
+    <div className="stack" style={{ gap: 14, flex: 1, paddingBottom: 96 }}>
       <span className="label">Step 1 of 3</span>
       {flow.kind === "inapp" ? (
         <>
