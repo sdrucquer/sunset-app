@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import BackLink from "@/components/BackLink";
 import { InTime } from "@/components/Countdown";
+import GoneCard, { sunsetNow } from "@/components/GoneCard";
 import GlowStrip from "@/components/GlowStrip";
 import Lock from "@/components/Lock";
 import MinePhotos, { MineCover } from "@/components/MinePhotos";
@@ -14,6 +15,7 @@ import { readHomeLabel } from "@/lib/home";
 import { myLists } from "@/lib/lists";
 import { me } from "@/lib/people";
 import { loadSpotPlan, rateSpot, type When } from "@/lib/next";
+import { chance } from "@/lib/plan";
 import { POST_WORDS, readPosts } from "@/lib/posts";
 import { ampm, clockAp, dayLabel, dayWord, whenQuery } from "@/lib/sun";
 
@@ -35,7 +37,8 @@ export default async function SpotPage({ params, searchParams }: { params: Promi
   const photos = posts.filter((p) => p.hasPhoto);
   const reviews = posts.filter((p) => p.words || p.rating);
   const w = rating?.forecast.weather;
-  const gone = plan.leave < now;
+  const left = chance(plan, now);
+  const behind = Math.max(1, Math.round((now.getTime() - plan.leave.getTime()) / 60000));
   const over = (sunset ? plan.twilight : plan.ridge) < now;
   const q = whenQuery(day);
   const cover = photos[0] ? { src: `/api/posts/${photos[0].id}/photo`, credit: photos[0].name ? `Photo: ${photos[0].name}` : "" } : spot.photo;
@@ -75,9 +78,9 @@ export default async function SpotPage({ params, searchParams }: { params: Promi
         </div>
 
         <section className="leaveby" aria-label="When to leave">
-          <span className="label">{over ? "That one's over" : gone ? "You needed to leave by" : plan.driveMin === 0 ? "Head out by" : "Leave by"}</span>
+          <span className="label">{over ? "That one's over" : left === "now" ? "Leave now" : left !== "time" ? "You needed to leave by" : plan.driveMin === 0 ? "Head out by" : "Leave by"}</span>
           <span className="figure">{plan.leaveStr}<small>{ampm(plan.leave)}</small></span>
-          {!over && <span className="sub"><InTime iso={plan.leave.toISOString()} startMin={Math.round((plan.leave.getTime() - now.getTime()) / 60000)} />{gone ? ", so you may only catch the end" : ""}</span>}
+          {!over && <span className="sub">{left === "time" ? <InTime iso={plan.leave.toISOString()} startMin={Math.round((plan.leave.getTime() - now.getTime()) / 60000)} /> : left === "now" ? `${behind} min behind, but you'd still see all of it.` : left === "glow" ? "The sun would be gone when you got there, but you'd catch the color after." : "Too late for this one."}</span>}
         </section>
 
         <dl className="three">
@@ -94,6 +97,7 @@ export default async function SpotPage({ params, searchParams }: { params: Promi
           <p className="note" style={{ textAlign: "center", color: sunset && spot.accessOk ? undefined : "#FFC56B" }}>{sunset ? spot.access : spot.sunrise.note}</p>
         </div>
 
+        {sunset && sunsetNow(plan.ridge, plan.official, now) && <GoneCard spot={spot.id} />}
         <p className="sub">{spot.blurb}</p>
 
         {onlyMe ? <MinePhotos id={spot.id} name={spot.name} /> : <section className="stack" style={{ gap: 12 }}>
@@ -154,7 +158,7 @@ export default async function SpotPage({ params, searchParams }: { params: Promi
             <div className="stack" style={{ gap: 8 }}>
               <div className="kv"><span>Drive</span><span>{`${(plan.driveKm / 1.609).toFixed(1)} mi from ${homeLabel}${plan.driveReal ? "" : " (rough estimate; road lookup failed)"}${plan.rushHour ? ", plus 15% for weekday traffic" : ""}. Not live traffic`}</span></div>
               <div className="kv"><span>{spot.walkWord === "hike" ? "Hike" : "Walk"}</span><span>{plan.hikeMetres != null ? `${(plan.hikeMetres / 1609).toFixed(1)} mi and ${Math.round((plan.hikeClimb ?? 0) * 3.28)} ft of climb${plan.hikeReal ? "" : " (straight-line estimate)"}` : "Stored estimate"}</span></div>
-              <div className="kv"><span>{sunset ? "Sun hidden early" : "Sun held back"}</span><span>{plan.terrainReal ? `${plan.lostMin} min with trees, ${plan.lostToLandMin} from the land alone` : `${plan.lostMin} min (stored estimate)`}</span></div>
+              <div className="kv"><span>{sunset ? "Sun hidden early" : "Sun held back"}</span><span>{plan.terrainReal ? `${plan.lostMin} min${plan.checked ? `, corrected by ${plan.checked} ${plan.checked === 1 ? "sighting" : "sightings"} from people who were there` : ` with trees, ${plan.lostToLandMin} from the land alone`}` : `${plan.lostMin} min (stored estimate)`}</span></div>
               <div className="kv"><span>{sunset ? "Settle-in time" : "First color"}</span><span>{sunset ? `${plan.settleMin} min before the sun goes` : "25 min before the official sunrise"}</span></div>
               {rating && <div className="kv"><span>Rating</span><span>{rating.forecast.score} for the sky here{rating.score !== rating.forecast.score ? `, ${rating.score} after the hills` : ""}. <Link href={`/forecast/${day.date}?k=${plan.kind}`}>See the forecast</Link></span></div>}
               <div className="kv"><span>Hours</span><span>{spot.accessSource}</span></div>

@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import BackLink from "@/components/BackLink";
 import Directions from "@/components/Directions";
 import Faces, { nameList } from "@/components/Faces";
+import GoneCard, { sunsetNow } from "@/components/GoneCard";
 import GlowStrip from "@/components/GlowStrip";
 import KeepFresh from "@/components/KeepFresh";
 import { Answers, MyLeaveTime, OwnerTools, ShareLink } from "@/components/PlanParts";
@@ -12,7 +13,7 @@ import Sky from "@/components/Sky";
 import { readHome, readPace } from "@/lib/home";
 import { rateSpot } from "@/lib/next";
 import { me } from "@/lib/people";
-import { planFor } from "@/lib/plan";
+import { chance, planFor } from "@/lib/plan";
 import { readPlan, whenWords } from "@/lib/plans";
 import { ampm, clockAp, dayLabel, dayWord, sunDay, whenQuery } from "@/lib/sun";
 
@@ -65,7 +66,7 @@ export default async function PlanPage({ params, searchParams }: Params) {
   const out = group("out");
   const word = dayWord(plan.date, "long", now);
   const when = word === "Today" ? (kind === "sunset" ? "Tonight" : "This morning") : word === "Tomorrow" ? "Tomorrow" : dayLabel(plan.date);
-  const late = times.leave < now;
+  const left = chance(times, now);
   const message = `${kind === "sunset" ? "Sunset" : "Sunrise"} at ${plan.spotName} ${whenWords(plan.date, kind)}. You in?`;
   const q = whenQuery({ kind, date: plan.date });
 
@@ -111,10 +112,11 @@ export default async function PlanPage({ params, searchParams }: Params) {
         )}
         {!plan.off && !over && !owner && <Answers planId={plan.id} answer={answer} known={Boolean(who)} />}
 
+        {!plan.off && kind === "sunset" && sunsetNow(times.ridge, times.official, now) && <GoneCard spot={spot.id.startsWith("mine-") && !owner ? undefined : spot.id} />}
         {!plan.off && !over && (
           <section className="stack" style={{ gap: 14 }}>
             <div className="leaveby">
-              <span className="label">{!hasHome ? "Be there by" : late ? "You needed to leave by" : times.driveMin === 0 ? "Head out by" : "You leave by"}</span>
+              <span className="label">{!hasHome ? "Be there by" : left === "now" ? "Leave now, planned for" : left !== "time" ? "You needed to leave by" : times.driveMin === 0 ? "Head out by" : "You leave by"}</span>
               <span className="figure">{hasHome ? times.leaveStr : times.parkStr}<small>{ampm(hasHome ? times.leave : times.park)}</small></span>
             </div>
             <p className="sub" style={{ marginTop: -6 }}>

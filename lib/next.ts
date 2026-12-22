@@ -31,7 +31,7 @@ export async function plansFor(day: SunDay, home: Home, pace = 1, withMine = fal
 export async function nextReachable(kind: Kind, home: Home, pace: number, now: Date, withMine = false) {
   const today = sunDay(home, kind, todayYmd(now));
   const plans = await plansFor(today, home, pace, withMine);
-  if (plans.some((p) => p.leave.getTime() >= now.getTime())) return { day: today, plans, missed: null };
+  if (plans.some((p) => p.last.getTime() >= now.getTime())) return { day: today, plans, missed: null };
   const day = sunDay(home, kind, addDays(today.date, 1));
   // Until it is over, someone may already be on their way to today's.
   const over = kind === "sunset" ? today.twilight.getTime() : Math.max(...plans.map((p) => p.ridge.getTime())) + 30 * 60000;

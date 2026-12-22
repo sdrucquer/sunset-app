@@ -1,4 +1,5 @@
 import { TZ } from "./constants";
+import { correction } from "./checks";
 import { distance } from "./geo";
 import { compass, horizonFrom, sunEdge, type Horizon } from "./horizon";
 import { FIRST_COLOR_MIN, SETTLE_MIN, type Spot } from "./spots";
@@ -35,6 +36,10 @@ export type Plan = {
   atView: Date;
   /** When the sun really goes, or first shows, over this skyline. */
   ridge: Date;
+  /** Leave after this and the sun is gone before you get there. The settling-in time is what makes it later than `leave`. */
+  last: Date;
+  /** How many times someone has timed the sun here. */
+  checked: number;
   /** The official time at the spot. */
   official: Date;
   twilight: Date;
@@ -68,7 +73,9 @@ export async function planFor(spot: Spot, day: SunDay, home: Home, pace = 1): Pr
   const edge = horizon ? sunEdge(horizon, spot.view, here.time, kind) : null;
   const land = horizon ? sunEdge(horizon, spot.view, here.time, kind, horizon.angles) : null;
   const known = kind === "sunset" ? spot.knownEarlyMin : undefined;
-  const lostMin = known ?? (edge ? edge.minutesLost : spot.fallbackEarlyMin);
+  const worked = (on: string) => known ?? (horizon ? sunEdge(horizon, spot.view, sunDay(spot.view, kind, on).time, kind).minutesLost : spot.fallbackEarlyMin);
+  const checks = kind === "sunset" ? (spot.checks ?? []) : [];
+  const lostMin = Math.round(worked(date) + (checks.length ? correction(spot.view, kind, date, checks, worked) : 0));
   const hikeMin = spot.walkMin ?? (walk ? walk.minutes : Math.round((spot.private ? Math.min(60, (distance(spot.park, spot.view) * 1.4) / 75) : spot.fallbackHikeMin) * pace));
   const settleMin = spot.settleMin ?? SETTLE_MIN;
   const ridge = new Date(here.time.getTime() + (kind === "sunset" ? -lostMin : lostMin) * MIN);
@@ -93,11 +100,13 @@ export async function planFor(spot: Spot, day: SunDay, home: Home, pace = 1): Pr
     hikeReal: Boolean(walk?.measured),
     lostMin,
     lostToLandMin: land?.minutesLost ?? null,
-    terrainReal: Boolean(edge) || known != null,
+    terrainReal: Boolean(edge) || known != null || checks.length > 0,
     horizon,
     terrainDeg: edge?.terrainDeg ?? null,
     sunDirection: edge ? compass(edge.azimuth) : kind === "sunset" ? "west" : "east",
     leave,
+    last: new Date(ridge.getTime() - (hikeMin + driveMin) * MIN),
+    checked: checks.length,
     park,
     atView,
     ridge,
@@ -110,4 +119,13 @@ export async function planFor(spot: Spot, day: SunDay, home: Home, pace = 1): Pr
     officialStr: clock(here.time),
     twilightStr: clock(here.twilight),
   };
+}
+
+export type Chance = "time" | "now" | "glow" | "late";
+/** What someone would catch if they left this minute: all of it with time in hand, all of it if they go now, just the afterglow, or nothing. */
+export function chance(p: Pick<Plan, "leave" | "last" | "kind" | "twilight" | "driveMin" | "hikeMin">, now: Date): Chance {
+  if (now <= p.leave) return "time";
+  if (now <= p.last) return "now";
+  const there = now.getTime() + (p.driveMin + p.hikeMin) * MIN;
+  return p.kind === "sunset" && there < p.twilight.getTime() - 5 * MIN ? "glow" : "late";
 }

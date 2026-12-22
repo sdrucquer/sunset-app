@@ -98,6 +98,7 @@ export function ensureSchema(): Promise<void> {
       await q`create table if not exists lists (id text primary key, name text not null, owner text not null, invite text not null unique, created_at timestamptz not null default now())`;
       await q`create table if not exists list_people (list_id text not null, person_id text not null, joined_at timestamptz not null default now(), primary key (list_id, person_id))`;
       await q`create table if not exists list_spots (id text primary key, list_id text not null, data text not null, added_by text not null, created_at timestamptz not null default now())`;
+      await q`create table if not exists sun_checks (spot_id text not null, kind text not null, date text not null, lost_min real not null, device_id text not null, created_at timestamptz not null default now(), primary key (spot_id, kind, date, device_id))`;
       await q`alter table push_subscriptions add column if not exists person_id text`;
       await q`create index if not exists plan_people_person on plan_people (person_id)`;
       await q`create index if not exists list_people_person on list_people (person_id)`;

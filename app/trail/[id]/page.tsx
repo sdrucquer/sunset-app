@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import BackLink from "@/components/BackLink";
 import { TrailCountdown } from "@/components/Countdown";
+import GoneCard, { sunsetNow } from "@/components/GoneCard";
 import TestNote from "@/components/TestNote";
 import { loadSpotPlan, type When } from "@/lib/next";
 import { whenQuery } from "@/lib/sun";
@@ -50,6 +51,7 @@ export default async function TrailPage({ params, searchParams }: { params: Prom
           </div>
         )}
 
+        {plan.kind === "sunset" && sunsetNow(plan.ridge, plan.official, new Date()) && <GoneCard spot={spot.id} />}
         <Link href={`/rate/${spot.id}${whenQuery(day)}`} className="btn" style={{ marginTop: 6 }}>
           I made it
         </Link>

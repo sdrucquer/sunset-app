@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { InTime } from "@/components/Countdown";
+import GoneCard from "@/components/GoneCard";
 import GlowStrip from "@/components/GlowStrip";
 import Lock from "@/components/Lock";
 import PlanRow from "@/components/PlanRow";
@@ -17,7 +18,7 @@ import { loadNext, type When } from "@/lib/next";
 import { me } from "@/lib/people";
 import type { Plan } from "@/lib/plan";
 import { plansOf } from "@/lib/plans";
-import { ampm, clockAp, dayLabel, dayWord, whenQuery } from "@/lib/sun";
+import { sunDay, todayYmd, ampm, clockAp, dayLabel, dayWord, whenQuery } from "@/lib/sun";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -42,11 +43,13 @@ async function myPlans() {
 }
 
 async function NextScreen({ when }: { when: When }) {
-  const [{ now, kind, day, plans, picks, mine, ratings, days, forecast, missed }, homeLabel, crew] = await Promise.all([loadNext(when), readHomeLabel(), myPlans()]);
+  const [{ now, kind, home, day, plans, picks, mine, ratings, days, forecast, missed }, homeLabel, crew] = await Promise.all([loadNext(when), readHomeLabel(), myPlans()]);
   const tooFar = picks.length > 0 && picks.every(({ plan: p }) => p.driveReal && p.driveMin > 120);
   const word = dayWord(day.date, "long", now);
-  const lastLeave = new Date(Math.max(...plans.map((p) => p.leave.getTime())));
+  const lastLeave = new Date(Math.max(...plans.map((p) => p.last.getTime())));
   const passed = day.time < now;
+  const official = sunDay(home, "sunset", todayYmd(now)).time.getTime();
+  const watching = now.getTime() > official - 45 * 60000 && now.getTime() < official + 20 * 60000;
 
   return (
     <>
@@ -79,6 +82,7 @@ async function NextScreen({ when }: { when: When }) {
       </div>
 
       <main className="body" style={{ gap: 12, paddingTop: 14 }}>
+        {watching && <GoneCard />}
         {crew?.plans.slice(0, 2).map((p) => <PlanRow key={p.id} plan={p} me={crew.who.id} />)}
         <nav className="days" aria-label="Pick a day">
           {days.map((d) => (
@@ -110,7 +114,7 @@ async function NextScreen({ when }: { when: When }) {
           </div>
         )}
         {[...picks, ...mine.map((plan) => ({ plan, tag: plan.spot.tag }))].map(({ plan, tag }, i) => {
-          const gone = plan.leave < now;
+          const gone = plan.last < now;
           const lead = i === 0 && !gone;
           const rating = ratings[plan.spot.id];
           return (
@@ -130,7 +134,7 @@ async function NextScreen({ when }: { when: When }) {
                 {!plan.spot.private && (kind === "sunrise" || !plan.spot.accessOk) && <span className="note" style={{ color: "#FFC56B" }}>{kind === "sunrise" ? "Check hours first" : "Check closing time first"}</span>}
               </span>
               <span className="pick-time">
-                <span className="label" style={{ fontSize: 10 }}>{gone ? (plan.ridge > now && !passed ? "Cutting it close" : "Too late") : plan.driveMin === 0 ? "Head out by" : "Leave by"}</span>
+                <span className="label" style={{ fontSize: 10 }}>{gone ? (plan.ridge > now && !passed ? "Cutting it close" : "Too late") : plan.leave < now ? "Leave now" : plan.driveMin === 0 ? "Head out by" : "Leave by"}</span>
                 <strong>{plan.leaveStr} <small>{ampm(plan.leave)}</small></strong>
               </span>
             </Link>

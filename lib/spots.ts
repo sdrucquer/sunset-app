@@ -6,6 +6,8 @@ import type { LatLon } from "./geo";
 // until checked on the ground. `fallback*` values are used only when a live
 // lookup fails; screens say so when that happens.
 
+export type SunCheck = { date: string; lost: number };
+
 export type Spot = {
   id: string;
   name: string;
@@ -38,6 +40,8 @@ export type Spot = {
   walkMin?: number;
   knownEarlyMin?: number;
   /** Free-licence photo. `link` is its source page; `licence` is shown and linked when the licence asks for it. */
+  /** When people on the ground saw the sun go: the date, and minutes before the official time. */
+  checks?: SunCheck[];
   photo?: { src: string; credit: string; link: string; licence?: { name: string; url: string } };
 };
 

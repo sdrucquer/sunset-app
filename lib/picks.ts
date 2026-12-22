@@ -16,7 +16,7 @@ function openness(p: Plan): number {
  */
 export function choosePicks(plans: Plan[], ratings: Record<string, SpotRating | null>, now: Date): Pick[] {
   const score = (p: Plan) => ratings[p.spot.id]?.score ?? 0;
-  const inTime = plans.filter((p) => p.leave >= now);
+  const inTime = plans.filter((p) => p.last >= now);
   const pool = inTime.length ? inTime : plans;
   const easy = pool.filter((p) => p.hikeMin <= 50 && p.driveMin <= 75);
   const from = easy.length >= 3 ? easy : pool;

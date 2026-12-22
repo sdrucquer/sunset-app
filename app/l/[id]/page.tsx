@@ -32,7 +32,7 @@ export default async function ListPage({ params }: { params: Promise<{ id: strin
   }
   const today = sunDay(home, "sunset", todayYmd(now));
   const todays = await Promise.all(list.spots.map((s) => planFor(s.spot, today, home, pace)));
-  const day = !todays.length || todays.some((p) => p.leave > now) ? today : sunDay(home, "sunset", addDays(today.date, 1));
+  const day = !todays.length || todays.some((p) => p.last > now) ? today : sunDay(home, "sunset", addDays(today.date, 1));
   const plans = day === today ? todays : await Promise.all(list.spots.map((s) => planFor(s.spot, day, home, pace)));
   const alone = list.people.length === 1;
 
@@ -63,7 +63,7 @@ export default async function ListPage({ params }: { params: Promise<{ id: strin
               {list.spots[i].by && <span className="note">Added by {list.spots[i].mine ? "you" : list.spots[i].by}</span>}
             </span>
             <span className="pick-time">
-              <span className="label" style={{ fontSize: 10 }}>{p.leave < now ? "Too late" : p.driveMin === 0 ? "Head out by" : "Leave by"}</span>
+              <span className="label" style={{ fontSize: 10 }}>{p.last < now ? "Too late" : p.leave < now ? "Leave now" : p.driveMin === 0 ? "Head out by" : "Leave by"}</span>
               <strong>{p.leaveStr} <small>{ampm(p.leave)}</small></strong>
             </span>
           </Link>
