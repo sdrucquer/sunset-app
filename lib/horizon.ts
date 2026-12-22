@@ -15,7 +15,7 @@ export type Horizon = { fromAz: number; stepAz: number; angles: number[]; eyeEle
 const DISTANCES = [90, 180, 270, 400, 550, 750, 1000, 1300, 1700, 2200, 2800, 3600, 4600, 6000, 8000, 10500, 14000, 18500, 24000, 31000, 40000];
 const EYE_HEIGHT = 1.7;
 const REFRACTION = 0.13;
-const FROM_AZ = 226;
+const FROM_AZ = 214;
 const TO_AZ = 314;
 const STEP_AZ = 2;
 
@@ -70,12 +70,10 @@ function horizonAt(h: Horizon, az: number): number {
   return h.angles[i] + (h.angles[i + 1] - h.angles[i]) * (x - i);
 }
 
-/** Sun altitude in degrees as seen (with standard refraction near the horizon) and compass direction. */
+/** Sun altitude in degrees as seen (refraction included) and compass direction, straight from the library. */
 export function sunAt(when: Date, at: LatLon): { altitude: number; azimuth: number } {
   const p = getPosition(when, at.lat, at.lon);
-  const alt = deg(p.altitude);
-  const refraction = alt > -1 ? 1.02 / Math.tan(((alt + 10.3 / (alt + 5.11)) * Math.PI) / 180) / 60 : 0;
-  return { altitude: alt + refraction, azimuth: (deg(p.azimuth) + 180 + 360) % 360 };
+  return { altitude: p.altitude, azimuth: p.azimuth };
 }
 
 export type Hidden = { time: Date; minutesEarly: number; skylineDeg: number; terrainDeg: number; azimuth: number };
