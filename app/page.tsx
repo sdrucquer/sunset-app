@@ -14,6 +14,8 @@ import SunSwitch from "@/components/SunSwitch";
 import TabBar from "@/components/TabBar";
 import TestNote from "@/components/TestNote";
 import Waiting from "@/components/Waiting";
+import Stars from "@/components/Stars";
+import { readStars } from "@/lib/stars";
 import WhereFrom from "@/components/WhereFrom";
 import { isHere, readHomeLabel } from "@/lib/home";
 import { loadNext, type When } from "@/lib/next";
@@ -43,7 +45,7 @@ async function myPlans() {
 }
 
 async function NextScreen({ when }: { when: When }) {
-  const [{ now, kind, home, day, plans, picks, mine, ratings, days, forecast, missed }, homeLabel, crew, here] = await Promise.all([loadNext(when), readHomeLabel(), myPlans(), isHere()]);
+  const [{ now, kind, home, day, plans, picks, mine, ratings, days, forecast, missed }, homeLabel, crew, here, stars] = await Promise.all([loadNext(when), readHomeLabel(), myPlans(), isHere(), readStars()]);
   const tooFar = picks.length > 0 && picks.every(({ plan: p }) => p.driveReal && p.driveMin > 120);
   const word = dayWord(day.date, "long", now);
   const shown = [...picks, ...mine.map((plan) => ({ plan, tag: plan.spot.tag }))];
@@ -124,6 +126,7 @@ async function NextScreen({ when }: { when: When }) {
               </span>
               <span className="in">
                 <span className="display" style={{ fontSize: 25, lineHeight: "29px" }}>{spot.private && <Lock />}{spot.name}</span>
+                <Stars score={stars.get(spot.id)} size={15} />
                 {rating && (
                   <span className="row" style={{ gap: 9 }}>
                     <strong style={{ fontSize: 15 }}>{rating.word}</strong>
@@ -150,6 +153,7 @@ async function NextScreen({ when }: { when: When }) {
               <span className="pick-main">
                 <span className="note">{plan.spot.private && <Lock />}{tag}{rating && <> · <strong style={{ color: "#FFF4E6" }}>{rating.word}</strong></>}</span>
                 <span className="pick-name" style={{ fontSize: 18, lineHeight: "21px" }}>{plan.spot.name}</span>
+                <Stars score={stars.get(plan.spot.id)} />
                 <span className="note" style={{ fontSize: 12.5 }}>{plan.driveMin === 0 ? "Right at home" : `${plan.driveMin} min drive`}{plan.hikeMin > 0 && <><br />{plan.hikeMin} min {plan.spot.walkWord}</>}</span>
                 {hours(plan) && <span className="note" style={{ color: "#FFC56B" }}>Check hours</span>}
               </span>
@@ -162,7 +166,7 @@ async function NextScreen({ when }: { when: When }) {
         })}
         <WhereFrom from={homeLabel} here={here} />
         <Link href={`/forecast?k=${kind}`} className="btn small ghost">See the week</Link>
-        {plans.length > picks.length + mine.length && <Link href="/spots" className="btn small ghost">See all {plans.length} spots</Link>}
+        {plans.length > picks.length + mine.length && <Link href={`/spots?s=${kind}`} className="btn small ghost">See all {plans.length} spots</Link>}
         {kind === "sunrise" && <p className="note">Leave-by times get you there {plans.length ? "about 25 minutes before the official sunrise, when the first color shows" : "for first color"}.</p>}
         <TestNote estimated={[...picks.map((x) => x.plan), ...mine].some((p) => !p.driveReal || !p.terrainReal)} />
       </main>

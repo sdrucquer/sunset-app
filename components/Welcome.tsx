@@ -2,15 +2,13 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import Link from "next/link";
+import { inApp as standalone, isPhone } from "@/lib/install";
 import InstallGuide from "./InstallGuide";
 import Sky from "./Sky";
 import SetupFlow from "./SetupFlow";
 
 type Step = "intro" | "install" | "home" | "alerts" | "done";
-
-function standalone(): boolean {
-  return window.matchMedia("(display-mode: standalone)").matches || (navigator as Navigator & { standalone?: boolean }).standalone === true;
-}
 
 // First-open walkthrough, one thing per screen. On iPhone the Home Screen app
 // keeps its own storage, so opening the new icon starts here again and skips
@@ -19,11 +17,13 @@ export default function Welcome({ from }: { from?: string }) {
   const router = useRouter();
   const [step, setStep] = useState<Step | null>(null);
   const [installed, setInstalled] = useState(false);
+  const [phone, setPhone] = useState(true);
   const [name, setName] = useState("");
 
   useEffect(() => {
     const inApp = standalone();
     setInstalled(inApp);
+    setPhone(isPhone());
     setStep(inApp ? "home" : "intro");
     try {
       setName(localStorage.getItem("my-name") ?? "");
@@ -69,8 +69,8 @@ export default function Welcome({ from }: { from?: string }) {
             <li>Drive and walk times worked out for you</li>
             <li>The real time the sun disappears at that spot</li>
           </ul>
-          <button type="button" className="btn" style={{ marginTop: "auto" }} onClick={() => setStep("install")}>Set it up</button>
-          <button type="button" className="quiet-link" onClick={finish}>Just look around</button>
+          <button type="button" className="btn" style={{ marginTop: "auto" }} onClick={() => setStep("install")}>{phone ? "Get the app" : "Set it up"}</button>
+          {phone ? <p className="note" style={{ textAlign: "center" }}>Free. No App Store, no account.</p> : <button type="button" className="quiet-link" onClick={finish}>Just look around</button>}
         </div>
       )}
 
@@ -96,6 +96,7 @@ export default function Welcome({ from }: { from?: string }) {
             />
           </label>
           <SetupFlow only="home" />
+          {installed && <Link href="/open" className="quiet-link">Used the website before? Bring your lists over with a code</Link>}
           <button type="button" className="btn" style={{ marginTop: "auto" }} onClick={() => setStep("alerts")}>Next</button>
         </div>
       )}

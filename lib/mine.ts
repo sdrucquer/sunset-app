@@ -5,7 +5,7 @@ import type { Spot } from "./spots";
  * in the browser's storage) and is sent along with each request. The server works
  * out the times and forgets the location: it is never written to the database.
  */
-export type MineSpot = { id: string; n: string; v: [number, number]; p?: [number, number]; w?: number; e?: number; k?: [string, number][] };
+export type MineSpot = { id: string; n: string; v: [number, number]; p?: [number, number]; w?: number; e?: number; /** Good for: s sunset only, r sunrise only. Nothing means both. */ g?: "s" | "r"; k?: [string, number][] };
 
 export const MAX_MINE = 8;
 export const MAX_CHECKS = 4;
@@ -33,6 +33,7 @@ export function cleanMine(input: unknown): MineSpot[] {
     if (w != null) spot.w = w;
     const e = minutes(s.e, 120);
     if (e != null) spot.e = e;
+    if (s.g === "s" || s.g === "r") spot.g = s.g;
     if (Array.isArray(s.k)) {
       const k = (s.k as unknown[]).filter((c): c is [string, number] => Array.isArray(c) && /^\d{4}-\d{2}-\d{2}$/.test(String(c[0])) && typeof c[1] === "number" && Math.abs(c[1]) <= 120).slice(-MAX_CHECKS);
       if (k.length) spot.k = k.map(([d, n]) => [d, Math.round(n * 10) / 10]);
@@ -71,7 +72,8 @@ export function mineToSpot(m: MineSpot): Spot {
     walkMin: m.w,
     knownEarlyMin: m.e,
     checks: m.k?.map(([date, lost]) => ({ date, lost })),
-    sunrise: { ok: true, note: "Your own spot" },
+    sunrise: { ok: m.g !== "s", note: "Your own spot" },
+    sunset: m.g !== "r",
     access: "Only you can see this spot",
     accessOk: true,
     accessSource: "Your own spot",

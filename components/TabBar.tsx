@@ -1,4 +1,5 @@
 import Link from "next/link";
+import InstallBar from "./InstallBar";
 
 const ICONS = {
   spots: (
@@ -24,6 +25,8 @@ const TABS = [
 
 export default function TabBar({ active }: { active: "spots" | "next" | "you" }) {
   return (
+    <>
+    <InstallBar />
     <nav className="tabbar" aria-label="Main">
       {TABS.map((t) => (
         <Link key={t.key} href={t.href} aria-current={t.key === active ? "page" : undefined} className={t.key === active ? "on" : ""}>
@@ -34,5 +37,6 @@ export default function TabBar({ active }: { active: "spots" | "next" | "you" })
         </Link>
       ))}
     </nav>
+    </>
   );
 }

@@ -21,7 +21,7 @@ export const spotsFor = async (kind: Kind) => (await publicSpots()).filter((s) =
 export async function plansFor(day: SunDay, home: Home, pace = 1, withMine = false): Promise<Plan[]> {
   const spots = await spotsFor(day.kind);
   await primeDrives(home, spots.map((s) => s.park));
-  return Promise.all([...spots, ...(withMine ? await mySpots() : [])].map((s) => planFor(s, day, home, pace)));
+  return Promise.all([...spots, ...(withMine ? (await mySpots()).filter((s) => (day.kind === "sunset" ? s.sunset !== false : s.sunrise.ok)) : [])].map((s) => planFor(s, day, home, pace)));
 }
 
 /**

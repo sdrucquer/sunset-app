@@ -29,6 +29,8 @@ export type Spot = {
   trail?: { metres: number; climb: number };
   /** Whether it can be reached for sunrise, and what to say about it. */
   sunrise: { ok: boolean; note: string };
+  /** False for the odd private spot that only faces the morning. */
+  sunset?: boolean;
   access: string;
   accessOk: boolean;
   accessSource: string;

@@ -60,7 +60,7 @@ export async function POST(req: Request) {
       const s = list.spots.find((x) => x.id === b.spot);
       if (!s || !(s.mine || owner)) return no("Only the person who added it, or the list's owner, can change it.", 403);
       if (!cleanTitle(b.title)) return no("Give the spot a name first.");
-      await editListSpot(s.id, b.title, b.walk);
+      await editListSpot(s.id, b.title, b.walk, b.good);
       return NextResponse.json({ ok: true });
     }
     if (b.do === "remove-spot") {

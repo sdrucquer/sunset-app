@@ -11,6 +11,9 @@ import ReportButton from "@/components/ReportButton";
 import Sky from "@/components/Sky";
 import Skyline from "@/components/Skyline";
 import TestNote from "@/components/TestNote";
+import Stars from "@/components/Stars";
+import StarPick from "@/components/StarPick";
+import { readStars } from "@/lib/stars";
 import WhereFrom from "@/components/WhereFrom";
 import { isHere, readHomeLabel } from "@/lib/home";
 import { myLists } from "@/lib/lists";
@@ -30,7 +33,7 @@ export default async function SpotPage({ params, searchParams }: { params: Promi
   if (!data) notFound();
   const { plan, spot, day } = data;
   const onlyMe = spot.id.startsWith("mine-");
-  const [here, homeLabel, rating, posts] = await Promise.all([isHere(), readHomeLabel(), rateSpot(plan, day, now), onlyMe ? [] : readPosts(spot.id)]);
+  const [stars, here, homeLabel, rating, posts] = await Promise.all([readStars(), isHere(), readHomeLabel(), rateSpot(plan, day, now), onlyMe ? [] : readPosts(spot.id)]);
   const [who, lists] = spot.id.startsWith("list-") ? await Promise.all([me(), myLists()]) : [null, []];
   const list = lists.find((l) => l.spots.some((x) => x.id === spot.id));
   const inList = list?.spots.find((x) => x.id === spot.id);
@@ -72,6 +75,7 @@ export default async function SpotPage({ params, searchParams }: { params: Promi
       <main className="body" style={{ gap: 20 }}>
         <div className="stack" style={{ gap: 8 }}>
           <h1 className="display h1">{spot.private && <Lock />}{spot.name}</h1>
+          <Stars score={stars.get(spot.id)} size={15} />
           <div className="row" style={{ gap: 10 }}>
             {rating && <strong className={rating.score >= 65 ? "gold" : undefined} style={{ fontSize: 16 }}>{rating.word}</strong>}
             {rating && <span style={{ width: 96 }}><GlowStrip score={rating.score} faded={rating.early} /></span>}
@@ -103,6 +107,7 @@ export default async function SpotPage({ params, searchParams }: { params: Promi
         {sunset && sunsetNow(plan.ridge, plan.official, now) && <GoneCard spot={spot.id} />}
         <p className="sub">{spot.blurb}</p>
 
+        {!onlyMe && <StarPick id={spot.id} score={stars.get(spot.id)} />}
         {onlyMe ? <MinePhotos id={spot.id} name={spot.name} /> : <section className="stack" style={{ gap: 12 }}>
           <div className="row" style={{ justifyContent: "space-between" }}>
             <h2 className="h2">Photos and reviews</h2>
@@ -129,7 +134,7 @@ export default async function SpotPage({ params, searchParams }: { params: Promi
           {!spot.private && <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(spot.mapsQuery)}`} className="quiet-link" style={{ color: "#FFC56B" }}>Read reviews on Google Maps</a>}
         </section>}
 
-        {spot.private && <MineTools id={spot.id} name={spot.name} walk={spot.walkMin} hillsDone={plan.horizon != null} list={list && inList ? { id: list.id, name: list.name, canRemove: inList.mine || list.owner === who?.id } : undefined} />}
+        {spot.private && <MineTools id={spot.id} name={spot.name} walk={spot.walkMin} good={spot.sunset === false ? "r" : spot.sunrise.ok ? "" : "s"} hillsDone={plan.horizon != null} list={list && inList ? { id: list.id, name: list.name, canRemove: inList.mine || list.owner === who?.id } : undefined} />}
 
         <div className="stack more">
           <details>

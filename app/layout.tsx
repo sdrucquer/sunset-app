@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "@fontsource-variable/inter";
 import "@fontsource-variable/bricolage-grotesque";
 import "./globals.css";
+import { CATCH_PROMPT } from "@/lib/install";
 import KeepSettings from "@/components/KeepSettings";
 
 // "Sunset" is a working title until the app has a real name.
@@ -26,6 +27,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en">
       <body>
+        <script dangerouslySetInnerHTML={{ __html: CATCH_PROMPT }} />
         <div className="phone">{children}</div>
         <KeepSettings />
         <div className="upright" aria-hidden="true">

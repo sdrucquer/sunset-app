@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
+import type { InstallPrompt } from "@/lib/install";
 
 type Flow = { kind: "inapp" | "prompt" | "steps" | "ask"; name?: string; arrow?: "bottom-right" | "bottom-left" | "bottom-center" | "top-right"; steps: [string, string][]; help: [string, string][] };
-type InstallPrompt = Event & { prompt: () => Promise<void> };
 
 const OPEN_ICON: [string, string] = ["Open the new Sunset icon", "The rest of setup happens there"];
 
@@ -65,7 +65,9 @@ function detect(ua: string, touchMac: boolean): Flow {
   return { kind: "steps", steps: [["Open this link on your phone", "Sunset is made for a phone: copy the link below and text it to yourself"], ["Or install it on this computer", "Look for an install icon at the right end of the address bar"]], help: [] };
 }
 
-export default function InstallGuide({ onSkip }: { onSkip: () => void }) {
+/** `onSkip` is only there during setup. `extra` goes under the steps. */
+export default function InstallGuide({ onSkip, extra }: { onSkip?: () => void; extra?: ReactNode }) {
+  const [leaving, setLeaving] = useState(false);
   const [detected, setFlow] = useState<Flow | null>(null);
   const [active, setActive] = useState(0);
   const [prompt, setPrompt] = useState<InstallPrompt | null>(null);
@@ -80,15 +82,13 @@ export default function InstallGuide({ onSkip }: { onSkip: () => void }) {
       const saved = localStorage.getItem("safari-menu");
       if (saved === "lines" || saved === "dots" || saved === "share") setSafari(saved);
     } catch {}
-    const onPrompt = (e: Event) => {
-      e.preventDefault();
-      setPrompt(e as InstallPrompt);
-    };
+    const onPrompt = () => setPrompt(window.sunsetInstall ?? null);
+    onPrompt();
     const onInstalled = () => setInstalled(true);
-    window.addEventListener("beforeinstallprompt", onPrompt);
+    window.addEventListener("can-install", onPrompt);
     window.addEventListener("appinstalled", onInstalled);
     return () => {
-      window.removeEventListener("beforeinstallprompt", onPrompt);
+      window.removeEventListener("can-install", onPrompt);
       window.removeEventListener("appinstalled", onInstalled);
     };
   }, []);
@@ -149,7 +149,7 @@ export default function InstallGuide({ onSkip }: { onSkip: () => void }) {
 
   return (
     <div className="stack" style={{ gap: 14, flex: 1, paddingBottom: 96 }}>
-      <span className="label">Step 1 of 3</span>
+      {onSkip && <span className="label">Step 1 of 3</span>}
       {flow.kind === "inapp" ? (
         <>
           <h1 className="display h1">Open this in Safari first.</h1>
@@ -160,9 +160,9 @@ export default function InstallGuide({ onSkip }: { onSkip: () => void }) {
       ) : (
         <>
           <h1 className="display h1">Add it to your Home Screen.</h1>
-          <p className="sub">It opens full screen like a real app, and it&rsquo;s the only way a phone lets us send you sunset alerts. The rest of setup continues there. Takes ten seconds.</p>
+          <p className="sub">It opens full screen like a real app, and it&rsquo;s how you get sunset alerts. {onSkip ? "The rest of setup continues there. " : ""}Takes about ten seconds.</p>
           {installed ? (
-            <p className="status" role="status">Added. Open Sunset from your Home Screen to finish setup.</p>
+            <p className="status" role="status">Added. Now close this and open Sunset from your Home Screen.</p>
           ) : asking ? (
             <div className="stack" style={{ gap: 8 }}>
               <strong style={{ fontSize: 15 }}>Which of these is next to your address bar?</strong>
@@ -227,7 +227,15 @@ export default function InstallGuide({ onSkip }: { onSkip: () => void }) {
           )}
         </>
       )}
-      <button type="button" className="quiet-link" style={{ marginTop: "auto" }} onClick={onSkip}>Just look around for now</button>
+      {extra}
+      {onSkip && (leaving ? (
+        <div className="card stack" style={{ gap: 10, marginTop: "auto" }}>
+          <strong style={{ fontSize: 16 }}>Use the website instead?</strong>
+          <span className="note" style={{ color: "#E2D2E8" }}>There&rsquo;s no icon to open, so you&rsquo;d need to find this page again each time. On iPhone you also won&rsquo;t get alerts.</span>
+          <button type="button" className="btn small" onClick={() => { setLeaving(false); window.scrollTo({ top: 0, behavior: "smooth" }); }}>Show me how to add it</button>
+          <button type="button" className="quiet-link" onClick={onSkip}>Use the website</button>
+        </div>
+      ) : <button type="button" className="quiet-link" style={{ marginTop: "auto" }} onClick={() => setLeaving(true)}>I can&rsquo;t add it right now</button>)}
       {!asking && flow.kind === "steps" && flow.arrow && !installed && !prompt && (
         <div className={`install-arrow ${flow.arrow}`} aria-hidden="true">
           <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">

@@ -85,3 +85,6 @@ Decided against: messages and group chats in the app. Everything stays free for 
 - **Sunrise and sunset are separate**: `sunrise.ok` decides whether a spot is offered for sunrise. Terrain alone can't tell which way an overlook is cleared, so this needs people who have been there. Monocacy is sunset only.
 - **Editing a private or shared spot**: name and walk time, from the spot page. In a list, only the person who added it or the owner can.
 - **Drive from here**: `here` cookie, rounded to about a kilometre, wears off after 3 hours. It only changes what this phone shows. The saved home area and alerts stay as they were.
+- **Spots tab** lists every place, whatever Next is set to, with a line for sunset and for sunrise where each applies. Private spots can be marked sunset, sunrise or both.
+- **Rating the place** (`place_stars`): five small sunsets, one per phone, no words. Separate from Dud to Magic, which rate one night's sky.
+- **Home Screen push**: on a phone, setup has no quiet way past the install step, and the website always shows a "Get the app" bar that opens `/install`. It never shows inside the app.

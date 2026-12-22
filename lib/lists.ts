@@ -16,7 +16,7 @@ export const cleanTitle = (v: unknown, max = 40) => (typeof v === "string" ? v.r
 function toSpot(id: string, data: string, listName: string, photo?: { id: string; name: string | null }): Spot | null {
   const m = cleanMine([{ ...(JSON.parse(data) as MineSpot), id: "mine-aaaaaaaa" }])[0];
   if (!m) return null;
-  return { ...mineToSpot(m), id, photo: photo && { src: `/api/posts/${photo.id}/photo`, credit: photo.name ? `Photo: ${photo.name}` : "", link: `/spot/${id}` }, tag: listName, blurb: `Shared with everyone in ${listName}.`, coordSource: "The pin someone in the list placed.", access: `Only people in ${listName} can see this spot`, accessSource: "A private spot in a shared list", sunrise: { ok: true, note: `Only people in ${listName} can see this spot` } };
+  return { ...mineToSpot(m), id, photo: photo && { src: `/api/posts/${photo.id}/photo`, credit: photo.name ? `Photo: ${photo.name}` : "", link: `/spot/${id}` }, tag: listName, blurb: `Shared with everyone in ${listName}.`, coordSource: "The pin someone in the list placed.", access: `Only people in ${listName} can see this spot`, accessSource: "A private spot in a shared list", sunrise: { ok: m.g !== "s", note: `Only people in ${listName} can see this spot` } };
 }
 
 /** Every list this phone's person is in. Being in it is the only way to read it. */
@@ -68,9 +68,9 @@ export async function addListSpot(who: Person, listId: string, input: unknown): 
 }
 
 /** A new name or walk time. The pins and everything else stay as they were. */
-export async function editListSpot(id: string, name: unknown, walk: unknown) {
+export async function editListSpot(id: string, name: unknown, walk: unknown, good: unknown) {
   const [row] = await sql()`select data from list_spots where id = ${id}`;
-  const m = row && cleanMine([{ ...(JSON.parse(row.data as string) as MineSpot), id: "mine-aaaaaaaa", n: name, w: walk }])[0];
+  const m = row && cleanMine([{ ...(JSON.parse(row.data as string) as MineSpot), id: "mine-aaaaaaaa", n: name, w: walk, g: good }])[0];
   if (!m) throw new Error("That spot couldn't be changed.");
   const { id: _drop, ...data } = m;
   void _drop;

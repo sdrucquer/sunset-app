@@ -283,3 +283,36 @@ a, button, label, summary { touch-action: manipulation; -webkit-tap-highlight-co
 .wherefrom.center { justify-content: center; }
 .wherefrom button { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0; border: 0; background: none; color: var(--gold); font: 600 14px/18px inherit; font-family: inherit; }
 .wherefrom .status { width: 100%; }
+
+/* Spots: every place, with a line for each end of the day it's good for */
+.switch.wide { display: flex; background: var(--surface); }
+.switch.wide a { flex: 1; justify-content: center; min-height: 44px; font-size: 14px; }
+.chips { display: flex; gap: 8px; margin: 0 -24px; padding: 0 24px; overflow-x: auto; scrollbar-width: none; }
+.chips::-webkit-scrollbar { display: none; }
+.chips a { display: flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1.5px solid #6b5a7c; color: #e2d2e8; font-size: 13px; font-weight: 600; text-decoration: none; white-space: nowrap; }
+.chips a[aria-current] { border-color: var(--gold); color: var(--gold); }
+.place { padding: 10px; }
+.place a { color: var(--cream); text-decoration: none; }
+.place .top { display: flex; align-items: center; gap: 12px; padding-bottom: 8px; }
+.place .when { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 4px; border-top: 1px solid var(--line); font-size: 14px; }
+.place .when > span:first-child { width: 58px; font-weight: 600; }
+.place .sky { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; }
+.place .sky .glow { width: 56px; }
+.place .go { color: var(--soft); white-space: nowrap; }
+.place .go strong { color: var(--gold); }
+.place a:active { opacity: 0.6; }
+
+.installbar { position: fixed; left: 50%; transform: translateX(-50%); width: 100%; max-width: 430px; bottom: calc(71px + env(safe-area-inset-bottom)); z-index: 5; display: flex; align-items: center; gap: 12px; padding: 9px 16px; background: #33244a; color: var(--cream); text-decoration: none; font-size: 13px; line-height: 18px; }
+.installbar img { border-radius: 9px; }
+.installbar strong { font-size: 14px; }
+.installbar .get { padding: 9px 16px; border-radius: 999px; background: var(--gold); color: var(--ink); font-size: 14px; font-weight: 700; }
+.phone:has(.installbar) .body { padding-bottom: calc(160px + env(safe-area-inset-bottom)); }
+
+.starline { display: inline-flex; align-items: center; gap: 3px; font-weight: 600; line-height: 1.4; color: var(--cream); }
+.starline .off { opacity: 0.28; filter: grayscale(1); }
+.starline b { margin-left: 4px; }
+.starline i { font-style: normal; font-weight: 400; color: var(--muted); }
+.suns { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+.suns button { display: flex; justify-content: center; padding: 4px 0; border: 0; background: none; transition: opacity 0.2s, transform 0.2s; }
+.suns button.off { opacity: 0.4; filter: grayscale(0.75); }
+.suns button[aria-pressed="true"] { transform: scale(1.12); }
