@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { getForecast } from "../lib/forecast";
 import { distance } from "../lib/geo";
-import { buildHorizon, sunHiddenTime } from "../lib/horizon";
+import { horizonFrom, sunHiddenTime, surveyTerrain } from "../lib/horizon";
 import { nextSunDay } from "../lib/sun";
 
 const AT = { lat: 40.28, lon: -75.75 };
@@ -20,8 +20,9 @@ function land(heightAt: (metres: number) => number) {
 }
 async function early(heightAt: (m: number) => number, trees = 0) {
   land(heightAt);
-  const h = await buildHorizon(AT);
-  assert.ok(h);
+  const t = await surveyTerrain(AT, "west");
+  assert.ok(t);
+  const h = horizonFrom(t);
   return sunHiddenTime(h, AT, SUNSET, trees).minutesEarly;
 }
 

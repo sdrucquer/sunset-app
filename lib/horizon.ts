@@ -2,22 +2,32 @@ import { getPosition } from "suncalc";
 import { EARTH_RADIUS, deg, destination, type LatLon } from "./geo";
 import { DAY, getJson } from "./net";
 
-/**
- * Skyline profile for a viewpoint: for each compass bearing, the angle (degrees
- * above level) of the highest ground in that direction.
- *
- * Built from a bare-earth elevation model at about 90 m resolution, so it knows
- * about hills and ridges but NOT trees or buildings. A spot's `treeAllowanceDeg`
- * stands in for those until canopy data is added.
- */
-export type Horizon = { fromAz: number; stepAz: number; angles: number[]; eyeElevation: number };
+/** Which way you look: west for a sunset, east for a sunrise. */
+export type Side = "west" | "east";
 
-const DISTANCES = [90, 180, 270, 400, 550, 750, 1000, 1300, 1700, 2200, 2800, 3600, 4600, 6000, 8000, 10500, 14000, 18500, 24000, 31000, 40000, 52000, 68000, 90000];
+/**
+ * The ground around a viewpoint: heights in metres along lines running out from
+ * it, one line per compass bearing. This never changes, so each spot's is looked
+ * up once and kept in the repo (lib/terrain.json).
+ */
+export type Terrain = { lat: number; lon: number; side: Side; eyeGround: number; ground: number[][] };
+
+/**
+ * Skyline for a viewpoint: for each bearing, the angle (degrees above level) of
+ * the highest thing in that direction. `angles` is bare ground, `wooded` adds trees.
+ */
+export type Horizon = { fromAz: number; stepAz: number; angles: number[]; wooded: number[]; eyeElevation: number };
+
+/** Trees `heightM` tall everywhere beyond the open ground that runs `clearM` out from the viewer. */
+export type Trees = { heightM: number; clearM: number };
+
+export const DISTANCES = [90, 135, 180, 240, 310, 400, 500, 620, 760, 920, 1100, 1300, 1550, 1850, 2200, 2600, 3100, 3700, 4500, 5500, 6700, 8200, 10000, 12500, 15500, 19500, 25000, 32000, 41000, 53000, 68000, 90000];
 const EYE_HEIGHT = 1.7;
 const REFRACTION = 0.13;
-const FROM_AZ = 214;
-const TO_AZ = 314;
-const STEP_AZ = 3;
+const STEP_AZ = 2;
+const SPAN = 100;
+/** Every direction the sun sets or rises in through the year here, with room to spare. */
+export const FROM_AZ: Record<Side, number> = { west: 214, east: 46 };
 
 async function elevations(points: LatLon[]): Promise<number[] | null> {
   const chunks: LatLon[][] = [];
@@ -44,27 +54,29 @@ async function elevations(points: LatLon[]): Promise<number[] | null> {
   return out.length === points.length ? out : null;
 }
 
-/** The western skyline, covering every direction the sun can set in through the year. */
-export async function buildHorizon(eye: LatLon): Promise<Horizon | null> {
-  const bearings: number[] = [];
-  for (let az = FROM_AZ; az <= TO_AZ; az += STEP_AZ) bearings.push(az);
+/** Asks the elevation service for the ground on one side of a viewpoint. About 17 requests, so do it once. */
+export async function surveyTerrain(eye: LatLon, side: Side): Promise<Terrain | null> {
+  const bearings = Array.from({ length: SPAN / STEP_AZ + 1 }, (_, i) => FROM_AZ[side] + i * STEP_AZ);
   const points: LatLon[] = [eye];
   for (const az of bearings) for (const d of DISTANCES) points.push(destination(eye, az, d));
   const elev = await elevations(points);
   if (!elev) return null;
-  const eyeElevation = elev[0] + EYE_HEIGHT;
-  const angles = bearings.map((_, i) => {
+  const n = DISTANCES.length;
+  return { lat: eye.lat, lon: eye.lon, side, eyeGround: Math.round(elev[0]), ground: bearings.map((_, i) => elev.slice(1 + i * n, 1 + (i + 1) * n).map(Math.round)) };
+}
+
+export function horizonFrom(t: Terrain, trees: Trees = { heightM: 0, clearM: 0 }): Horizon {
+  const eye = t.eyeGround + EYE_HEIGHT;
+  const highest = (row: number[], treeM: number) => {
     let best = -90;
     DISTANCES.forEach((d, j) => {
-      const ground = elev[1 + i * DISTANCES.length + j];
       // Far ground drops away with the curve of the earth, eased slightly by the air bending light.
       const drop = ((1 - REFRACTION) * d * d) / (2 * EARTH_RADIUS);
-      const angle = deg(Math.atan2(ground - drop - eyeElevation, d));
-      if (angle > best) best = angle;
+      best = Math.max(best, deg(Math.atan2(row[j] + (d > trees.clearM ? treeM : 0) - drop - eye, d)));
     });
     return Math.round(best * 100) / 100;
-  });
-  return { fromAz: FROM_AZ, stepAz: STEP_AZ, angles, eyeElevation: Math.round(eyeElevation) };
+  };
+  return { fromAz: FROM_AZ[t.side], stepAz: STEP_AZ, angles: t.ground.map((r) => highest(r, 0)), wooded: t.ground.map((r) => highest(r, trees.heightM)), eyeElevation: Math.round(eye) };
 }
 
 export function horizonAt(h: Horizon, az: number): number {

@@ -1,4 +1,5 @@
-import { buildHorizon, compass, sunHiddenTime, type Horizon } from "./horizon";
+import { compass, horizonFrom, sunHiddenTime, type Horizon } from "./horizon";
+import { loadTerrain } from "./terrain";
 import { SETTLE_MIN, type Spot } from "./spots";
 import { TZ } from "./constants";
 import { clock, nextSunDay, type Home, type SunDay } from "./sun";
@@ -47,7 +48,8 @@ export const PACES: Record<string, number> = { easy: 1.25, average: 1, quick: 0.
  * Each part comes from a live lookup, with a stored fallback if that fails.
  */
 export async function planFor(spot: Spot, sun: SunDay, home: Home, pace = 1): Promise<Plan> {
-  const [drive, walk, horizon] = await Promise.all([driveMinutes(home, spot.park), walkMinutes(spot.park, spot.view, pace), buildHorizon(spot.view)]);
+  const [drive, walk, terrain] = await Promise.all([driveMinutes(home, spot.park), walkMinutes(spot.park, spot.view, pace), loadTerrain(spot.view, "west")]);
+  const horizon = terrain ? horizonFrom(terrain) : null;
   // Official sunset where you'll be standing, not at home.
   const sunset = nextSunDay(spot.view, new Date(), sun.date).sunset;
   const hidden = horizon ? sunHiddenTime(horizon, spot.view, sunset, spot.treeAllowanceDeg) : null;
