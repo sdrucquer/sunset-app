@@ -41,3 +41,20 @@ export async function lookUpOnce<T>(key: string, load: () => Promise<T | null>, 
   }
   return maxAgeDays == null ? null : read<T>(key);
 }
+
+/** Reads several kept answers in one go and remembers them. */
+export async function warm(keys: string[], maxAgeDays: number): Promise<Set<string>> {
+  const missing = keys.filter((k) => !memory.has(k));
+  if (missing.length && dbConfigured()) {
+    try {
+      const rows = await sql()`select key, value from lookups where key = any(${missing}) and saved_at > now() - make_interval(days => ${maxAgeDays})`;
+      for (const r of rows) memory.set(r.key as string, JSON.parse(r.value as string));
+    } catch {}
+  }
+  return new Set(keys.filter((k) => !memory.has(k)));
+}
+
+export async function keep(entries: [string, unknown][]) {
+  for (const [k, v] of entries) memory.set(k, v);
+  await Promise.all(entries.map(([k, v]) => write(k, v)));
+}

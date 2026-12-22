@@ -1,6 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { MAX_MINE, type MineSpot } from "@/lib/mine";
+import { checkHills, newMineId, readMine, saveMine } from "@/lib/minePhone";
 import PinMap, { type Pins } from "./PinMap";
 import { useEffect, useState } from "react";
 
@@ -101,57 +104,94 @@ export function FeedbackForm() {
   );
 }
 
-export function SuggestForm() {
+export function SuggestForm({ startPublic = false }: { startPublic?: boolean }) {
+  const router = useRouter();
+  const [mine, setMine] = useState(!startPublic);
   const [by, setBy] = useName();
   const [name, setSpotName] = useState("");
   const [notes, setNotes] = useState("");
+  const [walk, setWalk] = useState("");
+  const [early, setEarly] = useState("");
   const [pins, setPins] = useState<Pins>({ view: null, park: null });
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
   const [sent, setSent] = useState(false);
 
+  async function keepPrivate() {
+    if (!pins.view) return setError("Move the map to the spot and tap Stand here first.");
+    const others = readMine();
+    if (others.length >= MAX_MINE) return setError(`You can keep ${MAX_MINE} private spots. Remove one first.`);
+    const num = (v: string) => (v.trim() && Number.isFinite(Number(v)) ? Number(v) : undefined);
+    const spot: MineSpot = { id: newMineId(), n: name.trim(), v: [pins.view.lat, pins.view.lon], p: pins.park ? [pins.park.lat, pins.park.lon] : undefined, w: num(walk), e: num(early) };
+    setBusy("Saving…");
+    try {
+      await saveMine([...others, spot]);
+    } catch (e) {
+      setBusy("");
+      return setError((e as Error).message);
+    }
+    // If this fails the spot is still saved, and its own page offers to try again.
+    setBusy("Checking the hills, about a minute…");
+    await checkHills(spot);
+    router.push(`/spot/${spot.id}`);
+  }
+
   async function send() {
-    if (!name.trim()) {
-      setError("Give the spot a name first.");
-      return;
-    }
-    if (!pins.view && !notes.trim()) {
-      setError("Set where to stand on the map, or describe where it is.");
-      return;
-    }
-    setBusy(true);
+    if (!name.trim()) return setError("Give the spot a name first.");
     setError("");
+    if (mine) return keepPrivate();
+    if (!pins.view && !notes.trim()) return setError("Set where to stand on the map, or describe where it is.");
+    setBusy("Saving…");
     const err = await post("/api/spots", { name, notes, suggestedBy: by, lat: pins.view?.lat, lon: pins.view?.lon, parkLat: pins.park?.lat, parkLon: pins.park?.lon, deviceId: deviceId() });
-    setBusy(false);
-    if (err) setError(err);
-    else {
-      setSent(true);
-      setSpotName("");
-      setNotes("");
-      setPins({ view: null, park: null });
-    }
+    setBusy("");
+    if (err) return setError(err);
+    setSent(true);
+    setSpotName("");
+    setNotes("");
+    setPins({ view: null, park: null });
   }
 
   if (sent) return <Done title="Spot saved. Thanks." text="It's on the review list. Spots appear in the app once someone has checked them." again={() => setSent(false)} />;
   return (
-    <div className="stack" style={{ gap: 12 }}>
-      <h1 className="display h1">Know a good sunset spot?</h1>
-      <p className="sub">Find it on the map, wherever you are now. Only places anyone can visit, please.</p>
+    <div className="stack" style={{ gap: 14 }}>
+      <h1 className="display h1">Add a sunset spot</h1>
+      <div className="stack" style={{ gap: 6 }}>
+        <div className="seg" role="group" aria-label="Who can see it">
+          <button type="button" aria-pressed={mine} onClick={() => { setMine(true); setError(""); }}>Just me</button>
+          <button type="button" aria-pressed={!mine} onClick={() => { setMine(false); setError(""); }}>Everyone</button>
+        </div>
+        <p className="note">{mine ? "Only on this phone. Good for your own backyard. We never save where it is." : "Goes to us to check first, then into the app for everyone. Only places anyone can visit, please."}</p>
+      </div>
       <PinMap pins={pins} onChange={setPins} onNamed={(n) => setSpotName((old) => old || n)} />
       <label className="stack" style={{ gap: 6 }}>
         <span className="note">Name of the spot</span>
-        <input type="text" value={name} onChange={(e) => { setSpotName(e.target.value); setError(""); }} style={field} />
+        <input type="text" maxLength={mine ? 40 : 120} value={name} onChange={(e) => { setSpotName(e.target.value); setError(""); }} style={field} />
       </label>
-      <label className="stack" style={{ gap: 6 }}>
-        <span className="note">How long the walk is, best time of year, anything to know</span>
-        <textarea rows={4} value={notes} onChange={(e) => setNotes(e.target.value)} style={{ ...field, resize: "vertical" }} />
-      </label>
-      <label className="stack" style={{ gap: 6 }}>
-        <span className="note">Your name (optional)</span>
-        <input type="text" value={by} onChange={(e) => setBy(e.target.value)} autoComplete="given-name" style={field} />
-      </label>
+      {mine ? (
+        <div className="row" style={{ gap: 10, alignItems: "flex-end" }}>
+          <label className="stack" style={{ gap: 6, flex: 1 }}>
+            <span className="note">Minutes to walk there (optional)</span>
+            <input type="number" inputMode="numeric" min={0} max={180} value={walk} onChange={(e) => setWalk(e.target.value)} style={field} />
+          </label>
+          <label className="stack" style={{ gap: 6, flex: 1 }}>
+            <span className="note">Sun gone early by, in minutes (if you know)</span>
+            <input type="number" inputMode="numeric" min={0} max={120} value={early} onChange={(e) => setEarly(e.target.value)} style={field} />
+          </label>
+        </div>
+      ) : (
+        <>
+          <label className="stack" style={{ gap: 6 }}>
+            <span className="note">How long the walk is, best time of year, anything to know</span>
+            <textarea rows={4} value={notes} onChange={(e) => setNotes(e.target.value)} style={{ ...field, resize: "vertical" }} />
+          </label>
+          <label className="stack" style={{ gap: 6 }}>
+            <span className="note">Your name (optional)</span>
+            <input type="text" value={by} onChange={(e) => setBy(e.target.value)} autoComplete="given-name" style={field} />
+          </label>
+        </>
+      )}
       {error && <p className="status error" role="alert">{error}</p>}
-      <button type="button" className="btn" onClick={send} disabled={busy}>{busy ? "Saving…" : "Save spot"}</button>
+      <button type="button" className="btn" onClick={send} disabled={!!busy}>{busy || (mine ? "Save to my phone" : "Send for review")}</button>
     </div>
   );
 }

@@ -1,4 +1,5 @@
 import { TZ } from "./constants";
+import { distance } from "./geo";
 import { compass, horizonFrom, sunEdge, type Horizon } from "./horizon";
 import { FIRST_COLOR_MIN, SETTLE_MIN, type Spot } from "./spots";
 import { clock, sunDay, type Home, type Kind, type SunDay } from "./sun";
@@ -60,14 +61,15 @@ function isRushHour(when: Date): boolean {
  */
 export async function planFor(spot: Spot, day: SunDay, home: Home, pace = 1): Promise<Plan> {
   const { kind, date } = day;
-  const [drive, walk, terrain] = await Promise.all([driveMinutes(home, spot.park), walkMinutes(spot.park, spot.view, pace, spot.trail), loadTerrain(spot.view, kind === "sunset" ? "west" : "east")]);
+  const [drive, walk, terrain] = await Promise.all([driveMinutes(home, spot.park, spot.private), spot.walkMin != null || spot.private ? null : walkMinutes(spot.park, spot.view, pace, spot.trail), loadTerrain(spot.view, kind === "sunset" ? "west" : "east", spot.private)]);
   // The official time where you'll be standing, not at home.
   const here = sunDay(spot.view, kind, date);
   const horizon = terrain ? horizonFrom(terrain, spot.trees) : null;
   const edge = horizon ? sunEdge(horizon, spot.view, here.time, kind) : null;
   const land = horizon ? sunEdge(horizon, spot.view, here.time, kind, horizon.angles) : null;
-  const lostMin = edge ? edge.minutesLost : spot.fallbackEarlyMin;
-  const hikeMin = walk ? walk.minutes : Math.round(spot.fallbackHikeMin * pace);
+  const known = kind === "sunset" ? spot.knownEarlyMin : undefined;
+  const lostMin = known ?? (edge ? edge.minutesLost : spot.fallbackEarlyMin);
+  const hikeMin = spot.walkMin ?? (walk ? walk.minutes : Math.round((spot.private ? Math.min(60, (distance(spot.park, spot.view) * 1.4) / 75) : spot.fallbackHikeMin) * pace));
   const settleMin = spot.settleMin ?? SETTLE_MIN;
   const ridge = new Date(here.time.getTime() + (kind === "sunset" ? -lostMin : lostMin) * MIN);
   const atView = kind === "sunset" ? new Date(ridge.getTime() - settleMin * MIN) : new Date(here.time.getTime() - FIRST_COLOR_MIN * MIN);
@@ -91,7 +93,7 @@ export async function planFor(spot: Spot, day: SunDay, home: Home, pace = 1): Pr
     hikeReal: Boolean(walk?.measured),
     lostMin,
     lostToLandMin: land?.minutesLost ?? null,
-    terrainReal: Boolean(edge),
+    terrainReal: Boolean(edge) || known != null,
     horizon,
     terrainDeg: edge?.terrainDeg ?? null,
     sunDirection: edge ? compass(edge.azimuth) : kind === "sunset" ? "west" : "east",

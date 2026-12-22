@@ -1,0 +1,42 @@
+import { cookies } from "next/headers";
+import { dbConfigured, sql } from "./db";
+import { mineToSpot, parseMine } from "./mine";
+import { SPOTS, type Spot } from "./spots";
+
+let kept: { at: number; spots: Spot[] } | null = null;
+
+/** Spots approved on the review page. Remembered for a minute. */
+export async function approvedSpots(fresh = false): Promise<Spot[]> {
+  if (!dbConfigured()) return [];
+  if (kept && !fresh && Date.now() - kept.at < 60000) return kept.spots;
+  try {
+    const rows = await sql()`select data from approved_spots order by created_at`;
+    kept = { at: Date.now(), spots: rows.map((r) => JSON.parse(r.data as string) as Spot) };
+  } catch {
+    kept = { at: Date.now(), spots: kept?.spots ?? [] };
+  }
+  return kept.spots;
+}
+export function forgetApproved() {
+  kept = null;
+}
+
+/** Everything the public can see. */
+export async function publicSpots(): Promise<Spot[]> {
+  const more = await approvedSpots();
+  const ids = new Set(SPOTS.map((s) => s.id));
+  return [...SPOTS, ...more.filter((s) => !ids.has(s.id))];
+}
+
+export async function findPublicSpot(id: string): Promise<Spot | undefined> {
+  return (await publicSpots()).find((s) => s.id === id);
+}
+
+/** This phone's own private spots. */
+export async function mySpots(): Promise<Spot[]> {
+  return parseMine((await cookies()).get("mine")?.value).map(mineToSpot);
+}
+
+export async function findSpot(id: string): Promise<Spot | undefined> {
+  return id.startsWith("mine-") ? (await mySpots()).find((s) => s.id === id) : findPublicSpot(id);
+}

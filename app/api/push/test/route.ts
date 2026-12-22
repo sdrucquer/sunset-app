@@ -23,12 +23,12 @@ export async function POST(req: Request) {
     if (rows.length === 0) return NextResponse.json({ error: "Turn on alerts first." }, { status: 404 });
     const row = rows[0];
     const home = parseHome(row.home_lat != null && row.home_lon != null ? `${row.home_lat},${row.home_lon}` : undefined);
-    const plan = (await nextReachable("sunset", home, 1, new Date())).plans[0];
+    const plan = (await nextReachable("sunset", home, 1, new Date())).plans.filter((p) => p.driveMin <= 60)[0];
     const delivered = await sendPush(
       { endpoint: row.endpoint as string, p256dh: row.p256dh as string, auth: row.auth as string },
       {
         title: "Test alert: it works",
-        body: `Real alerts will read like this: leave by ${clockAp(plan.leave)} for ${plan.spot.name}. Two more picks inside.`,
+        body: plan ? `Real alerts will read like this: leave by ${clockAp(plan.leave)} for ${plan.spot.name}. Two more picks inside.` : "Real alerts will tell you when to leave, and for where.",
         url: "/",
       },
     );

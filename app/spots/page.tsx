@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
+import Lock from "@/components/Lock";
 import GlowStrip from "@/components/GlowStrip";
 import TabBar from "@/components/TabBar";
 import Waiting from "@/components/Waiting";
@@ -29,9 +30,10 @@ async function SpotList({ query }: { query: When & { f?: string } }) {
     { id: "near", label: "Under 20 min" },
     { id: "short", label: "Short walk" },
     { id: "open", label: `Open at ${kind}` },
+    { id: "mine", label: "Mine" },
   ];
   const shown = plans
-    .filter((p) => (f === "near" ? p.driveMin < 20 : f === "short" ? p.hikeMin <= 10 : f === "open" ? open(p) : true))
+    .filter((p) => (f === "near" ? p.driveMin < 20 : f === "short" ? p.hikeMin <= 10 : f === "mine" ? p.spot.private : f === "open" ? open(p) || p.spot.private : true))
     .sort((a, b) => (f === "best" ? (ratings[b.spot.id]?.score ?? 0) - (ratings[a.spot.id]?.score ?? 0) : 0) || a.driveMin - b.driveMin);
 
   return (
@@ -51,23 +53,22 @@ async function SpotList({ query }: { query: When & { f?: string } }) {
             );
           })}
         </div>
-        {shown.length === 0 && <p className="sub">No spots match that yet. Try another filter, or add one you know.</p>}
+        {shown.length === 0 && <p className="sub">{f === "mine" ? "No private spots yet. Add one, like your own backyard, and only you will see it." : "No spots match that yet. Try another filter, or add one you know."}</p>}
         {shown.map((p) => (
           <Link key={p.spot.id} href={`/spot/${p.spot.id}${whenQuery(day)}`} className="card row" style={{ gap: 12, padding: 10, color: "#FFF4E6", textDecoration: "none" }}>
             <span className="thumb" style={p.spot.photo ? { backgroundImage: `url("${p.spot.photo.src}")` } : undefined} />
             <span className="stack" style={{ gap: 3, minWidth: 0, flex: 1 }}>
-              <span className="display" style={{ fontSize: 18, lineHeight: "22px", fontWeight: 600 }}>{p.spot.name}</span>
+              <span className="display" style={{ fontSize: 18, lineHeight: "22px", fontWeight: 600 }}>{p.spot.private && <Lock />}{p.spot.name}</span>
               {ratings[p.spot.id] && <span className="row" style={{ gap: 8 }}><strong style={{ fontSize: 13, minWidth: 42 }}>{ratings[p.spot.id]!.word}</strong><span style={{ width: 80 }}><GlowStrip score={ratings[p.spot.id]!.score} faded={ratings[p.spot.id]!.early} /></span></span>}
               <span className="note">
                 {p.driveMin} min drive · {p.hikeMin} min {p.spot.walkWord}
               </span>
-              <span className="note" style={{ color: open(p) ? "#C9B8CF" : "#FFC56B" }}>Leave by {clockAp(p.leave)} · {open(p) ? `open at ${kind}` : "check hours"}</span>
+              <span className="note" style={{ color: open(p) || p.spot.private ? "#C9B8CF" : "#FFC56B" }}>Leave by {clockAp(p.leave)} · {p.spot.private ? "just you" : open(p) ? `open at ${kind}` : "check hours"}</span>
             </span>
           </Link>
         ))}
         <Link href="/suggest" className="btn ghost" style={{ borderStyle: "dashed" }}>Add a spot</Link>
-        <p className="note" style={{ textAlign: "center" }}>A map view comes once the pins are in.</p>
-        <TestNote estimated={plans.some((p) => !p.driveReal || !p.terrainReal)} />
+        <TestNote estimated={shown.some((p) => !p.driveReal || !p.terrainReal)} />
       </main>
       <TabBar active="spots" />
     </>

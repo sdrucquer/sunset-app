@@ -1,11 +1,10 @@
 import { NextResponse } from "next/server";
 import { dbConfigured, ensureSchema, sql } from "@/lib/db";
 import { getForecast, type Level } from "@/lib/forecast";
-import { planFor } from "@/lib/plan";
 import { sendPush } from "@/lib/push";
-import { SPOTS } from "@/lib/spots";
 import { addDays, clockAp, parseHome, sunDay, todayYmd, TZ } from "@/lib/sun";
-import { spotsFor } from "@/lib/next";
+import { plansFor, rateSpot } from "@/lib/next";
+import { choosePicks } from "@/lib/picks";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 120;
@@ -33,7 +32,11 @@ export async function GET(req: Request) {
     const home = parseHome(homeKey);
     const sun = sunDay(home, "sunset", todayYmd(now));
     if (now > sun.time) return null;
-    const [forecast, plan] = await Promise.all([getForecast(home, sun, now), planFor(SPOTS[0], sun, home)]);
+    const forecast = await getForecast(home, sun, now);
+    // The same first pick the app would show on this phone.
+    const plans = await plansFor(sun, home);
+    const ratings = Object.fromEntries(await Promise.all(plans.map(async (p) => [p.spot.id, await rateSpot(p, sun, now)] as const)));
+    const plan = choosePicks(plans, ratings, now)[0].plan;
     if (forecast) {
       await q`insert into forecast_log (sunset_date, home_lat, home_lon, score, level, factors)
         values (${sun.date}, ${home.lat}, ${home.lon}, ${forecast.score}, ${forecast.level}, ${JSON.stringify({ ours: forecast.ours, sunsethue: forecast.sunsethue, factors: forecast.factors })})
@@ -70,7 +73,8 @@ export async function GET(req: Request) {
       if (!forecast || RANK[forecast.level] < (NEEDED[s.min_quality as string] ?? 1)) continue;
       const claimed = await q`insert into sunrise_alerts_sent (endpoint, sunrise_date) values (${s.endpoint}, ${day.date}) on conflict do nothing returning endpoint`;
       if (claimed.length === 0) continue;
-      const plan = await planFor(spotsFor("sunrise")[0], day, home);
+      const plan = choosePicks(await plansFor(day, home), {}, now)[0]?.plan;
+      if (!plan) continue;
       const ok = await sendPush(
         { endpoint: s.endpoint as string, p256dh: s.p256dh as string, auth: s.auth as string },
         { title: `Sunrise tomorrow: ${forecast.word}`, body: `${forecast.sentence} Leave by ${clockAp(plan.leave)} for ${plan.spot.name}.`, url: `/?k=sunrise&d=${day.date}` },

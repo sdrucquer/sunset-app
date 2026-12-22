@@ -3,6 +3,7 @@ import { cardFonts } from "@/lib/cardFonts";
 import { DEFAULT_HOME } from "@/lib/constants";
 import { getForecast } from "@/lib/forecast";
 import { nextReachable } from "@/lib/next";
+import { choosePicks } from "@/lib/picks";
 import { ampm, dayLabel } from "@/lib/sun";
 
 export const dynamic = "force-dynamic";
@@ -17,7 +18,7 @@ export async function GET() {
   const now = new Date();
   const { day, plans } = await nextReachable("sunset", DEFAULT_HOME, 1, now);
   const f = await getForecast(DEFAULT_HOME, day, now);
-  const p = plans.find((x) => x.leave >= now) ?? plans[0];
+  const p = choosePicks(plans, {}, now)[0].plan;
   return new ImageResponse(
     (
       <div style={{ width: 1200, height: 630, display: "flex", position: "relative", background: "#17111F", color: "#FFF4E6", fontFamily: "Text", overflow: "hidden" }}>

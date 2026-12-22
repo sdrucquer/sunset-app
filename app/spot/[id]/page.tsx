@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 import BackLink from "@/components/BackLink";
 import { InTime } from "@/components/Countdown";
 import GlowStrip from "@/components/GlowStrip";
+import Lock from "@/components/Lock";
+import MineTools from "@/components/MineTools";
 import ReportButton from "@/components/ReportButton";
 import Skyline from "@/components/Skyline";
 import TestNote from "@/components/TestNote";
@@ -20,7 +22,7 @@ export default async function SpotPage({ params, searchParams }: { params: Promi
   const data = await loadSpotPlan(id, await searchParams, now);
   if (!data) notFound();
   const { plan, spot, day } = data;
-  const [homeLabel, rating, posts] = await Promise.all([readHomeLabel(), rateSpot(plan, day, now), readPosts(spot.id)]);
+  const [homeLabel, rating, posts] = await Promise.all([readHomeLabel(), rateSpot(plan, day, now), spot.private ? [] : readPosts(spot.id)]);
   const sunset = plan.kind === "sunset";
   const photos = posts.filter((p) => p.hasPhoto);
   const reviews = posts.filter((p) => p.words || p.rating);
@@ -54,7 +56,7 @@ export default async function SpotPage({ params, searchParams }: { params: Promi
 
       <main className="body" style={{ gap: 20 }}>
         <div className="stack" style={{ gap: 8 }}>
-          <h1 className="display h1">{spot.name}</h1>
+          <h1 className="display h1">{spot.private && <Lock />}{spot.name}</h1>
           <div className="row" style={{ gap: 10 }}>
             {rating && <strong className={rating.score >= 65 ? "gold" : undefined} style={{ fontSize: 16 }}>{rating.word}</strong>}
             {rating && <span style={{ width: 96 }}><GlowStrip score={rating.score} faded={rating.early} /></span>}
@@ -63,7 +65,7 @@ export default async function SpotPage({ params, searchParams }: { params: Promi
         </div>
 
         <section className="leaveby" aria-label="When to leave">
-          <span className="label">{over ? "That one's over" : gone ? "You needed to leave by" : "Leave by"}</span>
+          <span className="label">{over ? "That one's over" : gone ? "You needed to leave by" : plan.driveMin === 0 ? "Head out by" : "Leave by"}</span>
           <span className="figure">{plan.leaveStr}<small>{ampm(plan.leave)}</small></span>
           {!over && <span className="sub"><InTime iso={plan.leave.toISOString()} startMin={Math.round((plan.leave.getTime() - now.getTime()) / 60000)} />{gone ? ", so you may only catch the end" : ""}</span>}
         </section>
@@ -77,14 +79,14 @@ export default async function SpotPage({ params, searchParams }: { params: Promi
         <div className="stack" style={{ gap: 10 }}>
           <div className="row" style={{ gap: 10 }}>
             <Link href={over ? "/" : `/leave/${spot.id}${q}`} className="btn" style={{ flex: 1 }}>{over ? "See the next one" : "I’m going"}</Link>
-            <Link href={`/share${q}&spot=${spot.id}`} className="btn ghost" style={{ width: "auto", fontSize: 15 }}>Invite</Link>
+            {!spot.private && <Link href={`/share${q}&spot=${spot.id}`} className="btn ghost" style={{ width: "auto", fontSize: 15 }}>Invite</Link>}
           </div>
           <p className="note" style={{ textAlign: "center", color: sunset && spot.accessOk ? undefined : "#FFC56B" }}>{sunset ? spot.access : spot.sunrise.note}</p>
         </div>
 
         <p className="sub">{spot.blurb}</p>
 
-        <section className="stack" style={{ gap: 12 }}>
+        {spot.private ? <MineTools id={spot.id} name={spot.name} hillsDone={plan.horizon != null} /> : <section className="stack" style={{ gap: 12 }}>
           <div className="row" style={{ justifyContent: "space-between" }}>
             <h2 className="h2">Photos and reviews</h2>
             {posts.length > 0 && <Link href={`/spot/${spot.id}/add`} style={{ display: "flex", alignItems: "center", minHeight: 44, fontSize: 14, fontWeight: 600, textDecoration: "none" }}>Add yours</Link>}
@@ -107,7 +109,8 @@ export default async function SpotPage({ params, searchParams }: { params: Promi
             </article>
           ))}
           {posts.length === 0 && <Link href={`/spot/${spot.id}/add`} className="btn ghost" style={{ borderStyle: "dashed", minHeight: 64 }}>Be the first to add a photo or review</Link>}
-        </section>
+          <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(spot.mapsQuery)}`} className="quiet-link" style={{ color: "#FFC56B" }}>Read reviews on Google Maps</a>
+        </section>}
 
         <div className="stack more">
           <details>
@@ -130,10 +133,10 @@ export default async function SpotPage({ params, searchParams }: { params: Promi
               {plan.terrainReal && plan.lostMin >= 35 && <p className="note" style={{ color: "#FFC56B" }}>That&rsquo;s a lot of sun to lose, so we may have the wrong standing point. Treat this time as rough until someone checks it.</p>}
             </div>
           </details>
-          <details>
+          {spot.facts.length > 0 && <details>
             <summary>Good to know</summary>
             <ul className="facts">{spot.facts.map((f) => <li key={f}>{f}</li>)}</ul>
-          </details>
+          </details>}
           <details>
             <summary>How these times were worked out</summary>
             <div className="stack" style={{ gap: 8 }}>

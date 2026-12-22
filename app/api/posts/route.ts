@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { dbConfigured, ensureSchema, sql } from "@/lib/db";
 import { POST_WORDS } from "@/lib/posts";
 import { cleanName } from "@/lib/share";
-import { getSpot } from "@/lib/spots";
+import { findPublicSpot } from "@/lib/allSpots";
 
 export const dynamic = "force-dynamic";
 
@@ -19,7 +19,7 @@ export async function POST(req: Request) {
   } catch {
     return NextResponse.json({ error: "Bad request." }, { status: 400 });
   }
-  if (!body.spotId || !getSpot(body.spotId)) return NextResponse.json({ error: "We don't know that spot." }, { status: 400 });
+  if (!body.spotId || !(await findPublicSpot(body.spotId))) return NextResponse.json({ error: "We don't know that spot." }, { status: 400 });
   const rating = body.rating && body.rating in POST_WORDS ? body.rating : null;
   const words = typeof body.words === "string" ? body.words.trim().slice(0, 500) || null : null;
   // Only a JPEG our own form made: it is redrawn on the phone first, which drops the location stored in the original.

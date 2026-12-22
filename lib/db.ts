@@ -22,6 +22,8 @@ export function ensureSchema(): Promise<void> {
     schemaReady = (async () => {
       const q = sql();
       await q`create table if not exists app_config (key text primary key, value text not null)`;
+      await q`create table if not exists approved_spots (id text primary key, data text not null, created_at timestamptz not null default now())`;
+      await q`create table if not exists candidate_status (id text primary key, status text not null, updated_at timestamptz not null default now())`;
       await q`create table if not exists lookups (key text primary key, value text not null, saved_at timestamptz not null default now())`;
       await q`create table if not exists push_subscriptions (
         endpoint text primary key,

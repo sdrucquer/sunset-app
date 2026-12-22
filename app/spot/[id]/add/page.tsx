@@ -1,10 +1,10 @@
 import { notFound } from "next/navigation";
 import AddPost from "@/components/AddPost";
 import BackLink from "@/components/BackLink";
-import { getSpot } from "@/lib/spots";
+import { findPublicSpot } from "@/lib/allSpots";
 
 export default async function AddPage({ params }: { params: Promise<{ id: string }> }) {
-  const spot = getSpot((await params).id);
+  const spot = await findPublicSpot((await params).id);
   if (!spot) notFound();
   return (
     <main className="body" style={{ paddingTop: "calc(72px + env(safe-area-inset-top))" }}>

@@ -32,6 +32,11 @@ export type Spot = {
   accessSource: string;
   facts: string[];
   mapsQuery: string;
+  /** Only on this person's phone. Never saved, shared or listed. */
+  private?: boolean;
+  /** Their own figures, when they know better than the map. */
+  walkMin?: number;
+  knownEarlyMin?: number;
   /** Free-licence photo. `link` is its source page; `licence` is shown and linked when the licence asks for it. */
   photo?: { src: string; credit: string; link: string; licence?: { name: string; url: string } };
 };

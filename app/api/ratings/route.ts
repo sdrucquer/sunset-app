@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { dbConfigured, ensureSchema, sql } from "@/lib/db";
-import { getSpot } from "@/lib/spots";
+import { findPublicSpot } from "@/lib/allSpots";
 import { isYmd, parseKind } from "@/lib/sun";
 
 export const dynamic = "force-dynamic";
@@ -20,7 +20,7 @@ export async function POST(req: Request) {
   } catch {
     return NextResponse.json({ error: "Bad request." }, { status: 400 });
   }
-  if (!body.spotId || !getSpot(body.spotId) || !isYmd(body.date) || !RATINGS.includes(body.rating ?? "")) {
+  if (!body.spotId || (!/^mine-[a-z0-9]{6,12}$/.test(body.spotId) && !(await findPublicSpot(body.spotId))) || !isYmd(body.date) || !RATINGS.includes(body.rating ?? "")) {
     return NextResponse.json({ error: "That rating was incomplete." }, { status: 400 });
   }
   const observed = body.observedTime && TIME.test(body.observedTime) ? body.observedTime : null;

@@ -25,7 +25,8 @@ export default async function DayPage({ params, searchParams }: { params: Promis
   const [kind, home, pace] = await Promise.all([readKind((await searchParams).k), readHome(), readPace()]);
   const day = sunDay(home, kind, date);
   const now = new Date();
-  const [f, plans] = await Promise.all([getForecast(home, day, now), plansFor(day, home, pace)]);
+  const [f, plans] = await Promise.all([getForecast(home, day, now), plansFor(day, home, pace, true)]);
+  const near = [...plans].sort((a, b) => Number(b.spot.private ?? false) - Number(a.spot.private ?? false) || a.driveMin - b.driveMin).slice(0, 5);
   const w = f?.weather;
 
   return (
@@ -69,7 +70,7 @@ export default async function DayPage({ params, searchParams }: { params: Promis
 
       <section className="stack" style={{ gap: 8 }}>
         <h2 className="h2">When to leave</h2>
-        {plans.map((p) => (
+        {near.map((p) => (
           <Link key={p.spot.id} href={`/spot/${p.spot.id}${whenQuery(day)}`} className="card row" style={{ justifyContent: "space-between", gap: 12, minHeight: 56, padding: "10px 16px", color: "#FFF4E6", textDecoration: "none", borderColor: "transparent" }}>
             <span className="stack" style={{ gap: 1 }}><strong style={{ fontSize: 15 }}>{p.spot.name}</strong><span className="note">{p.driveMin} min drive · {p.hikeMin} min {p.spot.walkWord}</span></span>
             <span className="pick-time"><strong style={{ fontSize: 22, lineHeight: "26px" }}>{p.leaveStr} <small>{ampm(p.leave)}</small></strong></span>
@@ -110,7 +111,7 @@ export default async function DayPage({ params, searchParams }: { params: Promis
           </div>
         </details>
       )}
-      <TestNote estimated={plans.some((p) => !p.driveReal || !p.terrainReal)} />
+      <TestNote estimated={near.some((p) => !p.driveReal || !p.terrainReal)} />
     </main>
   );
 }

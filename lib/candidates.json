@@ -1,0 +1,940 @@
+[
+ {
+  "spot": {
+   "id": "reading-pagoda",
+   "name": "Reading Pagoda",
+   "town": "Reading",
+   "tag": "",
+   "blurb": "A clifftop lot 600 feet above downtown Reading, facing west over the city lights.",
+   "park": {
+    "lat": 40.3360869,
+    "lon": -75.905666
+   },
+   "view": {
+    "lat": 40.3360869,
+    "lon": -75.905666
+   },
+   "coordSource": "Viewpoint from OpenStreetMap.",
+   "parkAt": "the Pagoda lot",
+   "walkWord": "walk",
+   "fallbackHikeMin": 15,
+   "fallbackEarlyMin": 10,
+   "trees": {
+    "heightM": 20,
+    "clearM": 3000
+   },
+   "sunrise": {
+    "ok": false,
+    "note": "Not open early enough for sunrise"
+   },
+   "access": "Road gate open 7 am to 9 pm",
+   "accessOk": true,
+   "accessSource": "UncoveringPA, April 2025 gate hours",
+   "facts": [
+    "Drive right up, no hike",
+    "Stay for the city lights",
+    "The building itself has been closed; the overlook is outside"
+   ],
+   "mapsQuery": "Reading Pagoda, 98 Duryea Drive, Reading, PA"
+  },
+  "verdict": "strong",
+  "why": "Park and watch. High, west-facing, and open well past sunset.",
+  "sources": [
+   {
+    "label": "Hours and photos",
+    "url": "https://uncoveringpa.com/reading-pagoda"
+   }
+  ],
+  "people": "Known locally for its sunsets over the city"
+ },
+ {
+  "spot": {
+   "id": "bake-oven-knob",
+   "name": "Bake Oven Knob",
+   "town": "Germansville",
+   "tag": "",
+   "blurb": "Rocky ledges on the Appalachian Trail with farmland spread out below.",
+   "park": {
+    "lat": 40.744694,
+    "lon": -75.738417
+   },
+   "view": {
+    "lat": 40.7485914,
+    "lon": -75.7337696
+   },
+   "coordSource": "Viewpoint from OpenStreetMap; parking from UncoveringPA.",
+   "parkAt": "the dirt lot at the top of Bake Oven Road",
+   "walkWord": "hike",
+   "fallbackHikeMin": 15,
+   "fallbackEarlyMin": 10,
+   "trees": {
+    "heightM": 20,
+    "clearM": 1500
+   },
+   "sunrise": {
+    "ok": true,
+    "note": "No closing time found. It's a rocky walk in the dark"
+   },
+   "access": "No closing time found; it's state game land",
+   "accessOk": true,
+   "accessSource": "UncoveringPA; Game Commission rules apply",
+   "facts": [
+    "Short but very rocky, so wear real shoes",
+    "The last stretch of road has potholes",
+    "Bring a light for the walk back"
+   ],
+   "mapsQuery": "40.744694,-75.738417"
+  },
+  "verdict": "strong",
+  "why": "Big payoff for a short hike, and good at both ends of the day.",
+  "sources": [
+   {
+    "label": "Trail guide",
+    "url": "https://uncoveringpa.com/bake-oven-knob"
+   },
+   {
+    "label": "Sunset pick",
+    "url": "https://www.discoverlehighvalley.com/blog/top-local-spots-to-catch-an-instagrammable-sky/"
+   }
+  ],
+  "people": "The Lehigh Valley tourism site picks it for both sunset and sunrise"
+ },
+ {
+  "spot": {
+   "id": "pulpit-rock",
+   "name": "Pulpit Rock",
+   "town": "Hamburg",
+   "tag": "",
+   "blurb": "A cliff on the Appalachian Trail looking over miles of farm valley.",
+   "park": {
+    "lat": 40.583162,
+    "lon": -75.942015
+   },
+   "view": {
+    "lat": 40.5966245,
+    "lon": -75.9313905
+   },
+   "coordSource": "Viewpoint from OpenStreetMap; parking from Gaia GPS.",
+   "parkAt": "the Hamburg Reservoir lot",
+   "walkWord": "hike",
+   "fallbackHikeMin": 15,
+   "fallbackEarlyMin": 10,
+   "trees": {
+    "heightM": 20,
+    "clearM": 1500
+   },
+   "sunrise": {
+    "ok": true,
+    "note": "No closing time found. It's a long, rocky climb in the dark"
+   },
+   "access": "No closing time found",
+   "accessOk": true,
+   "accessSource": "Trail guides list no hours",
+   "facts": [
+    "Steep and rocky, about 2 miles each way",
+    "Snakes in warm months",
+    "Bring a light: you'll come down in the dark"
+   ],
+   "mapsQuery": "400 Reservoir Road, Hamburg, PA 19526"
+  },
+  "verdict": "maybe",
+  "why": "One of the best views around, but a real hike with a dark walk down.",
+  "sources": [
+   {
+    "label": "Hiking Project",
+    "url": "https://www.hikingproject.com/trail/7052643/pulpit-rock-and-the-pinnacle"
+   },
+   {
+    "label": "Parking",
+    "url": "https://www.gaiagps.com/hike/1738/valley-rim-trail-loop/"
+   }
+  ],
+  "people": "Rated 4.5 by onX hikers with the Pinnacle"
+ },
+ {
+  "spot": {
+   "id": "the-pinnacle",
+   "name": "The Pinnacle",
+   "town": "Hamburg",
+   "tag": "",
+   "blurb": "The big one: a rock point over the whole valley.",
+   "park": {
+    "lat": 40.583162,
+    "lon": -75.942015
+   },
+   "view": {
+    "lat": 40.6133114,
+    "lon": -75.9116588
+   },
+   "coordSource": "Viewpoint from OpenStreetMap; parking from Gaia GPS.",
+   "parkAt": "the Hamburg Reservoir lot",
+   "walkWord": "hike",
+   "fallbackHikeMin": 15,
+   "fallbackEarlyMin": 10,
+   "trees": {
+    "heightM": 20,
+    "clearM": 1500
+   },
+   "sunrise": {
+    "ok": false,
+    "note": "Not open early enough for sunrise"
+   },
+   "access": "No closing time found",
+   "accessOk": true,
+   "accessSource": "Trail guides list no hours",
+   "facts": [
+    "The full loop is about 9 miles",
+    "Best saved for a planned night hike"
+   ],
+   "mapsQuery": "400 Reservoir Road, Hamburg, PA 19526"
+  },
+  "verdict": "skip",
+  "why": "Amazing view, but too long a hike for an after-work sunset.",
+  "sources": [
+   {
+    "label": "Hiking Project",
+    "url": "https://www.hikingproject.com/trail/7052643/pulpit-rock-and-the-pinnacle"
+   }
+  ],
+  "people": "Philadelphia Magazine's best views pick in 2021"
+ },
+ {
+  "spot": {
+   "id": "hawk-mountain",
+   "name": "Hawk Mountain South Lookout",
+   "town": "Kempton",
+   "tag": "",
+   "blurb": "A short walk to a famous ridge view.",
+   "park": {
+    "lat": 40.6342663,
+    "lon": -75.9877674
+   },
+   "view": {
+    "lat": 40.6363238,
+    "lon": -75.9855076
+   },
+   "coordSource": "Viewpoint from OpenStreetMap.",
+   "parkAt": "the visitor center lot",
+   "walkWord": "walk",
+   "fallbackHikeMin": 15,
+   "fallbackEarlyMin": 10,
+   "trees": {
+    "heightM": 20,
+    "clearM": 1500
+   },
+   "sunrise": {
+    "ok": false,
+    "note": "Not open early enough for sunrise"
+   },
+   "access": "Trails close at 5 pm",
+   "accessOk": false,
+   "accessSource": "Listed hours, 9 to 5 daily",
+   "facts": [
+    "Trail fee",
+    "Closes before sunset for most of the year"
+   ],
+   "mapsQuery": "Hawk Mountain Sanctuary, 1700 Hawk Mountain Road, Kempton, PA"
+  },
+  "verdict": "skip",
+  "why": "Lovely, but it closes at 5. It only works around the shortest days.",
+  "sources": [
+   {
+    "label": "Hawk Mountain",
+    "url": "https://www.hawkmountain.org/"
+   }
+  ]
+ },
+ {
+  "spot": {
+   "id": "valley-forge-arch",
+   "name": "Valley Forge, National Memorial Arch",
+   "town": "King of Prussia",
+   "tag": "",
+   "blurb": "An open hilltop with a huge stone arch to frame the sky.",
+   "park": {
+    "lat": 40.0915,
+    "lon": -75.4378
+   },
+   "view": {
+    "lat": 40.0918335,
+    "lon": -75.4384875
+   },
+   "coordSource": "Arch position from OpenStreetMap; parking is our estimate.",
+   "parkAt": "the arch lot",
+   "walkWord": "walk",
+   "fallbackHikeMin": 15,
+   "fallbackEarlyMin": 10,
+   "trees": {
+    "heightM": 20,
+    "clearM": 500
+   },
+   "sunrise": {
+    "ok": false,
+    "note": "Not open early enough for sunrise"
+   },
+   "access": "Open until 30 minutes after sunset",
+   "accessOk": true,
+   "accessSource": "National Park Service hours",
+   "facts": [
+    "Almost no walking",
+    "Open fields all around, good for a blanket"
+   ],
+   "mapsQuery": "National Memorial Arch, Valley Forge, PA"
+  },
+  "verdict": "strong",
+  "why": "Easy, open and officially allowed past sunset.",
+  "sources": [
+   {
+    "label": "Park hours",
+    "url": "https://www.nps.gov/vafo/planyourvisit/hours.htm"
+   }
+  ]
+ },
+ {
+  "spot": {
+   "id": "marsh-creek",
+   "name": "Marsh Creek Lake",
+   "town": "Downingtown",
+   "tag": "",
+   "blurb": "East shore of a big lake, so the sun goes down across the water.",
+   "park": {
+    "lat": 40.067,
+    "lon": -75.7203
+   },
+   "view": {
+    "lat": 40.0668,
+    "lon": -75.7212
+   },
+   "coordSource": "Shoreline and lot read off OpenStreetMap.",
+   "parkAt": "the Park Road day-use lot",
+   "walkWord": "walk",
+   "fallbackHikeMin": 15,
+   "fallbackEarlyMin": 10,
+   "trees": {
+    "heightM": 20,
+    "clearM": 900
+   },
+   "sunrise": {
+    "ok": false,
+    "note": "Not open early enough for sunrise"
+   },
+   "access": "Open until dusk",
+   "accessOk": true,
+   "accessSource": "Pennsylvania state park hours",
+   "facts": [
+    "Flat and easy",
+    "Picnic tables by the water"
+   ],
+   "mapsQuery": "Marsh Creek State Park, 675 Park Road, Downingtown, PA"
+  },
+  "verdict": "strong",
+  "why": "Sunset over water, close to home, no hike.",
+  "sources": [
+   {
+    "label": "Park hours",
+    "url": "https://www.pa.gov/agencies/dcnr/recreation/where-to-go/state-parks/find-a-park/marsh-creek-state-park"
+   }
+  ]
+ },
+ {
+  "spot": {
+   "id": "binky-lee",
+   "name": "Binky Lee Preserve",
+   "town": "Chester Springs",
+   "tag": "",
+   "blurb": "An open hilltop of meadow with views in every direction.",
+   "park": {
+    "lat": 40.0972,
+    "lon": -75.6029
+   },
+   "view": {
+    "lat": 40.0986805,
+    "lon": -75.6024451
+   },
+   "coordSource": "Preserve position from OpenStreetMap; lot read off the map.",
+   "parkAt": "the preserve lot",
+   "walkWord": "walk",
+   "fallbackHikeMin": 15,
+   "fallbackEarlyMin": 10,
+   "trees": {
+    "heightM": 20,
+    "clearM": 250
+   },
+   "sunrise": {
+    "ok": false,
+    "note": "Not open early enough for sunrise"
+   },
+   "access": "Open dawn to dusk, closed Tuesdays",
+   "accessOk": true,
+   "accessSource": "Natural Lands hours",
+   "facts": [
+    "Only 13 parking spaces",
+    "The gate closes at dusk but lets cars out",
+    "Closed Tuesdays"
+   ],
+   "mapsQuery": "Binky Lee Preserve, 1445 Pikeland Road, Chester Springs, PA"
+  },
+  "verdict": "strong",
+  "why": "Short stroll to a wide-open hill. Just not on Tuesdays.",
+  "sources": [
+   {
+    "label": "The preserve",
+    "url": "https://www.natlands.org/binky-lee-preserve/"
+   },
+   {
+    "label": "Closed days",
+    "url": "https://www.natlands.org/visit/before-you-go/days-hours/"
+   }
+  ],
+  "people": "Its owners describe views of fields and woods in all directions"
+ },
+ {
+  "spot": {
+   "id": "bryn-coed",
+   "name": "Bryn Coed Preserve",
+   "town": "Chester Springs",
+   "tag": "",
+   "blurb": "Rolling farm fields and big old trees.",
+   "park": {
+    "lat": 40.1293,
+    "lon": -75.6079
+   },
+   "view": {
+    "lat": 40.1277,
+    "lon": -75.612
+   },
+   "coordSource": "Lot and path read off OpenStreetMap.",
+   "parkAt": "the Flint Road lot",
+   "walkWord": "walk",
+   "fallbackHikeMin": 15,
+   "fallbackEarlyMin": 10,
+   "trees": {
+    "heightM": 20,
+    "clearM": 300
+   },
+   "sunrise": {
+    "ok": false,
+    "note": "Not open early enough for sunrise"
+   },
+   "access": "Open dawn to dusk, closed Thursdays",
+   "accessOk": true,
+   "accessSource": "Natural Lands hours",
+   "facts": [
+    "Closed Thursdays",
+    "The lot fills on weekends"
+   ],
+   "mapsQuery": "Bryn Coed Preserve, 1869 Flint Road, Chester Springs, PA"
+  },
+  "verdict": "maybe",
+  "why": "Pretty and close, but I couldn't confirm the best standing point.",
+  "sources": [
+   {
+    "label": "The preserve",
+    "url": "https://natlands.org/bryn-coed-preserve"
+   }
+  ]
+ },
+ {
+  "spot": {
+   "id": "warwick-overlook",
+   "name": "French Creek Overlook, Warwick Park",
+   "town": "Pottstown",
+   "tag": "",
+   "blurb": "A historic iron footbridge turned overlook above French Creek.",
+   "park": {
+    "lat": 40.16997,
+    "lon": -75.713
+   },
+   "view": {
+    "lat": 40.173,
+    "lon": -75.7186
+   },
+   "coordSource": "Overlook position is approximate.",
+   "parkAt": "the Warwick County Park main lot",
+   "walkWord": "walk",
+   "fallbackHikeMin": 15,
+   "fallbackEarlyMin": 10,
+   "trees": {
+    "heightM": 20,
+    "clearM": 250
+   },
+   "sunrise": {
+    "ok": false,
+    "note": "Not open early enough for sunrise"
+   },
+   "access": "Open 8 am to sunset",
+   "accessOk": true,
+   "accessSource": "Warwick Park listing",
+   "facts": [
+    "Very close to Pottstown",
+    "Built with Pennsylvania's last Fink truss bridge"
+   ],
+   "mapsQuery": "Warwick County Park, 191 County Park Road, Pottstown, PA"
+  },
+  "verdict": "maybe",
+  "why": "Closest of all, but it looks into a wooded valley, not out over one.",
+  "sources": [
+   {
+    "label": "The park",
+    "url": "https://ironandsteelheritage.org/SE/warwick_park.cfm"
+   }
+  ]
+ },
+ {
+  "spot": {
+   "id": "dry-brooks",
+   "name": "Blue Marsh Lake, Dry Brooks",
+   "town": "Leesport",
+   "tag": "",
+   "blurb": "A lake beach that faces south-west over the water.",
+   "park": {
+    "lat": 40.3857,
+    "lon": -76.0415
+   },
+   "view": {
+    "lat": 40.386,
+    "lon": -76.039
+   },
+   "coordSource": "Shoreline read off OpenStreetMap.",
+   "parkAt": "the day-use lot",
+   "walkWord": "walk",
+   "fallbackHikeMin": 15,
+   "fallbackEarlyMin": 10,
+   "trees": {
+    "heightM": 20,
+    "clearM": 900
+   },
+   "sunrise": {
+    "ok": false,
+    "note": "Not open early enough for sunrise"
+   },
+   "access": "Closes at dusk, but at 6 pm in summer lately",
+   "accessOk": false,
+   "accessSource": "Army Corps notices, 2025 season",
+   "facts": [
+    "Hours were cut to 6 pm for summer 2025",
+    "Check before you go"
+   ],
+   "mapsQuery": "Dry Brooks Day Use Area, 1268 Palisades Drive, Leesport, PA"
+  },
+  "verdict": "maybe",
+  "why": "Great direction over water, but summer hours have ended before sunset.",
+  "sources": [
+   {
+    "label": "2025 hours",
+    "url": "https://berksweekly.com/?p=52786"
+   }
+  ]
+ },
+ {
+  "spot": {
+   "id": "green-lane",
+   "name": "Green Lane Reservoir Overlook",
+   "town": "Green Lane",
+   "tag": "",
+   "blurb": "A rocky point on the reservoir, close to the water.",
+   "park": {
+    "lat": 40.3596,
+    "lon": -75.5033
+   },
+   "view": {
+    "lat": 40.3577,
+    "lon": -75.5084
+   },
+   "coordSource": "Point and lot read off OpenStreetMap. The lot may not be the nearest one.",
+   "parkAt": "the Knight Road lot",
+   "walkWord": "hike",
+   "fallbackHikeMin": 15,
+   "fallbackEarlyMin": 10,
+   "trees": {
+    "heightM": 20,
+    "clearM": 500
+   },
+   "sunrise": {
+    "ok": false,
+    "note": "Not open early enough for sunrise"
+   },
+   "access": "Park areas open until sunset",
+   "accessOk": true,
+   "accessSource": "Wikipedia, citing the county",
+   "facts": [
+    "Locals call it Happy Rock",
+    "Over 20 miles of trails around it"
+   ],
+   "mapsQuery": "Knight Road, Green Lane, PA"
+  },
+  "verdict": "maybe",
+  "why": "Nice water view. The best parking still needs checking.",
+  "sources": [
+   {
+    "label": "About the park",
+    "url": "https://en.wikipedia.org/wiki/Green_Lane_Park"
+   }
+  ]
+ },
+ {
+  "spot": {
+   "id": "nockamixon",
+   "name": "Lake Nockamixon Pier",
+   "town": "Quakertown",
+   "tag": "",
+   "blurb": "A pier out into a big lake, looking down its length.",
+   "park": {
+    "lat": 40.4669,
+    "lon": -75.2246
+   },
+   "view": {
+    "lat": 40.467,
+    "lon": -75.2224
+   },
+   "coordSource": "Pier read off OpenStreetMap.",
+   "parkAt": "the marina lot",
+   "walkWord": "walk",
+   "fallbackHikeMin": 15,
+   "fallbackEarlyMin": 10,
+   "trees": {
+    "heightM": 20,
+    "clearM": 700
+   },
+   "sunrise": {
+    "ok": false,
+    "note": "Not open early enough for sunrise"
+   },
+   "access": "Open until dusk",
+   "accessOk": true,
+   "accessSource": "Pennsylvania state park hours",
+   "facts": [
+    "The marina side faces east, so walk out on the pier",
+    "Some areas close to cars in winter"
+   ],
+   "mapsQuery": "Nockamixon State Park Marina, Quakertown, PA"
+  },
+  "verdict": "maybe",
+  "why": "Works from the pier. The shore itself faces the wrong way.",
+  "sources": [
+   {
+    "label": "Park hours",
+    "url": "https://www.pa.gov/agencies/dcnr/recreation/where-to-go/state-parks/find-a-park/nockamixon-state-park"
+   }
+  ]
+ },
+ {
+  "spot": {
+   "id": "peace-valley",
+   "name": "Peace Valley, Lake Galena",
+   "town": "Doylestown",
+   "tag": "",
+   "blurb": "A quiet lakeside path facing west across the water.",
+   "park": {
+    "lat": 40.3311,
+    "lon": -75.174
+   },
+   "view": {
+    "lat": 40.3342,
+    "lon": -75.1743
+   },
+   "coordSource": "Shoreline and lot read off OpenStreetMap.",
+   "parkAt": "the lot south of the lake",
+   "walkWord": "walk",
+   "fallbackHikeMin": 15,
+   "fallbackEarlyMin": 10,
+   "trees": {
+    "heightM": 20,
+    "clearM": 600
+   },
+   "sunrise": {
+    "ok": false,
+    "note": "Not open early enough for sunrise"
+   },
+   "access": "Open 8 am to sunset",
+   "accessOk": true,
+   "accessSource": "Wikipedia, citing the county",
+   "facts": [
+    "Paved path around the lake",
+    "Bugs in summer"
+   ],
+   "mapsQuery": "Peace Valley Park, 230 Creek Road, New Britain, PA"
+  },
+  "verdict": "strong",
+  "why": "A favorite sunset lake in Bucks County, a bit further out.",
+  "sources": [
+   {
+    "label": "Sunset picks",
+    "url": "https://www.visitbuckscounty.com/blog/stories/post/best-spots-to-see-sunrise-sunset/"
+   }
+  ],
+  "people": "On Bucks County's own list of sunrise and sunset spots"
+ },
+ {
+  "spot": {
+   "id": "trexler",
+   "name": "Trexler Nature Preserve",
+   "town": "Schnecksville",
+   "tag": "",
+   "blurb": "A grassy hilltop with a view all the way around.",
+   "park": {
+    "lat": 40.6553,
+    "lon": -75.6147
+   },
+   "view": {
+    "lat": 40.656,
+    "lon": -75.618
+   },
+   "coordSource": "Hilltop and lot read off OpenStreetMap.",
+   "parkAt": "the observation deck lot on Orchard Road",
+   "walkWord": "walk",
+   "fallbackHikeMin": 15,
+   "fallbackEarlyMin": 10,
+   "trees": {
+    "heightM": 20,
+    "clearM": 300
+   },
+   "sunrise": {
+    "ok": false,
+    "note": "Not open early enough for sunrise"
+   },
+   "access": "Open sunrise to sunset",
+   "accessOk": true,
+   "accessSource": "Lehigh County hours",
+   "facts": [
+    "Observation deck near the lot",
+    "Closed on major holidays"
+   ],
+   "mapsQuery": "Trexler Nature Preserve Observation Deck, Orchard Road, Schnecksville, PA"
+  },
+  "verdict": "strong",
+  "why": "Open hill, easy path, view in every direction.",
+  "sources": [
+   {
+    "label": "County hours",
+    "url": "https://www.lehighcounty.org/Departments/Parks-And-Recreation/Our-Parks/Trexler-Preserve"
+   },
+   {
+    "label": "Tourism pick",
+    "url": "https://www.discoverlehighvalley.com/blog/top-local-spots-to-catch-an-instagrammable-sky/"
+   }
+  ],
+  "people": "The tourism site notes its 360-degree view"
+ },
+ {
+  "spot": {
+   "id": "money-rocks",
+   "name": "Money Rocks",
+   "town": "Narvon",
+   "tag": "",
+   "blurb": "Rock outcrops on a wooded ridge above Lancaster farmland.",
+   "park": {
+    "lat": 40.095362,
+    "lon": -75.981934
+   },
+   "view": {
+    "lat": 40.0981773,
+    "lon": -75.9824646
+   },
+   "coordSource": "Viewpoint from OpenStreetMap; parking from Lancaster County.",
+   "parkAt": "the Narvon Road lot",
+   "walkWord": "hike",
+   "fallbackHikeMin": 15,
+   "fallbackEarlyMin": 10,
+   "trees": {
+    "heightM": 20,
+    "clearM": 600
+   },
+   "sunrise": {
+    "ok": false,
+    "note": "Not open early enough for sunrise"
+   },
+   "access": "Hours not confirmed yet",
+   "accessOk": false,
+   "accessSource": "County page lists no closing time that we found",
+   "facts": [
+    "Climb the rocks with care",
+    "Graffiti on the rocks"
+   ],
+   "mapsQuery": "Money Rocks County Park, 936 Narvon Road, Narvon, PA"
+  },
+  "verdict": "maybe",
+  "why": "Fun rocks and a short hike, but trees may block part of the view.",
+  "sources": [
+   {
+    "label": "County page",
+    "url": "https://co.lancaster.pa.us/288/Money-Rocks-Park"
+   }
+  ],
+  "people": "Mixed: some love it, one says trees hide most of the view"
+ },
+ {
+  "spot": {
+   "id": "willow-point",
+   "name": "Middle Creek, Willow Point",
+   "town": "Newmanstown",
+   "tag": "",
+   "blurb": "A flat path to a lakeside point full of birds.",
+   "park": {
+    "lat": 40.28,
+    "lon": -76.24
+   },
+   "view": {
+    "lat": 40.2769,
+    "lon": -76.236
+   },
+   "coordSource": "Pavilion read off OpenStreetMap; parking is our estimate.",
+   "parkAt": "the Willow Point trail lot",
+   "walkWord": "walk",
+   "fallbackHikeMin": 15,
+   "fallbackEarlyMin": 10,
+   "trees": {
+    "heightM": 20,
+    "clearM": 700
+   },
+   "sunrise": {
+    "ok": false,
+    "note": "Not open early enough for sunrise"
+   },
+   "access": "Hours not confirmed yet",
+   "accessOk": false,
+   "accessSource": "The Game Commission page lists only visitor center hours",
+   "facts": [
+    "Huge flocks of snow geese in late winter",
+    "Paved and flat"
+   ],
+   "mapsQuery": "Willow Point Trail, Middle Creek Wildlife Management Area, PA"
+  },
+  "verdict": "maybe",
+  "why": "Magic with the geese in late winter. The lake lies mostly south and east.",
+  "sources": [
+   {
+    "label": "Game Commission",
+    "url": "https://www.pa.gov/agencies/pgc/about-us/contact-information/offices-and-regions/middle-creek-wildlife-management-area"
+   }
+  ],
+  "people": "Hikers go for the geese from late January"
+ },
+ {
+  "spot": {
+   "id": "fire-tower",
+   "name": "William Penn Fire Tower",
+   "town": "Reading",
+   "tag": "",
+   "blurb": "The top of Mount Penn, a mile from the Pagoda.",
+   "park": {
+    "lat": 40.347252,
+    "lon": -75.9023888
+   },
+   "view": {
+    "lat": 40.347252,
+    "lon": -75.9023888
+   },
+   "coordSource": "Viewpoint from OpenStreetMap.",
+   "parkAt": "the tower lot on Skyline Drive",
+   "walkWord": "walk",
+   "fallbackHikeMin": 15,
+   "fallbackEarlyMin": 10,
+   "trees": {
+    "heightM": 20,
+    "clearM": 60
+   },
+   "sunrise": {
+    "ok": false,
+    "note": "Not open early enough for sunrise"
+   },
+   "access": "Road gate open 7 am to 9 pm; tower hours vary",
+   "accessOk": false,
+   "accessSource": "UncoveringPA gate hours",
+   "facts": [
+    "The view is from the top of the tower",
+    "From the ground you're in the trees"
+   ],
+   "mapsQuery": "William Penn Memorial Fire Tower, 2500 Skyline Drive, Reading, PA"
+  },
+  "verdict": "skip",
+  "why": "Only good if the tower is open. The Pagoda nearby is the safer pick.",
+  "sources": [
+   {
+    "label": "About the tower",
+    "url": "https://en.wikipedia.org/wiki/William_Penn_Memorial_Fire_Tower"
+   }
+  ]
+ },
+ {
+  "spot": {
+   "id": "bauer-rock",
+   "name": "Bauer Rock, South Mountain",
+   "town": "Allentown",
+   "tag": "",
+   "blurb": "A rock knob above Allentown.",
+   "park": {
+    "lat": 40.5684,
+    "lon": -75.4356
+   },
+   "view": {
+    "lat": 40.5651294,
+    "lon": -75.4375596
+   },
+   "coordSource": "Viewpoint from OpenStreetMap; parking is approximate.",
+   "parkAt": "the East Rock Road lot",
+   "walkWord": "hike",
+   "fallbackHikeMin": 15,
+   "fallbackEarlyMin": 10,
+   "trees": {
+    "heightM": 20,
+    "clearM": 600
+   },
+   "sunrise": {
+    "ok": false,
+    "note": "Not open early enough for sunrise"
+   },
+   "access": "Hours not confirmed yet",
+   "accessOk": false,
+   "accessSource": "No official page found",
+   "facts": [
+    "Broken glass and graffiti",
+    "Some of the land may be private"
+   ],
+   "mapsQuery": "Big Rock Park, 560 East Rock Road, Allentown, PA"
+  },
+  "verdict": "skip",
+  "why": "The view is fine, but visitors report broken glass and unclear ownership.",
+  "sources": []
+ },
+ {
+  "spot": {
+   "id": "haycock",
+   "name": "Haycock Mountain",
+   "town": "Quakertown",
+   "tag": "",
+   "blurb": "The highest hill in Bucks County, covered in boulders.",
+   "park": {
+    "lat": 40.4886398,
+    "lon": -75.2192336
+   },
+   "view": {
+    "lat": 40.4886398,
+    "lon": -75.2192336
+   },
+   "coordSource": "Viewpoint from OpenStreetMap. Parking not found.",
+   "parkAt": "parking not found yet",
+   "walkWord": "hike",
+   "fallbackHikeMin": 15,
+   "fallbackEarlyMin": 10,
+   "trees": {
+    "heightM": 20,
+    "clearM": 100
+   },
+   "sunrise": {
+    "ok": false,
+    "note": "Not open early enough for sunrise"
+   },
+   "access": "Hours not confirmed yet",
+   "accessOk": false,
+   "accessSource": "No official page found",
+   "facts": [
+    "Summit is wooded on the map"
+   ],
+   "mapsQuery": "Haycock Mountain, Haycock Township, PA"
+  },
+  "verdict": "skip",
+  "why": "I couldn't confirm a clear view or where to park.",
+  "sources": []
+ }
+]
