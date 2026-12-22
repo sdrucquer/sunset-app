@@ -32,6 +32,14 @@ export default async function ForecastPage() {
             </div>
           </div>
           <p className="sub">{f.headline}</p>
+          {f.sunsethue != null && (
+            <section className="card stack" style={{ gap: 6 }}>
+              <strong style={{ fontSize: 15 }}>Two forecasts, averaged</strong>
+              <div className="kv"><span>Our score</span><span>{f.ours}</span></div>
+              <div className="kv"><span>Sunsethue</span><span>{f.sunsethue}</span></div>
+              {Math.abs(f.ours - f.sunsethue) >= 25 && <span className="note" style={{ color: "#FFC56B" }}>These two disagree by a lot tonight, so treat the rating as uncertain.</span>}
+            </section>
+          )}
           {f.factors.map((x) => (
             <section key={x.key} className="card stack" style={{ gap: 8, borderColor: "transparent" }}>
               <div className="row" style={{ justifyContent: "space-between", gap: 12 }}>
@@ -48,7 +56,7 @@ export default async function ForecastPage() {
             </section>
           ))}
           <p className="note">
-            Weather for the hour around {f.hourLabel} from Open-Meteo, at your home area and about 100 km toward the setting sun. Dud is under 40, Good 40 to 64, Great 65 to 84, Magic 85 and up. This is a first version: the
+            {f.sunsethue != null ? "The points below are our own score. " : ""}Weather for the hour around {f.hourLabel} from Open-Meteo, at your home area and about 100 km toward the setting sun. Dud is under 40, Good 40 to 64, Great 65 to 84, Magic 85 and up. This is a first version: the
             weights get tuned against the ratings people send after each sunset.
           </p>
         </>
