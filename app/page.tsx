@@ -2,11 +2,12 @@ import { cookies } from "next/headers";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
-import { InTime } from "@/components/Countdown";
 import GoneCard from "@/components/GoneCard";
 import GlowStrip from "@/components/GlowStrip";
 import Lock from "@/components/Lock";
 import PlanRow from "@/components/PlanRow";
+import LeaveIn from "@/components/LeaveIn";
+import { MineCover } from "@/components/MinePhotos";
 import KeepFresh from "@/components/KeepFresh";
 import Sky from "@/components/Sky";
 import SunSwitch from "@/components/SunSwitch";
@@ -18,12 +19,10 @@ import { loadNext, type When } from "@/lib/next";
 import { me } from "@/lib/people";
 import type { Plan } from "@/lib/plan";
 import { plansOf } from "@/lib/plans";
-import { sunDay, todayYmd, ampm, clockAp, dayLabel, dayWord, whenQuery } from "@/lib/sun";
+import { sunDay, todayYmd, ampm, clockAp, dayWord, whenQuery } from "@/lib/sun";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
-
-const COUNT = ["No spots", "One way", "Two ways", "Three ways"];
 
 export default async function NextPage({ searchParams }: { searchParams: Promise<When> }) {
   // First visit on this phone: walk through setup before showing anything else.
@@ -46,16 +45,23 @@ async function NextScreen({ when }: { when: When }) {
   const [{ now, kind, home, day, plans, picks, mine, ratings, days, forecast, missed }, homeLabel, crew] = await Promise.all([loadNext(when), readHomeLabel(), myPlans()]);
   const tooFar = picks.length > 0 && picks.every(({ plan: p }) => p.driveReal && p.driveMin > 120);
   const word = dayWord(day.date, "long", now);
-  const lastLeave = new Date(Math.max(...plans.map((p) => p.last.getTime())));
-  const passed = day.time < now;
+  const shown = [...picks, ...mine.map((plan) => ({ plan, tag: plan.spot.tag }))];
+  // The one to go for, and the rest below it. Nothing leads once every one of them is out of reach.
+  const top = shown.find(({ plan }) => plan.last >= now);
+  const rest = shown.filter((x) => x !== top);
+  // Look again when the next of these slips out of reach, so the top one is always one you can make.
+  const slips = shown.map(({ plan }) => plan.last.getTime()).filter((t) => t > now.getTime());
+  const minsTo = (t: Date) => Math.round((t.getTime() - now.getTime()) / 60000);
+  const away = (p: Plan) => `${p.driveMin === 0 ? "Right at home" : `${p.driveMin} min drive`}${p.hikeMin > 0 ? ` · ${p.hikeMin} min ${p.spot.walkWord}` : ""}`;
+  const hours = (p: Plan) => p.spot.private ? null : kind === "sunrise" ? "Check hours first" : p.spot.accessOk ? null : "Check closing time first";
   const official = sunDay(home, "sunset", todayYmd(now)).time.getTime();
   const watching = now.getTime() > official - 45 * 60000 && now.getTime() < official + 20 * 60000;
 
   return (
     <>
-      <KeepFresh until={lastLeave > now ? lastLeave.toISOString() : undefined} />
-      <div className="hero" style={{ height: "calc(336px + env(safe-area-inset-top))" }}>
-        <Sky height={336} mood={kind === "sunset" ? "tonight" : "sunrise"} label={kind === "sunset" ? "Sunset sky with the sun meeting a ridge" : "Sunrise sky with the sun coming over a ridge"} />
+      <KeepFresh until={slips.length ? new Date(Math.min(...slips)).toISOString() : undefined} />
+      <div className="hero" style={{ height: "calc(292px + env(safe-area-inset-top))" }}>
+        <Sky height={292} mood={kind === "sunset" ? "tonight" : "sunrise"} label={kind === "sunset" ? "Sunset sky with the sun meeting a ridge" : "Sunrise sky with the sun coming over a ridge"} />
         <div className="hero-text stack" style={{ gap: 10, top: "calc(20px + env(safe-area-inset-top))" }}>
           <div className="row" style={{ justifyContent: "space-between" }}>
             <SunSwitch kind={kind} path="/" />
@@ -64,12 +70,9 @@ async function NextScreen({ when }: { when: When }) {
             </Link>
           </div>
           <span className="label" style={{ color: "#E2D2E8", marginTop: 6 }}>
-            {word}&rsquo;s {kind} · {dayLabel(day.date).replace(/^\w+, /, "")}
+            {word}&rsquo;s {kind} · {clockAp(day.time)}
           </span>
           <h1 className="display" style={{ fontSize: 31, lineHeight: "34px", maxWidth: 310 }}>{forecast ? forecast.headline : "Here's when to leave."}</h1>
-          <p style={{ fontSize: 15, lineHeight: "20px", fontWeight: 600 }}>
-            {clockAp(day.time)} · <InTime iso={day.time.toISOString()} startMin={Math.round((day.time.getTime() - now.getTime()) / 60000)} />
-          </p>
           {forecast ? (
             <Link href={`/forecast/${day.date}?k=${kind}`} className="row" style={{ gap: 8, textDecoration: "none", alignSelf: "flex-start", minHeight: 44 }}>
               <span className="tag" style={{ alignSelf: "center", fontSize: 13, padding: "7px 13px", borderRadius: 999 }}>{forecast.word}</span>
@@ -93,19 +96,11 @@ async function NextScreen({ when }: { when: When }) {
             </Link>
           ))}
         </nav>
-        <Link href={`/forecast?k=${kind}`} className="btn small ghost">See the week</Link>
-
         {missed && (
           <p className="note">
             It&rsquo;s too late to leave for today&rsquo;s {kind}, so this is tomorrow&rsquo;s. Already on your way? <Link href={`/${whenQuery(missed)}`}>Open today&rsquo;s</Link>
           </p>
         )}
-        <div className="stack" style={{ gap: 2, marginTop: 4 }}>
-          <h2 className="h2">{COUNT[picks.length] ?? `${picks.length} ways`} to catch it</h2>
-          <p className="note">
-            Drive times from {homeLabel} · <Link href="/setup">Change</Link>
-          </p>
-        </div>
         {tooFar && (
           <div className="card stack" style={{ gap: 8, borderColor: "#FFC56B" }} role="alert">
             <strong style={{ fontSize: 15 }}>Your home area looks a long way from our spots.</strong>
@@ -113,33 +108,59 @@ async function NextScreen({ when }: { when: When }) {
             <Link href="/setup" className="btn small">Fix my home area</Link>
           </div>
         )}
-        {[...picks, ...mine.map((plan) => ({ plan, tag: plan.spot.tag }))].map(({ plan, tag }, i) => {
-          const gone = plan.last < now;
-          const lead = i === 0 && !gone;
-          const rating = ratings[plan.spot.id];
+        {top && (() => {
+          const { plan, tag } = top;
+          const { spot } = plan;
+          const rating = ratings[spot.id];
           return (
-            <Link key={plan.spot.id} href={`/spot/${plan.spot.id}${whenQuery(day)}`} className={`card pick${lead ? " lead" : ""}${gone ? " gone" : ""}`}>
-              <span className="pick-main">
-                <span className="label" style={{ fontSize: 11, color: lead ? "#FFC56B" : undefined }}>{plan.spot.private && <Lock />}{tag}</span>
-                <span className="pick-name">{plan.spot.name}</span>
+            <Link href={`/spot/${spot.id}${whenQuery(day)}`} className="toppick">
+              <span className="pic" style={spot.photo ? { backgroundImage: `url("${spot.photo.src}")` } : undefined}>
+                {!spot.photo && <Sky height={190} mood={kind === "sunset" ? "leave" : "sunrise"} />}
+                {spot.id.startsWith("mine-") && <MineCover id={spot.id} />}
+                <svg className="edge" viewBox="0 0 390 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 26 L58 10 L118 24 L186 4 L250 22 L318 8 L390 24 L390 41 L0 41Z" fill="#33244A" /></svg>
+                <span className="tag">{tag}</span>
+                {spot.photo?.credit && <span className="credit">{spot.photo.credit}</span>}
+              </span>
+              <span className="in">
+                <span className="display" style={{ fontSize: 25, lineHeight: "29px" }}>{spot.private && <Lock />}{spot.name}</span>
                 {rating && (
-                  <span className="row" style={{ gap: 8 }}>
-                    <strong style={{ fontSize: 14, minWidth: 46 }}>{rating.word}</strong>
-                    <span style={{ width: 86 }}><GlowStrip score={rating.score} faded={rating.early} /></span>
+                  <span className="row" style={{ gap: 9 }}>
+                    <strong style={{ fontSize: 15 }}>{rating.word}</strong>
+                    <span style={{ width: 96 }}><GlowStrip score={rating.score} faded={rating.early} /></span>
                   </span>
                 )}
-                <span className="note">
-                  {plan.driveMin === 0 ? "Right at home" : `${plan.driveMin} min drive`}{plan.hikeMin > 0 && ` · ${plan.hikeMin} min ${plan.spot.walkWord}`}
-                </span>
-                {!plan.spot.private && (kind === "sunrise" || !plan.spot.accessOk) && <span className="note" style={{ color: "#FFC56B" }}>{kind === "sunrise" ? "Check hours first" : "Check closing time first"}</span>}
+                <LeaveIn leaveIso={plan.leave.toISOString()} lastIso={plan.last.toISOString()} time={clockAp(plan.leave)} startMin={minsTo(plan.leave)} lastMin={minsTo(plan.last)} home={plan.driveMin === 0} />
+                <span className="sub" style={{ fontSize: 15 }}>{away(plan)}</span>
+                {hours(plan) && <span className="note" style={{ color: "#FFC56B" }}>{hours(plan)}</span>}
+              </span>
+            </Link>
+          );
+        })()}
+        {top && rest.length > 0 && <h2 className="h2" style={{ marginTop: 6 }}>Or try</h2>}
+        {rest.map(({ plan, tag }) => {
+          const gone = plan.last < now;
+          const rating = ratings[plan.spot.id];
+          return (
+            <Link key={plan.spot.id} href={`/spot/${plan.spot.id}${whenQuery(day)}`} className={`card pick small${gone ? " gone" : ""}`}>
+              <span className="thumb" style={plan.spot.photo ? { backgroundImage: `url("${plan.spot.photo.src}")` } : undefined}>
+                {!plan.spot.photo && <Sky height={390} mood={kind === "sunset" ? "tonight" : "sunrise"} />}
+                {plan.spot.id.startsWith("mine-") && <MineCover id={plan.spot.id} />}
+              </span>
+              <span className="pick-main">
+                <span className="note">{plan.spot.private && <Lock />}{tag}{rating && <> · <strong style={{ color: "#FFF4E6" }}>{rating.word}</strong></>}</span>
+                <span className="pick-name" style={{ fontSize: 18, lineHeight: "21px" }}>{plan.spot.name}</span>
+                <span className="note" style={{ fontSize: 12.5 }}>{plan.driveMin === 0 ? "Right at home" : `${plan.driveMin} min drive`}{plan.hikeMin > 0 && <><br />{plan.hikeMin} min {plan.spot.walkWord}</>}</span>
+                {hours(plan) && <span className="note" style={{ color: "#FFC56B" }}>Check hours</span>}
               </span>
               <span className="pick-time">
-                <span className="label" style={{ fontSize: 10 }}>{gone ? (plan.ridge > now && !passed ? "Cutting it close" : "Too late") : plan.leave < now ? "Leave now" : plan.driveMin === 0 ? "Head out by" : "Leave by"}</span>
-                <strong>{plan.leaveStr} <small>{ampm(plan.leave)}</small></strong>
+                <span className="note" style={{ fontSize: 12 }}>{gone ? "Too late" : plan.leave < now ? "Leave now" : plan.driveMin === 0 ? "Head out by" : "Leave by"}</span>
+                <strong style={{ fontSize: 24, lineHeight: "28px" }}>{plan.leaveStr} <small>{ampm(plan.leave)}</small></strong>
               </span>
             </Link>
           );
         })}
+        <p className="note">Drive times from {homeLabel} · <Link href="/setup">Change</Link></p>
+        <Link href={`/forecast?k=${kind}`} className="btn small ghost">See the week</Link>
         {plans.length > picks.length + mine.length && <Link href="/spots" className="btn small ghost">See all {plans.length} spots</Link>}
         {kind === "sunrise" && <p className="note">Leave-by times get you there {plans.length ? "about 25 minutes before the official sunrise, when the first color shows" : "for first color"}.</p>}
         <TestNote estimated={[...picks.map((x) => x.plan), ...mine].some((p) => !p.driveReal || !p.terrainReal)} />

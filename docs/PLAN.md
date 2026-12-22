@@ -75,3 +75,9 @@ Decided against: messages and group chats in the app. Everything stays free for 
 - iPhone only delivers push to an app added to the Home Screen and opened from its icon.
 - No background location, so alerts use the saved home area.
 - All alerts are sent by the server on a schedule.
+
+## Added Dec 22: sightings, fair lateness, new home
+
+- **"Sun's gone" button** (`/gone`): someone watching taps when the sun drops, then picks the spot. `lib/checks.ts` turns that into a correction for the spot, strongest near the same time of year. Taps more than 30 minutes off are ignored. For a "Just me" spot the correction stays on the phone.
+- **`plan.leave` and `plan.last`**: `leave` includes time to settle in; `last` is the latest leave that still sees the sun go. Between them the app says "Leave now", and a spot only counts as missed after `last`. Past that, the spot page says when the afterglow can still be caught.
+- **Home**: one big pick with its photo and a live countdown, the others as small rows. The top one is always one that can still be reached.
