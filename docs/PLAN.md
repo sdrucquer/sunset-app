@@ -88,3 +88,4 @@ Decided against: messages and group chats in the app. Everything stays free for 
 - **Spots tab** lists every place, whatever Next is set to, with a line for sunset and for sunrise where each applies. Private spots can be marked sunset, sunrise or both.
 - **Rating the place** (`place_stars`): five small sunsets, one per phone, no words. Separate from Dud to Magic, which rate one night's sky.
 - **Home Screen push**: on a phone, setup has no quiet way past the install step, and the website always shows a "Get the app" bar that opens `/install`. It never shows inside the app.
+- **Living sky** (`components/LivingSky.tsx`, `lib/nightSky.ts`): the home picture is the sky right now from the home area (or "here"). Sun height, moon phase and tilt, 624 stars and 32 constellations are computed on the phone. It does not show clouds. Star data: d3-celestial, BSD 3-Clause (see `lib/stars.LICENSE`).

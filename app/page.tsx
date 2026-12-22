@@ -9,6 +9,7 @@ import PlanRow from "@/components/PlanRow";
 import LeaveIn from "@/components/LeaveIn";
 import { MineCover } from "@/components/MinePhotos";
 import KeepFresh from "@/components/KeepFresh";
+import LivingSky from "@/components/LivingSky";
 import Sky from "@/components/Sky";
 import SunSwitch from "@/components/SunSwitch";
 import TabBar from "@/components/TabBar";
@@ -63,8 +64,8 @@ async function NextScreen({ when }: { when: When }) {
   return (
     <>
       <KeepFresh until={slips.length ? new Date(Math.min(...slips)).toISOString() : undefined} />
-      <div className="hero" style={{ height: "calc(292px + env(safe-area-inset-top))" }}>
-        <Sky height={292} mood={kind === "sunset" ? "tonight" : "sunrise"} label={kind === "sunset" ? "Sunset sky with the sun meeting a ridge" : "Sunrise sky with the sun coming over a ridge"} />
+      <div className="hero" style={{ height: "calc(300px + env(safe-area-inset-top))" }}>
+        <LivingSky height={300} now={now.toISOString()} lat={home.lat} lon={home.lon} />
         <div className="hero-text stack" style={{ gap: 10, top: "calc(20px + env(safe-area-inset-top))" }}>
           <div className="row" style={{ justifyContent: "space-between" }}>
             <SunSwitch kind={kind} path="/" />
@@ -75,7 +76,7 @@ async function NextScreen({ when }: { when: When }) {
           <span className="label" style={{ color: "#E2D2E8", marginTop: 6 }}>
             {word}&rsquo;s {kind} · {clockAp(day.time)}
           </span>
-          <h1 className="display" style={{ fontSize: 31, lineHeight: "34px", maxWidth: 310 }}>{forecast ? forecast.headline : "Here's when to leave."}</h1>
+          <h1 className="display" style={{ fontSize: 31, lineHeight: "34px", maxWidth: 282 }}>{forecast ? forecast.headline : "Here's when to leave."}</h1>
           {forecast ? (
             <Link href={`/forecast/${day.date}?k=${kind}`} className="row" style={{ gap: 8, textDecoration: "none", alignSelf: "flex-start", minHeight: 44 }}>
               <span className="tag" style={{ alignSelf: "center", fontSize: 13, padding: "7px 13px", borderRadius: 999 }}>{forecast.word}</span>

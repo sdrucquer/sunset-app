@@ -316,3 +316,11 @@ a, button, label, summary { touch-action: manipulation; -webkit-tap-highlight-co
 .suns button { display: flex; justify-content: center; padding: 4px 0; border: 0; background: none; transition: opacity 0.2s, transform 0.2s; }
 .suns button.off { opacity: 0.4; filter: grayscale(0.75); }
 .suns button[aria-pressed="true"] { transform: scale(1.12); }
+
+/* The living sky on the home screen */
+.skycap { position: absolute; left: 24px; right: 24px; bottom: 5px; font-size: 12px; line-height: 16px; color: #c9b8cf; }
+@media (prefers-reduced-motion: no-preference) {
+  .twinkle { animation: twinkle 4.5s ease-in-out infinite; }
+  @keyframes twinkle { 50% { opacity: 0.45; } }
+}
+.hero .switch, .hero .pill, .hero .round { box-shadow: 0 0 0 1px rgba(255, 244, 230, 0.13); }
