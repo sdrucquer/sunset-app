@@ -13,7 +13,7 @@ export default function Skyline({ horizon, at, sunset, hidden, trees }: { horizo
   const base = 132;
   const lead = Math.max(45, (sunset.getTime() - hidden.getTime()) / MIN + 25);
   const path = Array.from({ length: 25 }, (_, i) => sunAt(new Date(sunset.getTime() - lead * MIN * (1 - i / 24)), at));
-  const end = sunAt(sunset, at);
+  const end = sunAt(new Date(Math.max(sunset.getTime(), hidden.getTime())), at);
   const stop = sunAt(hidden, at);
   const azMin = path[0].azimuth - 3;
   const azMax = end.azimuth + 6;
@@ -21,7 +21,7 @@ export default function Skyline({ horizon, at, sunset, hidden, trees }: { horizo
   const x = (az: number) => ((az - azMin) / (azMax - azMin)) * W;
   const y = (alt: number) => base - (alt / top) * (base - 8);
   const azs = Array.from({ length: 41 }, (_, i) => azMin + ((azMax - azMin) * i) / 40);
-  const ground = (extra: number) => azs.map((az) => `${x(az).toFixed(1)} ${y(Math.max(horizonAt(horizon, az), 0) + extra).toFixed(1)}`).join(" L");
+  const ground = (extra: number) => azs.map((az) => `${x(az).toFixed(1)} ${y(horizonAt(horizon, az) + extra).toFixed(1)}`).join(" L");
   const line = (pts: { altitude: number; azimuth: number }[]) => "M" + pts.map((p) => `${x(p.azimuth).toFixed(1)} ${y(p.altitude).toFixed(1)}`).join(" L");
   return (
     <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="The hills toward the sunset at this spot, with the sun's path meeting them" style={{ display: "block", width: "100%", borderRadius: 10 }}>

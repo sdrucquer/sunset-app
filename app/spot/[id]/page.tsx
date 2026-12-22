@@ -45,12 +45,14 @@ export default async function SpotPage({ params }: { params: Promise<{ id: strin
           <p className="note">
             {plan.earlyMin > 0
               ? `The skyline to the ${plan.sunDirection} hides the sun about ${plan.earlyMin} minutes early. The times below allow for it.`
-              : `The view to the ${plan.sunDirection} is open, so the sun sets here at about the official time.`}
+              : plan.earlyMin < 0
+                ? `You're high above the land to the ${plan.sunDirection}, so the sun stays up about ${-plan.earlyMin} min longer here than the official time.`
+                : `The view to the ${plan.sunDirection} is open, so the sun sets here at about the official time.`}
           </p>
           {plan.horizon && (
             <p className="note">
               Solid shape: the real hills, from elevation data. Dashed line: our guess for trees.
-              {plan.earlyHillsMin != null && ` Hills alone hide it ${plan.earlyHillsMin} min early; trees bring that to ${plan.earlyMin}.`}
+              {plan.earlyHillsMin != null && ` From the land alone, the sun goes ${Math.abs(plan.earlyHillsMin)} min ${plan.earlyHillsMin < 0 ? "after" : "before"} the official time. The tree guess makes that ${Math.abs(plan.earlyMin)} min ${plan.earlyMin < 0 ? "after" : "before"}.`}
             </p>
           )}
           {plan.earlyReal && plan.earlyMin >= 35 && (
@@ -79,9 +81,9 @@ export default async function SpotPage({ params }: { params: Promise<{ id: strin
         <details className="card" style={{ borderColor: "transparent" }}>
           <summary style={{ cursor: "pointer", fontSize: 14, fontWeight: 600, minHeight: 28 }}>How these times were worked out</summary>
           <div className="stack" style={{ gap: 6, marginTop: 10 }}>
-            <div className="kv"><span>Drive</span><span>{plan.driveReal ? `${plan.driveMin} min, ${plan.driveKm} km by road from your home area (typical, no live traffic)` : `${plan.driveMin} min (stored estimate; live lookup failed)`}</span></div>
+            <div className="kv"><span>Drive</span><span>{plan.driveReal ? `${plan.driveMin} min, ${plan.driveKm} km by road from your home area (typical${plan.rushHour ? ", plus 15% for weekday traffic" : ""}; not live traffic)` : `${plan.driveMin} min (stored estimate; live lookup failed)`}</span></div>
             <div className="kv"><span>{spot.walkWord === "hike" ? "Hike" : "Walk"}</span><span>{plan.hikeMetres != null ? `${plan.hikeMin} min for ${(plan.hikeMetres / 1609).toFixed(1)} mi and ${Math.round((plan.hikeClimb ?? 0) * 3.28)} ft of climb${plan.hikeReal ? "" : " (straight-line estimate)"}` : `${plan.hikeMin} min (stored estimate; view point not pinned yet)`}</span></div>
-            <div className="kv"><span>Sun hidden early</span><span>{plan.earlyReal ? `${plan.earlyMin} min: terrain rises ${plan.terrainDeg}° to the ${plan.sunDirection}, plus ${spot.treeAllowanceDeg}° allowed for trees` : `${plan.earlyMin} min (stored estimate; terrain lookup failed)`}</span></div>
+            <div className="kv"><span>Sun hidden early</span><span>{plan.earlyReal ? `${plan.earlyMin} min: the land sits ${Math.abs(plan.terrainDeg ?? 0)}° ${(plan.terrainDeg ?? 0) < 0 ? "below" : "above"} level to the ${plan.sunDirection}, plus ${spot.treeAllowanceDeg}° allowed for trees` : `${plan.earlyMin} min (stored estimate; terrain lookup failed)`}</span></div>
             <div className="kv"><span>Settle-in time</span><span>10 min before the sun goes</span></div>
             <div className="kv"><span>Hours</span><span>{spot.accessSource}</span></div>
             <p className="note">{spot.coordSource} Terrain is 90 m elevation data, which sees hills but not trees or buildings.</p>

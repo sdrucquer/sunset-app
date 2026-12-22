@@ -12,7 +12,7 @@ import { DAY, getJson } from "./net";
  */
 export type Horizon = { fromAz: number; stepAz: number; angles: number[]; eyeElevation: number };
 
-const DISTANCES = [90, 180, 270, 400, 550, 750, 1000, 1300, 1700, 2200, 2800, 3600, 4600, 6000, 8000, 10500, 14000, 18500, 24000, 31000, 40000];
+const DISTANCES = [90, 180, 270, 400, 550, 750, 1000, 1300, 1700, 2200, 2800, 3600, 4600, 6000, 8000, 10500, 14000, 18500, 24000, 31000, 40000, 52000, 68000, 90000];
 const EYE_HEIGHT = 1.7;
 const REFRACTION = 0.13;
 const FROM_AZ = 214;
@@ -84,27 +84,31 @@ export function sunAt(when: Date, at: LatLon): { altitude: number; azimuth: numb
 export type Hidden = { time: Date; minutesEarly: number; skylineDeg: number; terrainDeg: number; azimuth: number };
 
 /**
- * The moment the last of the sun slips behind the skyline, searching back from
- * the official sunset. `extraDeg` raises the skyline, to allow for trees.
+ * The moment the last of the sun slips behind the skyline at this exact spot.
+ *
+ * Works both ways: hills and trees make it earlier than the official time, while
+ * standing high above the land to the west puts the skyline below level and makes
+ * it later. `extraDeg` raises the skyline, to allow for trees.
  */
 export function sunHiddenTime(h: Horizon, at: LatLon, sunset: Date, extraDeg = 0): Hidden {
   const SUN_RADIUS = 0.27;
-  const STEP = 30 * 1000;
-  let t = sunset.getTime();
-  const start = sunAt(sunset, at);
-  let last = { time: sunset, skyline: 0, terrain: Math.max(horizonAt(h, start.azimuth), 0), az: start.azimuth };
-  for (let i = 0; i < 360; i++) {
-    const when = new Date(t);
-    const s = sunAt(when, at);
-    const terrain = Math.max(horizonAt(h, s.azimuth), 0);
+  const STEP = 15 * 1000;
+  const look = (t: number) => {
+    const s = sunAt(new Date(t), at);
+    const terrain = horizonAt(h, s.azimuth);
     const skyline = terrain + extraDeg;
-    if (s.altitude + SUN_RADIUS > skyline) break;
-    last = { time: when, skyline, terrain, az: s.azimuth };
-    t -= STEP;
+    return { t, terrain, skyline, az: s.azimuth, visible: s.altitude + SUN_RADIUS > skyline };
+  };
+  // Start 15 minutes after the official time and walk back to the last moment it can be seen.
+  let last = look(sunset.getTime() + 15 * 60000);
+  for (let i = 0; i < 13 * 60; i++) {
+    const now = look(last.t - STEP);
+    if (now.visible) break;
+    last = now;
   }
   return {
-    time: last.time,
-    minutesEarly: Math.round((sunset.getTime() - last.time.getTime()) / 60000),
+    time: new Date(last.t),
+    minutesEarly: Math.round((sunset.getTime() - last.t) / 60000),
     skylineDeg: Math.round(last.skyline * 10) / 10,
     terrainDeg: Math.round(last.terrain * 10) / 10,
     azimuth: Math.round(last.az),

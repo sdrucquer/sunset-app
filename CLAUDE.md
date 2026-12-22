@@ -22,6 +22,7 @@ Read `docs/PLAN.md` first. It holds the goal, the decisions already made and the
 ## Checks before pushing
 
 ```bash
+npm test
 npm run build
 ```
 

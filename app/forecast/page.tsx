@@ -56,7 +56,7 @@ export default async function ForecastPage() {
             </section>
           ))}
           <p className="note">
-            {f.sunsethue != null ? "The points below are our own score. " : ""}Weather for the hour around {f.hourLabel} from Open-Meteo, at your home area and about 100 km toward the setting sun. Dud is under 40, Good 40 to 64, Great 65 to 84, Magic 85 and up. This is a first version: the
+            {f.sunsethue != null ? "The points below are our own score. " : ""}Weather at {f.hourLabel} from Open-Meteo, at your home area and at three points out to 250 km toward the setting sun. Dud is under 40, Good 40 to 64, Great 65 to 84, Magic 85 and up. This is a first version: the
             weights get tuned against the ratings people send after each sunset.
           </p>
         </>

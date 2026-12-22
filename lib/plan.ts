@@ -1,5 +1,6 @@
 import { buildHorizon, compass, sunHiddenTime, type Horizon } from "./horizon";
 import { SETTLE_MIN, type Spot } from "./spots";
+import { TZ } from "./constants";
 import { clock, nextSunDay, type Home, type SunDay } from "./sun";
 import { driveMinutes, walkMinutes } from "./travel";
 
@@ -10,6 +11,7 @@ export type Plan = {
   driveMin: number;
   driveKm: number | null;
   driveReal: boolean;
+  rushHour: boolean;
   hikeMin: number;
   hikeMetres: number | null;
   hikeClimb: number | null;
@@ -51,17 +53,23 @@ export async function planFor(spot: Spot, sun: SunDay, home: Home, pace = 1): Pr
   const hidden = horizon ? sunHiddenTime(horizon, spot.view, sunset, spot.treeAllowanceDeg) : null;
   const hills = horizon ? sunHiddenTime(horizon, spot.view, sunset, 0) : null;
   const earlyMin = hidden ? hidden.minutesEarly : spot.fallbackEarlyMin;
-  const driveMin = drive ? drive.minutes : spot.fallbackDriveMin;
+  let driveMin = drive ? drive.minutes : spot.fallbackDriveMin;
   const hikeMin = walk ? walk.minutes : Math.round(spot.fallbackHikeMin * pace);
   const ridge = new Date(sunset.getTime() - earlyMin * MIN);
   const atView = new Date(ridge.getTime() - SETTLE_MIN * MIN);
   const park = new Date(atView.getTime() - hikeMin * MIN);
+  // The drive data has no live traffic, so weekday late-afternoon drives get a 15% cushion.
+  const weekday = !["Sat", "Sun"].includes(new Intl.DateTimeFormat("en-US", { timeZone: TZ, weekday: "short" }).format(park));
+  const hour = Number(new Intl.DateTimeFormat("en-US", { timeZone: TZ, hour: "numeric", hourCycle: "h23" }).format(park));
+  const rushHour = weekday && hour >= 15 && hour < 19;
+  if (rushHour) driveMin = Math.round(driveMin * 1.15);
   const leave = new Date(park.getTime() - driveMin * MIN);
   return {
     spot,
     driveMin,
     driveKm: drive?.km ?? null,
     driveReal: Boolean(drive),
+    rushHour,
     hikeMin,
     hikeMetres: walk?.metres ?? null,
     hikeClimb: walk?.climb ?? null,
