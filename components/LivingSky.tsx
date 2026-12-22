@@ -10,9 +10,19 @@ const SEAS = [[-5, -8, 5], [4, -7, 3.4], [7, -2, 3.8], [12.5, -5, 2], [-11, -1, 
 const R = 17;
 
 /** The sky as it is right now from about where you are: sun height, moon phase and tilt, stars and constellations. */
-export default function LivingSky({ height: h, now, lat, lon }: { height: number; now: string; lat: number; lon: number }) {
+export default function LivingSky({ height, now, lat, lon }: { height: number; now: string; lat: number; lon: number }) {
   const [at, setAt] = useState(() => new Date(now).getTime());
   const frame = useRef(0);
+  // Drawn at the real size of the space, so nothing is cropped on wide phones or behind the clock.
+  const box = useRef<SVGSVGElement>(null);
+  const [[w, h], setSize] = useState([W, height]);
+  useEffect(() => {
+    const el = box.current?.parentElement;
+    if (!el) return;
+    const look = new ResizeObserver(() => el.clientWidth && setSize([el.clientWidth, el.clientHeight]));
+    look.observe(el);
+    return () => look.disconnect();
+  }, []);
   useEffect(() => {
     const tick = () => setAt(Date.now());
     let first = true;
@@ -50,13 +60,13 @@ export default function LivingSky({ height: h, now, lat, lon }: { height: number
   const lit = `M${-R} 0A${R} ${R} 0 0 1 ${R} 0A${R} ${Math.abs(bulge).toFixed(2)} 0 0 ${bulge > 0 ? 0 : 1} ${-R} 0Z`;
   return (
     <>
-      <svg viewBox={`0 0 ${W} ${h}`} preserveAspectRatio="xMidYMax slice" role="img" aria-label={`The sky right now${s.caption ? `: ${s.caption}` : ""}`}>
-        {colours.map((c, i) => <rect key={i} x="0" y={Math.round(TOPS[i] * h)} width={W} height={h} fill={c} />)}
-        <g transform={`translate(0 ${land - LAND})`}>
+      <svg ref={box} viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="xMidYMax slice" role="img" aria-label={`The sky right now${s.caption ? `: ${s.caption}` : ""}`}>
+        {colours.map((c, i) => <rect key={i} x="0" y={Math.round(TOPS[i] * h)} width={w} height={h} fill={c} />)}
+        <g transform={`translate(${w - W} ${land - LAND})`}>
           {s.dark > 0 && (
             <g opacity={s.dark.toFixed(2)} stroke="#FFF4E6" strokeLinecap="round" fill="none">
               <linearGradient id="quiet"><stop offset="0.45" stopColor="#fff" stopOpacity="0.22" /><stop offset="0.8" stopColor="#fff" /></linearGradient>
-              <mask id="behind-words" maskUnits="userSpaceOnUse" x="0" y="-20" width={W} height={h + 20}><rect y="-20" width={W} height={h + 20} fill="url(#quiet)" stroke="none" /></mask>
+              <mask id="behind-words" maskUnits="userSpaceOnUse" x="-70" y="-90" width={W + 70} height={h + 90}><rect x="-70" y="-90" width={W + 70} height={h + 90} fill="url(#quiet)" stroke="none" /></mask>
               <path d={s.lines} stroke="#C9B8F0" strokeWidth="0.9" opacity="0.5" mask="url(#behind-words)" />
               <path d={s.stars[0]} strokeWidth="1.3" opacity="0.6" />
               <path className="twinkle" d={s.stars[1]} strokeWidth="2.1" opacity="0.9" />
@@ -75,9 +85,11 @@ export default function LivingSky({ height: h, now, lat, lon }: { height: number
             </g>
           )}
         </g>
-        {s.sun > -4 && <circle cx={342} cy={(land + 8 - s.climb * (land - 94) - s.sun * (s.climb ? 0 : 6)).toFixed(1)} r="22" fill="#FFF0CF" />}
+        {s.sun > -4 && <circle cx={w - 48} cy={(land + 8 - s.climb * (LAND - 94) - s.sun * (s.climb ? 0 : 6)).toFixed(1)} r="22" fill="#FFF0CF" />}
+        <g transform={`scale(${(w / W).toFixed(4)} 1)`}>
         <path d={`M0 ${h - 34} L52 ${h - 52} L112 ${h - 40} L170 ${h - 64} L226 ${h - 46} L280 ${h - 60} L336 ${h - 42} L390 ${h - 56} L390 ${h} L0 ${h}Z`} fill={s.dark > 0.5 ? "#1f1733" : "#3A2350"} />
         <path d={`M0 ${h - 10} L70 ${h - 28} L130 ${h - 16} L196 ${h - 36} L250 ${h - 20} L312 ${h - 32} L390 ${h - 14} L390 ${h} L0 ${h}Z`} fill="#17111F" />
+        </g>
       </svg>
       {s.caption && <span className="skycap">{s.caption}</span>}
     </>

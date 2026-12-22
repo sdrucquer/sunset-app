@@ -109,7 +109,7 @@ export function skyNow(when: Date, lat: number, lon: number): SkyNow {
     out.moon = { x: Math.max(342, x), y: Math.max(90, y), lit: phase.fraction, tilt: -(phase.angle - m.parallacticAngle), north: m.parallacticAngle, name: moonName(phase.phase, phase.fraction) };
   }
   if (dark > 0) {
-    const inView = (p: Point | null): p is Point => p !== null && p[0] > -8 && p[0] < W + 8 && p[1] > -8 && p[1] < LAND + 30;
+    const inView = (p: Point | null): p is Point => p !== null && p[0] > -70 && p[0] < W + 8 && p[1] > -90 && p[1] < LAND + 30;
     for (const [ra, dec, mag] of STARS) {
       const at = starAt(ra, dec, when, lat, lon);
       if (at.alt < 0) continue;
