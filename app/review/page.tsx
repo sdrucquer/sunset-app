@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import BackLink from "@/components/BackLink";
-import { CandidateCard, LiveRow, SuggestionCard, UnlockForm } from "@/components/ReviewParts";
+import { CandidateCard, LiveRow, PhotoCard, SuggestionCard, UnlockForm } from "@/components/ReviewParts";
 import { DEFAULT_HOME } from "@/lib/constants";
 import { gateState } from "@/lib/gate";
 import { readReview, sunLost } from "@/lib/review";
@@ -23,7 +23,7 @@ export default async function ReviewPage() {
       </main>
     );
   }
-  const { suggestions, waiting, live } = await readReview();
+  const { suggestions, waiting, live, photos } = await readReview();
   await primeDrives(DEFAULT_HOME, waiting.map((c) => c.spot.park));
   const cards = await Promise.all(
     [...waiting].sort((a, b) => ORDER[a.verdict] - ORDER[b.verdict]).map(async (c) => {
@@ -40,7 +40,10 @@ export default async function ReviewPage() {
         <h1 className="display h1">Review spots</h1>
         <p className="sub">Approve one and it&rsquo;s in the app within a minute. You can take it out again below.</p>
       </div>
-      <h2 className="h2">Sent in by people ({asked.length})</h2>
+      <h2 className="h2">New photos ({photos.length})</h2>
+      <p className="note">{photos.length ? "They already show in each spot's photos. Pick the ones worth using as the main picture." : "Nothing waiting."}</p>
+      {photos.map((p) => <PhotoCard key={p.id} p={p} />)}
+      <h2 className="h2" style={{ marginTop: 8 }}>Sent in by people ({asked.length})</h2>
       {asked.length === 0 && <p className="note">Nothing waiting.</p>}
       {asked.map((a) => <SuggestionCard key={a.s.id} s={a.s} west={a.west} />)}
       <h2 className="h2" style={{ marginTop: 8 }}>Found for you ({cards.length})</h2>

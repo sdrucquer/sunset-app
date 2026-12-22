@@ -49,6 +49,7 @@ export function ensureSchema(): Promise<void> {
       await q`alter table ratings add column if not exists kind text not null default 'sunset'`;
       await q`create table if not exists sunrise_alerts_sent (endpoint text not null, sunrise_date date not null, sent_at timestamptz not null default now(), primary key (endpoint, sunrise_date))`;
       await q`create table if not exists spot_posts (id bigserial primary key, spot_id text not null, rating text, words text, name text, photo text, device_id text, hidden boolean not null default false, created_at timestamptz not null default now())`;
+      await q`alter table spot_posts add column if not exists cover text`;
       await q`create table if not exists feedback (
         id bigserial primary key,
         message text not null,

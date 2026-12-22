@@ -273,8 +273,8 @@ a, button, label, summary { touch-action: manipulation; -webkit-tap-highlight-co
 .leavein .note { font-size: 15px; }
 .pick.small { padding: 10px 14px 10px 10px; align-items: center; }
 .pick.small .pick-main { gap: 3px; }
-.pick .thumb { overflow: hidden; }
-.pick .thumb > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.thumb { overflow: hidden; }
+.thumb > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .toppick .pic > svg:not(.edge) path:last-child { fill: #33244a; }
 .pick.small .thumb { width: 72px; height: 72px; }
 .pick.small { gap: 10px; }

@@ -1,6 +1,6 @@
 import { after, NextResponse } from "next/server";
 import { dbConfigured, ensureSchema, sql } from "@/lib/db";
-import { addListSpot, cleanTitle, createList, MAX_LIST_PEOPLE, MAX_LIST_SPOTS, MAX_LISTS, myLists, peekList } from "@/lib/lists";
+import { addListSpot, cleanTitle, createList, editListSpot, MAX_LIST_PEOPLE, MAX_LIST_SPOTS, MAX_LISTS, myLists, peekList } from "@/lib/lists";
 import { tell } from "@/lib/notify";
 import { findSpot } from "@/lib/allSpots";
 import { surveyAndKeep } from "@/lib/terrain";
@@ -55,6 +55,13 @@ export async function POST(req: Request) {
       after(() => tell(rest, { title: list.name, body: `${who.name} added ${title}.`, url: `/spot/${spot}` }));
       hills(spot);
       return NextResponse.json({ ok: true, id: list.id, spot });
+    }
+    if (b.do === "edit-spot") {
+      const s = list.spots.find((x) => x.id === b.spot);
+      if (!s || !(s.mine || owner)) return no("Only the person who added it, or the list's owner, can change it.", 403);
+      if (!cleanTitle(b.title)) return no("Give the spot a name first.");
+      await editListSpot(s.id, b.title, b.walk);
+      return NextResponse.json({ ok: true });
     }
     if (b.do === "remove-spot") {
       const s = list.spots.find((x) => x.id === b.spot);

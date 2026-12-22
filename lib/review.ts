@@ -1,4 +1,4 @@
-import { approvedSpots } from "./allSpots";
+import { approvedSpots, publicSpots } from "./allSpots";
 import { CANDIDATES, type Candidate } from "./candidates";
 import { ensureSchema, sql } from "./db";
 import { horizonFrom, sunEdge, type Side } from "./horizon";
@@ -8,15 +8,19 @@ import { loadTerrain } from "./terrain";
 
 export type Suggestion = { id: string; name: string; notes: string | null; by: string | null; view: { lat: number; lon: number } | null; park: { lat: number; lon: number } | null };
 
+export type NewPhoto = { id: string; spot: string; by: string | null };
+
 export async function readReview() {
   await ensureSchema();
   const q = sql();
-  const [rows, marks, live] = await Promise.all([q`select id, name, notes, suggested_by, lat, lon, park_lat, park_lon from spot_suggestions where status = 'new' order by created_at limit 50`, q`select id, status from candidate_status`, approvedSpots(true)]);
+  const [rows, marks, live, shots] = await Promise.all([q`select id, name, notes, suggested_by, lat, lon, park_lat, park_lon from spot_suggestions where status = 'new' order by created_at limit 50`, q`select id, status from candidate_status`, approvedSpots(true), q`select id, spot_id, name from spot_posts where photo is not null and not hidden and cover is null and spot_id not like 'list-%' order by created_at desc limit 40`]);
   const done = new Map(marks.map((m) => [m.id as string, m.status as string]));
   const pin = (lat: unknown, lon: unknown) => (lat != null && lon != null ? { lat: lat as number, lon: lon as number } : null);
   const suggestions: Suggestion[] = rows.map((r) => ({ id: String(r.id), name: r.name as string, notes: r.notes as string | null, by: r.suggested_by as string | null, view: pin(r.lat, r.lon), park: pin(r.park_lat, r.park_lon) }));
   const waiting = CANDIDATES.filter((c) => !done.has(c.spot.id));
-  return { suggestions, waiting, live };
+  const names = new Map((await publicSpots()).map((s) => [s.id, s.name]));
+  const photos: NewPhoto[] = shots.map((r) => ({ id: String(r.id), spot: names.get(r.spot_id as string) ?? "A spot that was taken out", by: r.name as string | null }));
+  return { suggestions, waiting, live, photos };
 }
 
 /** Minutes of sun the hills take through the year, one side. Null until the hills are checked. */

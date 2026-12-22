@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import type { Candidate, Suggestion } from "@/lib/review";
+import type { Candidate, NewPhoto, Suggestion } from "@/lib/review";
 
 type Lost = { winter: number; spring: number; summer: number } | null;
 
@@ -107,6 +107,24 @@ export function SuggestionCard({ s, west }: { s: Suggestion; west: Lost }) {
       <div className="row" style={{ gap: 8 }}>
         <button type="button" className="btn small" style={{ flex: 1 }} disabled={!!busy || !west} onClick={() => run("Adding…", "/api/review", { do: "approve-suggestion", id: s.id, name, blurb, open, hike })}>Approve</button>
         <button type="button" className="btn small ghost" style={{ flex: 1 }} disabled={!!busy} onClick={() => run("…", "/api/review", { do: "pass-suggestion", id: s.id })}>Pass</button>
+      </div>
+      {error && <p className="status error" role="alert">{error}</p>}
+    </article>
+  );
+}
+
+export function PhotoCard({ p }: { p: NewPhoto }) {
+  const { busy, error, run } = useDo();
+  const pick = (what: string) => run("Saving…", "/api/review", { do: what, id: p.id });
+  return (
+    <article className="card stack" style={{ gap: 10, overflow: "hidden" }}>
+      <div role="img" aria-label={`New photo of ${p.spot}`} style={{ height: 210, margin: "-14px -16px 2px", background: `#3A2350 url("/api/posts/${p.id}/photo") center / cover no-repeat` }} />
+      <span className="pick-name">{p.spot}</span>
+      {p.by && <span className="note">From {p.by}</span>}
+      <button type="button" className="btn small" disabled={!!busy} onClick={() => pick("photo-main")}>{busy || "Make it the main photo"}</button>
+      <div className="row" style={{ gap: 8 }}>
+        <button type="button" className="btn small ghost" style={{ flex: 1 }} disabled={!!busy} onClick={() => pick("photo-keep")}>Leave as is</button>
+        <button type="button" className="btn small ghost" style={{ flex: 1 }} disabled={!!busy} onClick={() => pick("photo-down")}>Take it down</button>
       </div>
       {error && <p className="status error" role="alert">{error}</p>}
     </article>

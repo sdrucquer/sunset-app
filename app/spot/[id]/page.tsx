@@ -41,7 +41,8 @@ export default async function SpotPage({ params, searchParams }: { params: Promi
   const behind = Math.max(1, Math.round((now.getTime() - plan.leave.getTime()) / 60000));
   const over = (sunset ? plan.twilight : plan.ridge) < now;
   const q = whenQuery(day);
-  const cover = photos[0] ? { src: `/api/posts/${photos[0].id}/photo`, credit: photos[0].name ? `Photo: ${photos[0].name}` : "" } : spot.photo;
+  // A new upload shows further down with the other photos. Only a picked one goes up here.
+  const cover = spot.photo;
 
   const skylineLine =
     plan.lostMin === 0
@@ -61,8 +62,8 @@ export default async function SpotPage({ params, searchParams }: { params: Promi
         <BackLink href={`/${q}`} label="Back to the picks" />
         {cover?.credit && (
           <span className="note" style={{ position: "absolute", right: 12, bottom: 10, color: "#FFF4E6", background: "rgba(23,17,31,0.75)", padding: "2px 6px", borderRadius: 6, fontSize: 11 }}>
-            {"link" in cover ? <a href={cover.link} style={{ color: "inherit" }}>{cover.credit}</a> : cover.credit}
-            {"licence" in cover && cover.licence && <>{" · "}<a href={cover.licence.url} style={{ color: "inherit" }}>{cover.licence.name}</a></>}
+            {cover.link ? <a href={cover.link} style={{ color: "inherit" }}>{cover.credit}</a> : cover.credit}
+            {cover.licence && <>{" · "}<a href={cover.licence.url} style={{ color: "inherit" }}>{cover.licence.name}</a></>}
           </span>
         )}
       </div>
@@ -126,7 +127,7 @@ export default async function SpotPage({ params, searchParams }: { params: Promi
           {!spot.private && <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(spot.mapsQuery)}`} className="quiet-link" style={{ color: "#FFC56B" }}>Read reviews on Google Maps</a>}
         </section>}
 
-        {spot.private && <MineTools id={spot.id} name={spot.name} hillsDone={plan.horizon != null} list={list && inList ? { id: list.id, name: list.name, canRemove: inList.mine || list.owner === who?.id } : undefined} />}
+        {spot.private && <MineTools id={spot.id} name={spot.name} walk={spot.walkMin} hillsDone={plan.horizon != null} list={list && inList ? { id: list.id, name: list.name, canRemove: inList.mine || list.owner === who?.id } : undefined} />}
 
         <div className="stack more">
           <details>

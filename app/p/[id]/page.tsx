@@ -148,7 +148,7 @@ export default async function PlanPage({ params, searchParams }: Params) {
           </div>
         )}
         {owner && !over && <OwnerTools planId={plan.id} off={plan.off} />}
-        {spot.photo && <p className="note" style={{ textAlign: "center", fontSize: 11 }}><a href={spot.photo.link} style={{ color: "inherit" }}>{spot.photo.credit}</a>{spot.photo.licence && <>{" · "}<a href={spot.photo.licence.url} style={{ color: "inherit" }}>{spot.photo.licence.name}</a></>}</p>}
+        {spot.photo && <p className="note" style={{ textAlign: "center", fontSize: 11 }}>{spot.photo.link ? <a href={spot.photo.link} style={{ color: "inherit" }}>{spot.photo.credit}</a> : spot.photo.credit}{spot.photo.licence && <>{" · "}<a href={spot.photo.licence.url} style={{ color: "inherit" }}>{spot.photo.licence.name}</a></>}</p>}
       </main>
     </>
   );

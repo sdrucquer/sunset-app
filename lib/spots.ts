@@ -42,7 +42,7 @@ export type Spot = {
   /** Free-licence photo. `link` is its source page; `licence` is shown and linked when the licence asks for it. */
   /** When people on the ground saw the sun go: the date, and minutes before the official time. */
   checks?: SunCheck[];
-  photo?: { src: string; credit: string; link: string; licence?: { name: string; url: string } };
+  photo?: { src: string; credit: string; link?: string; licence?: { name: string; url: string } };
 };
 
 export const SETTLE_MIN = 10;
@@ -55,7 +55,7 @@ export const SPOTS: Spot[] = [
     name: "Monocacy Hill",
     town: "Douglassville",
     tag: "Best under 30 min",
-    blurb: "A steep, rocky climb to an opening just below the top, looking out over the Schuylkill valley.",
+    blurb: "A steep, rocky climb to an overlook just past the top, looking out over the Schuylkill valley.",
     park: { lat: 40.280882, lon: -75.753465 },
     view: { lat: 40.276204, lon: -75.763248 },
     coordSource: "Parking from a published hike report (approximate). View point is the USGS summit location; the real viewing spot is just below it and needs a pin. We allow 10 extra minutes because the trees there haven't been checked.",
@@ -66,12 +66,14 @@ export const SPOTS: Spot[] = [
     trees: { heightM: 20, clearM: 750 },
     // Nobody has checked the trees around this opening yet, and they could take the sun early.
     settleMin: 20,
-    trail: { metres: 1094, climb: 55 },
-    sunrise: { ok: true, note: "Township park: opens at dawn. We haven't checked that the opening faces the sunrise" },
+    // 1,094 m to the summit, plus the 4 to 5 minutes past it to the overlook that a hiker reported on Dec 22.
+    trail: { metres: 1469, climb: 55 },
+    // Shanin, Dec 22: good for sunsets, not sunrises.
+    sunrise: { ok: false, note: "This one is for sunsets. The overlook doesn't face the sunrise" },
     access: "Township park: open dawn to dusk",
     accessOk: true,
     accessSource: "Amity Township park rules",
-    facts: ["428 acres with about 6 miles of trails", "Small lot of 8 or 9 cars; roadside parking on Geiger Road when full", "Stone steps and a rocky scramble near the top", "The best view is an opening just below the true summit"],
+    facts: ["428 acres with about 6 miles of trails", "Small lot of 8 or 9 cars; roadside parking on Geiger Road when full", "Stone steps and a rocky scramble near the top", "Keep going past the summit: the overlook is 4 or 5 minutes further"],
     mapsQuery: "Monocacy Hill Recreation Area, Geiger Road, Douglassville, PA",
   },
   {

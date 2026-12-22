@@ -67,6 +67,16 @@ export async function addListSpot(who: Person, listId: string, input: unknown): 
   return id;
 }
 
+/** A new name or walk time. The pins and everything else stay as they were. */
+export async function editListSpot(id: string, name: unknown, walk: unknown) {
+  const [row] = await sql()`select data from list_spots where id = ${id}`;
+  const m = row && cleanMine([{ ...(JSON.parse(row.data as string) as MineSpot), id: "mine-aaaaaaaa", n: name, w: walk }])[0];
+  if (!m) throw new Error("That spot couldn't be changed.");
+  const { id: _drop, ...data } = m;
+  void _drop;
+  await sql()`update list_spots set data = ${JSON.stringify(data)} where id = ${id}`;
+}
+
 /** What someone sees before joining: the name, who's in it and how many spots. Never where they are. */
 export async function peekList(invite: string) {
   if (!/^[a-z0-9]{18}$/.test(invite)) return null;

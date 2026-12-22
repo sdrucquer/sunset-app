@@ -49,11 +49,28 @@ const withChecks = async (spots: Spot[]): Promise<Spot[]> => {
   return spots.map((s) => (by.has(s.id) ? { ...s, checks: by.get(s.id) } : s));
 };
 
+/** The main photo picked for each public spot on the review page. Nothing anyone uploads gets there by itself. */
+let covers: { at: number; by: Map<string, NonNullable<Spot["photo"]>> } | null = null;
+async function pickedPhotos() {
+  if (!dbConfigured()) return new Map() as NonNullable<typeof covers>["by"];
+  if (covers && Date.now() - covers.at < 10000) return covers.by;
+  const by: NonNullable<typeof covers>["by"] = new Map();
+  try {
+    for (const r of await sql()`select id, spot_id, name from spot_posts where cover = 'main' and not hidden and photo is not null`) by.set(r.spot_id as string, { src: `/api/posts/${r.id}/photo`, credit: r.name ? `Photo: ${r.name}` : "" });
+  } catch {}
+  covers = { at: Date.now(), by };
+  return by;
+}
+export function forgetPhotos() {
+  covers = null;
+}
+
 /** Everything the public can see. */
 export async function publicSpots(): Promise<Spot[]> {
   const more = await approvedSpots();
   const ids = new Set(SPOTS.map((s) => s.id));
-  return withChecks([...SPOTS, ...more.filter((s) => !ids.has(s.id))]);
+  const photos = await pickedPhotos();
+  return withChecks([...SPOTS, ...more.filter((s) => !ids.has(s.id))].map((s) => (photos.has(s.id) ? { ...s, photo: photos.get(s.id) } : s)));
 }
 
 export async function findPublicSpot(id: string): Promise<Spot | undefined> {

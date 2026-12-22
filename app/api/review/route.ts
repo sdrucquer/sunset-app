@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { forgetApproved } from "@/lib/allSpots";
+import { forgetApproved, forgetPhotos } from "@/lib/allSpots";
 import { CANDIDATES } from "@/lib/candidates";
 import { sql } from "@/lib/db";
 import { isOpen, unlock } from "@/lib/gate";
@@ -40,6 +40,17 @@ export async function POST(req: Request) {
         await publish(suggestionToSpot(s, { name, blurb, open: b.open === true, hike: b.hike === true }));
       }
       await q`update spot_suggestions set status = ${b.do === "approve-suggestion" ? "approved" : "passed"} where id = ${id}`;
+    } else if (b.do === "photo-main" || b.do === "photo-keep" || b.do === "photo-down") {
+      if (!/^\d{1,12}$/.test(id)) return no("That photo isn't there any more.", 404);
+      // Only public spots: a shared list's photos belong to the people in it.
+      const [post] = await q`select spot_id from spot_posts where id = ${id} and photo is not null and spot_id not like 'list-%'`;
+      if (!post) return no("That photo isn't there any more.", 404);
+      if (b.do === "photo-main") {
+        await q`update spot_posts set cover = 'no' where spot_id = ${post.spot_id} and cover = 'main'`;
+        await q`update spot_posts set cover = 'main' where id = ${id}`;
+      } else if (b.do === "photo-keep") await q`update spot_posts set cover = 'no' where id = ${id}`;
+      else await q`update spot_posts set cover = 'no', hidden = true where id = ${id}`;
+      forgetPhotos();
     } else if (b.do === "remove") {
       await q`delete from approved_spots where id = ${id}`;
       await q`delete from candidate_status where id = ${id}`;
