@@ -118,3 +118,5 @@ h1, h2, p { margin: 0; }
 .dots { display: flex; gap: 6px; }
 .dots i { width: 22px; height: 5px; border-radius: 999px; background: var(--line); }
 .dots i.on { background: var(--gold); }
+
+button.card.pick { color: var(--cream); font: inherit; gap: 14px; }
