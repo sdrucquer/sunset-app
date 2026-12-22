@@ -10,7 +10,7 @@ type Place = Pin & { name: string; where: string };
 export type Pins = { view: Pin | null; park: Pin | null };
 
 const STREETS = { url: "https://tile.openstreetmap.org/{z}/{x}/{y}.png", options: { maxZoom: 19, attribution: "© OpenStreetMap" } };
-const SATELLITE = { url: "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryTopo/MapServer/tile/{z}/{y}/{x}", options: { maxNativeZoom: 16, maxZoom: 19, attribution: "USGS" } };
+const SATELLITE = { url: "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/tile/{z}/{y}/{x}", options: { maxNativeZoom: 16, maxZoom: 19, attribution: "USGS" } };
 
 // Move the map until the marker in the middle is right, then set that as the place to stand or to park.
 export default function PinMap({ pins, onChange, onNamed }: { pins: Pins; onChange: (p: Pins) => void; onNamed: (name: string) => void }) {
@@ -124,7 +124,7 @@ export default function PinMap({ pins, onChange, onNamed }: { pins: Pins; onChan
         <div ref={box} style={{ position: "absolute", inset: 0 }} aria-label="Map. Move it to place the marker" />
         <svg className="aim" width="36" height="46" viewBox="0 0 36 46" aria-hidden="true"><path d="M18 45C10 34 2 27 2 17a16 16 0 0 1 32 0c0 10-8 17-16 28z" fill="#FF7A3D" stroke="#17111F" strokeWidth="2" /><circle cx="18" cy="17" r="6" fill="#17111F" /></svg>
         <button type="button" className="mapbtn" style={{ left: 10 }} onClick={() => setSatellite(!satellite)}>{satellite ? "Street map" : "Satellite"}</button>
-        <button type="button" className="mapbtn" style={{ left: 104 }} onClick={here}>I&rsquo;m here now</button>
+        <button type="button" className="mapbtn" style={{ left: 114 }} onClick={here}>I&rsquo;m here now</button>
       </div>
       <div className="row" style={{ gap: 8 }}>
         <button type="button" className={`btn small${pins.view ? " ghost" : ""}`} style={{ flex: 1 }} onClick={() => set("view")}>{pins.view ? "✓ Stand here" : "Stand here"}</button>
