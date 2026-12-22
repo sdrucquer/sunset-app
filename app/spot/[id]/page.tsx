@@ -6,6 +6,7 @@ import GlowStrip from "@/components/GlowStrip";
 import Lock from "@/components/Lock";
 import MineTools from "@/components/MineTools";
 import ReportButton from "@/components/ReportButton";
+import Sky from "@/components/Sky";
 import Skyline from "@/components/Skyline";
 import TestNote from "@/components/TestNote";
 import { readHomeLabel } from "@/lib/home";
@@ -45,6 +46,7 @@ export default async function SpotPage({ params, searchParams }: { params: Promi
     <>
       <div className="hero" style={{ height: "calc(236px + env(safe-area-inset-top))", background: cover ? `#3A2350 url("${cover.src}") center / cover no-repeat` : "#2A1A47" }}>
         {!cover && plan.horizon && <Skyline hero horizon={plan.horizon} at={spot.view} official={plan.official} edge={plan.ridge} kind={plan.kind} />}
+        {!cover && !plan.horizon && <Sky height={236} mood={sunset ? "tonight" : "sunrise"} />}
         <BackLink href={`/${q}`} label="Back to the picks" />
         {cover?.credit && (
           <span className="note" style={{ position: "absolute", right: 12, bottom: 10, color: "#FFF4E6", background: "rgba(23,17,31,0.75)", padding: "2px 6px", borderRadius: 6, fontSize: 11 }}>

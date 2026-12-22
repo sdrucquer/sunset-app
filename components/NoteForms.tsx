@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { MAX_MINE, type MineSpot } from "@/lib/mine";
-import { checkHills, newMineId, readMine, saveMine } from "@/lib/minePhone";
+import { startHills, newMineId, readMine, saveMine } from "@/lib/minePhone";
 import PinMap, { type Pins } from "./PinMap";
 import { useEffect, useState } from "react";
 
@@ -130,9 +130,8 @@ export function SuggestForm({ startPublic = false }: { startPublic?: boolean }) 
       setBusy("");
       return setError((e as Error).message);
     }
-    // If this fails the spot is still saved, and its own page offers to try again.
-    setBusy("Checking the hills, about a minute…");
-    await checkHills(spot);
+    // The hills are measured in the background. The spot's own page shows when they're done.
+    void startHills(spot);
     router.push(`/spot/${spot.id}`);
   }
 

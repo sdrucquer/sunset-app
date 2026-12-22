@@ -19,13 +19,11 @@ export async function saveMine(spots: MineSpot[]): Promise<MineSpot[]> {
   return data.spots;
 }
 
-/** Measures the hills both ways. True when both worked. */
-export async function checkHills(spot: MineSpot): Promise<boolean> {
-  for (const side of ["west", "east"]) {
-    const res = await fetch("/api/mine/survey", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ spot, side }) }).catch(() => null);
-    if (!res?.ok) return false;
-  }
-  return true;
+/** Asks for the hills to be measured. It carries on by itself; `keepalive` lets the request leave even if the app closes. */
+export async function startHills(spot: MineSpot): Promise<string | null> {
+  const res = await fetch("/api/mine/survey", { method: "POST", keepalive: true, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ spot }) }).catch(() => null);
+  if (res?.ok) return null;
+  return ((await res?.json().catch(() => null)) as { error?: string } | null)?.error ?? "No connection. Try again when you have signal.";
 }
 
 export const newMineId = () => `mine-${Array.from(crypto.getRandomValues(new Uint8Array(8)), (b) => (b % 36).toString(36)).join("")}`;

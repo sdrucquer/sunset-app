@@ -1,7 +1,11 @@
 import { cookies } from "next/headers";
+import { CANDIDATES } from "./candidates";
 import { dbConfigured, sql } from "./db";
 import { mineToSpot, parseMine } from "./mine";
 import { SPOTS, type Spot } from "./spots";
+
+// Spots we researched can gain photos or fixes after they were approved.
+const latest = (s: Spot): Spot => CANDIDATES.find((c) => c.spot.id === s.id)?.spot ?? s;
 
 let kept: { at: number; spots: Spot[] } | null = null;
 
@@ -11,7 +15,7 @@ export async function approvedSpots(fresh = false): Promise<Spot[]> {
   if (kept && !fresh && Date.now() - kept.at < 60000) return kept.spots;
   try {
     const rows = await sql()`select data from approved_spots order by created_at`;
-    kept = { at: Date.now(), spots: rows.map((r) => JSON.parse(r.data as string) as Spot) };
+    kept = { at: Date.now(), spots: rows.map((r) => latest(JSON.parse(r.data as string) as Spot)) };
   } catch {
     kept = { at: Date.now(), spots: kept?.spots ?? [] };
   }

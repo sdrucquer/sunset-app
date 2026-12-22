@@ -39,6 +39,11 @@
    "trail": {
     "metres": 60,
     "climb": 0
+   },
+   "photo": {
+    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/41/View_of_Reading_area_from_Pagoda.jpg/1280px-View_of_Reading_area_from_Pagoda.jpg",
+    "credit": "Photo: Dough4872",
+    "link": "https://commons.wikimedia.org/wiki/File:View_of_Reading_area_from_Pagoda.jpg"
    }
   },
   "verdict": "strong",
@@ -91,6 +96,15 @@
    "trail": {
     "metres": 1165,
     "climb": 32
+   },
+   "photo": {
+    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5e/Flickr_-_Nicholas_T_-_Far_%27n%27_Wide.jpg/1280px-Flickr_-_Nicholas_T_-_Far_%27n%27_Wide.jpg",
+    "credit": "Photo: Nicholas A. Tonelli",
+    "link": "https://commons.wikimedia.org/wiki/File:Flickr_-_Nicholas_T_-_Far_%27n%27_Wide.jpg",
+    "licence": {
+     "name": "CC BY 2.0",
+     "url": "https://creativecommons.org/licenses/by/2.0"
+    }
    }
   },
   "verdict": "maybe",
@@ -147,6 +161,15 @@
    "trail": {
     "metres": 2628,
     "climb": 235
+   },
+   "photo": {
+    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cd/Hawn_Mountain%2C_PA_-_Pulpit_Rock_vista.jpg/1280px-Hawn_Mountain%2C_PA_-_Pulpit_Rock_vista.jpg",
+    "credit": "Photo: Zeete",
+    "link": "https://commons.wikimedia.org/wiki/File:Hawn_Mountain%2C_PA_-_Pulpit_Rock_vista.jpg",
+    "licence": {
+     "name": "CC BY-SA 4.0",
+     "url": "https://creativecommons.org/licenses/by-sa/4.0"
+    }
    }
   },
   "verdict": "maybe",
@@ -253,6 +276,15 @@
    "trail": {
     "metres": 382,
     "climb": 3
+   },
+   "photo": {
+    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/00/South_Lookout_at_Hawk_Mountain_Sanctuary_looking_east.jpeg/1280px-South_Lookout_at_Hawk_Mountain_Sanctuary_looking_east.jpeg",
+    "credit": "Photo: Dough4872",
+    "link": "https://commons.wikimedia.org/wiki/File:South_Lookout_at_Hawk_Mountain_Sanctuary_looking_east.jpeg",
+    "licence": {
+     "name": "CC BY-SA 4.0",
+     "url": "https://creativecommons.org/licenses/by-sa/4.0"
+    }
    }
   },
   "verdict": "skip",
@@ -303,6 +335,15 @@
    "trail": {
     "metres": 63,
     "climb": 0
+   },
+   "photo": {
+    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/46/National_Memorial_Arch_at_Sunset.jpg/1280px-National_Memorial_Arch_at_Sunset.jpg",
+    "credit": "Photo: Francis Valocchi",
+    "link": "https://commons.wikimedia.org/wiki/File:National_Memorial_Arch_at_Sunset.jpg",
+    "licence": {
+     "name": "CC BY-SA 4.0",
+     "url": "https://creativecommons.org/licenses/by-sa/4.0"
+    }
    }
   },
   "verdict": "strong",
@@ -353,6 +394,15 @@
    "trail": {
     "metres": 149,
     "climb": 0
+   },
+   "photo": {
+    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7f/Lake_at_Marsh_Creek_State_Park%2C_Pennsylvania_%282025%29.jpg/1280px-Lake_at_Marsh_Creek_State_Park%2C_Pennsylvania_%282025%29.jpg",
+    "credit": "Photo: Shakeel Alibhai",
+    "link": "https://commons.wikimedia.org/wiki/File:Lake_at_Marsh_Creek_State_Park%2C_Pennsylvania_%282025%29.jpg",
+    "licence": {
+     "name": "CC BY-SA 4.0",
+     "url": "https://creativecommons.org/licenses/by-sa/4.0"
+    }
    }
   },
   "verdict": "strong",
@@ -559,6 +609,15 @@
    "trail": {
     "metres": 503,
     "climb": 0
+   },
+   "photo": {
+    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/53/Blue_Marsh_Lake%2C_Bernville%2C_PA_-_panoramio_%2815%29.jpg/1280px-Blue_Marsh_Lake%2C_Bernville%2C_PA_-_panoramio_%2815%29.jpg",
+    "credit": "Photo: Augustin Liviu",
+    "link": "https://commons.wikimedia.org/wiki/File:Blue_Marsh_Lake%2C_Bernville%2C_PA_-_panoramio_%2815%29.jpg",
+    "licence": {
+     "name": "CC BY-SA 3.0",
+     "url": "https://creativecommons.org/licenses/by-sa/3.0"
+    }
    }
   },
   "verdict": "skip",
@@ -605,7 +664,16 @@
     "Locals call it Happy Rock",
     "Over 20 miles of trails around it"
    ],
-   "mapsQuery": "Knight Road, Green Lane, PA"
+   "mapsQuery": "Knight Road, Green Lane, PA",
+   "photo": {
+    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/39/Green_Lane_Reservoir.jpg/1280px-Green_Lane_Reservoir.jpg",
+    "credit": "Photo: Montgomery County Planning Commission",
+    "link": "https://commons.wikimedia.org/wiki/File:Green_Lane_Reservoir.jpg",
+    "licence": {
+     "name": "CC BY-SA 2.0",
+     "url": "https://creativecommons.org/licenses/by-sa/2.0"
+    }
+   }
   },
   "verdict": "maybe",
   "why": "Nice water view, best in summer. In winter a wooded hill hides the sun very early. Parking still needs checking.",
@@ -651,7 +719,16 @@
     "The marina side faces east, so walk out on the pier",
     "Some areas close to cars in winter"
    ],
-   "mapsQuery": "Nockamixon State Park Marina, Quakertown, PA"
+   "mapsQuery": "Nockamixon State Park Marina, Quakertown, PA",
+   "photo": {
+    "src": "https://upload.wikimedia.org/wikipedia/commons/e/e1/Lake_Nockamixon_Marina.jpg",
+    "credit": "Photo: Dan Kirby Photography, early morning",
+    "link": "https://commons.wikimedia.org/wiki/File:Lake_Nockamixon_Marina.jpg",
+    "licence": {
+     "name": "CC BY-SA 3.0",
+     "url": "https://creativecommons.org/licenses/by-sa/3.0"
+    }
+   }
   },
   "verdict": "maybe",
   "why": "Works from the pier, since the shore itself faces the wrong way. Just over an hour's drive.",
@@ -701,6 +778,15 @@
    "trail": {
     "metres": 580,
     "climb": 0
+   },
+   "photo": {
+    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7c/Lake_Galena_View_South.jpg/1280px-Lake_Galena_View_South.jpg",
+    "credit": "Photo: Nstannik",
+    "link": "https://commons.wikimedia.org/wiki/File:Lake_Galena_View_South.jpg",
+    "licence": {
+     "name": "CC BY-SA 3.0",
+     "url": "https://creativecommons.org/licenses/by-sa/3.0"
+    }
    }
   },
   "verdict": "maybe",
@@ -752,6 +838,15 @@
    "trail": {
     "metres": 375,
     "climb": 0
+   },
+   "photo": {
+    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d3/2025-04-09_13_47_53_View_west_from_the_overlook_on_the_roof_of_the_Trexler_Environmental_Center_within_the_Trexler_Nature_Preserve_in_North_Whitehall_Township%2C_Lehigh_County%2C_Pennsylvania.jpg/1280px-thumbnail.jpg",
+    "credit": "Photo: Famartin",
+    "link": "https://commons.wikimedia.org/wiki/File:2025-04-09_13_47_53_View_west_from_the_overlook_on_the_roof_of_the_Trexler_Environmental_Center_within_the_Trexler_Nature_Preserve_in_North_Whitehall_Township%2C_Lehigh_County%2C_Pennsylvania.jpg",
+    "licence": {
+     "name": "CC BY-SA 4.0",
+     "url": "https://creativecommons.org/licenses/by-sa/4.0"
+    }
    }
   },
   "verdict": "strong",
@@ -803,7 +898,16 @@
     "Climb the rocks with care",
     "Graffiti on the rocks"
    ],
-   "mapsQuery": "Money Rocks County Park, 936 Narvon Road, Narvon, PA"
+   "mapsQuery": "Money Rocks County Park, 936 Narvon Road, Narvon, PA",
+   "photo": {
+    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/40/Flickr_-_Nicholas_T_-_Valley_View_%282%29.jpg/1280px-Flickr_-_Nicholas_T_-_Valley_View_%282%29.jpg",
+    "credit": "Photo: Nicholas A. Tonelli",
+    "link": "https://commons.wikimedia.org/wiki/File:Flickr_-_Nicholas_T_-_Valley_View_%282%29.jpg",
+    "licence": {
+     "name": "CC BY 2.0",
+     "url": "https://creativecommons.org/licenses/by/2.0"
+    }
+   }
   },
   "verdict": "maybe",
   "why": "High ridge with a short hike, but some visitors say trees block the view. Worth a scouting trip.",
@@ -854,6 +958,15 @@
    "trail": {
     "metres": 542,
     "climb": 0
+   },
+   "photo": {
+    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/96/Middle_Creek_3_2016_06.JPG/1280px-Middle_Creek_3_2016_06.JPG",
+    "credit": "Photo: Concord",
+    "link": "https://commons.wikimedia.org/wiki/File:Middle_Creek_3_2016_06.JPG",
+    "licence": {
+     "name": "CC BY-SA 4.0",
+     "url": "https://creativecommons.org/licenses/by-sa/4.0"
+    }
    }
   },
   "verdict": "maybe",
@@ -905,6 +1018,15 @@
    "trail": {
     "metres": 60,
     "climb": 0
+   },
+   "photo": {
+    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/85/William_Penn_Memorial_Fire_Tower_on_the_hill_in_Reading%2C_Pennsylvania.jpg/1280px-William_Penn_Memorial_Fire_Tower_on_the_hill_in_Reading%2C_Pennsylvania.jpg",
+    "credit": "Photo: JJonahJackalope",
+    "link": "https://commons.wikimedia.org/wiki/File:William_Penn_Memorial_Fire_Tower_on_the_hill_in_Reading%2C_Pennsylvania.jpg",
+    "licence": {
+     "name": "CC BY-SA 4.0",
+     "url": "https://creativecommons.org/licenses/by-sa/4.0"
+    }
    }
   },
   "verdict": "skip",

@@ -55,7 +55,8 @@ export function CandidateCard({ c, west, east, drive, walk }: { c: Candidate; we
   const s = c.spot;
   const word = c.verdict === "strong" ? "Good bet" : c.verdict === "maybe" ? "Worth a look" : "I'd skip it";
   return (
-    <article className="card stack" style={{ gap: 10 }}>
+    <article className="card stack" style={{ gap: 10, overflow: "hidden" }}>
+      {s.photo ? <div role="img" aria-label={`The view at ${s.name}`} style={{ height: 150, margin: "-14px -16px 2px", background: `#3A2350 url("${s.photo.src}") center / cover no-repeat` }} /> : <span className="note">No free photo found yet</span>}
       <div className="stack" style={{ gap: 4 }}>
         <span className={`tag${c.verdict === "strong" ? "" : " quiet"}`}>{word}</span>
         <span className="pick-name">{s.name}</span>

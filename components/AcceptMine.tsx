@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { cleanMine, MAX_MINE, type MineSpot } from "@/lib/mine";
-import { fromLink, readMine, saveMine } from "@/lib/minePhone";
+import { fromLink, readMine, saveMine, startHills } from "@/lib/minePhone";
 
 export default function AcceptMine() {
   const router = useRouter();
@@ -26,6 +26,7 @@ export default function AcceptMine() {
     if (others.length >= MAX_MINE) return setError(`You can keep ${MAX_MINE} private spots. Remove one first.`);
     try {
       await saveMine([...others, spot]);
+      void startHills(spot);
       router.replace(`/spot/${spot.id}`);
     } catch (e) {
       setError((e as Error).message);
