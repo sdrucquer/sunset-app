@@ -164,6 +164,7 @@ export default function SetupFlow({ only }: { only?: "alerts" | "home" } = {}) {
   async function saveHome(lat: number, lon: number, note: string) {
     const value = `${lat.toFixed(2)},${lon.toFixed(2)}`;
     document.cookie = `home=${value}; path=/; max-age=31536000; samesite=lax`;
+    document.cookie = "here=; path=/; max-age=0";
     writeStore("home", value);
     setHome(value);
     setHomeNote({ text: note });

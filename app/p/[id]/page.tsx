@@ -10,7 +10,8 @@ import GlowStrip from "@/components/GlowStrip";
 import KeepFresh from "@/components/KeepFresh";
 import { Answers, MyLeaveTime, OwnerTools, ShareLink } from "@/components/PlanParts";
 import Sky from "@/components/Sky";
-import { readHome, readPace } from "@/lib/home";
+import WhereFrom from "@/components/WhereFrom";
+import { readHome, readHomeLabel, readPace } from "@/lib/home";
 import { rateSpot } from "@/lib/next";
 import { me } from "@/lib/people";
 import { chance, planFor } from "@/lib/plan";
@@ -35,7 +36,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 // The page people drop in a group chat: what, when, who's in, and when each of them should leave.
 export default async function PlanPage({ params, searchParams }: Params) {
   const now = new Date();
-  const [plan, who, home, pace, jar] = await Promise.all([params.then((p) => readPlan(p.id)), me(), readHome(), readPace(), cookies()]);
+  const [plan, who, home, pace, jar, homeLabel] = await Promise.all([params.then((p) => readPlan(p.id)), me(), readHome(), readPace(), cookies(), readHomeLabel()]);
   if (!plan) notFound();
   const { spot, kind } = plan;
   if (!spot) {
@@ -49,7 +50,8 @@ export default async function PlanPage({ params, searchParams }: Params) {
     );
   }
   const fresh = (await searchParams).new === "1";
-  const hasHome = Boolean(jar.get("home"));
+  const here = Boolean(jar.get("here")?.value);
+  const hasHome = here || Boolean(jar.get("home"));
   const day = sunDay(home, kind, plan.date);
   const times = await planFor(spot, day, home, pace);
   const over = (kind === "sunset" ? times.twilight : times.ridge) < now;
@@ -122,7 +124,7 @@ export default async function PlanPage({ params, searchParams }: Params) {
             <p className="sub" style={{ marginTop: -6 }}>
               {hasHome && times.driveMin > 0 ? `${times.driveMin} min drive, then ` : ""}{times.hikeMin > 0 ? `${times.hikeMin} min ${spot.walkWord === "hike" ? "hike" : "walk"}. ` : ""}{kind === "sunset" ? `The sun's gone at ${clockAp(times.ridge)}.` : `First color at ${clockAp(times.atView)}.`}
             </p>
-            {!hasHome && <MyLeaveTime />}
+            {hasHome ? <WhereFrom from={homeLabel} here={here} /> : <MyLeaveTime />}
             {rating && (
               <div className="row" style={{ gap: 10, minHeight: 30 }}>
                 <strong className={rating.score >= 65 ? "gold" : undefined}>{rating.word}</strong>

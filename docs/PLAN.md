@@ -84,3 +84,4 @@ Decided against: messages and group chats in the app. Everything stays free for 
 - **Main photos**: an uploaded photo shows in that spot's photos right away. It becomes the main picture (home, Spots, top of the page) only when picked on `/review`. Shared lists use their newest photo without review.
 - **Sunrise and sunset are separate**: `sunrise.ok` decides whether a spot is offered for sunrise. Terrain alone can't tell which way an overlook is cleared, so this needs people who have been there. Monocacy is sunset only.
 - **Editing a private or shared spot**: name and walk time, from the spot page. In a list, only the person who added it or the owner can.
+- **Drive from here**: `here` cookie, rounded to about a kilometre, wears off after 3 hours. It only changes what this phone shows. The saved home area and alerts stay as they were.

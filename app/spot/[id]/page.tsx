@@ -11,7 +11,8 @@ import ReportButton from "@/components/ReportButton";
 import Sky from "@/components/Sky";
 import Skyline from "@/components/Skyline";
 import TestNote from "@/components/TestNote";
-import { readHomeLabel } from "@/lib/home";
+import WhereFrom from "@/components/WhereFrom";
+import { isHere, readHomeLabel } from "@/lib/home";
 import { myLists } from "@/lib/lists";
 import { me } from "@/lib/people";
 import { loadSpotPlan, rateSpot, type When } from "@/lib/next";
@@ -29,7 +30,7 @@ export default async function SpotPage({ params, searchParams }: { params: Promi
   if (!data) notFound();
   const { plan, spot, day } = data;
   const onlyMe = spot.id.startsWith("mine-");
-  const [homeLabel, rating, posts] = await Promise.all([readHomeLabel(), rateSpot(plan, day, now), onlyMe ? [] : readPosts(spot.id)]);
+  const [here, homeLabel, rating, posts] = await Promise.all([isHere(), readHomeLabel(), rateSpot(plan, day, now), onlyMe ? [] : readPosts(spot.id)]);
   const [who, lists] = spot.id.startsWith("list-") ? await Promise.all([me(), myLists()]) : [null, []];
   const list = lists.find((l) => l.spots.some((x) => x.id === spot.id));
   const inList = list?.spots.find((x) => x.id === spot.id);
@@ -89,6 +90,7 @@ export default async function SpotPage({ params, searchParams }: { params: Promi
           <div><dt>{spot.walkWord === "hike" ? "Hike" : "Walk"}</dt><dd>{plan.hikeMin}<small> min</small></dd></div>
           <div><dt>{sunset ? "Sun gone" : "First color"}</dt><dd>{sunset ? plan.ridgeStr : plan.atViewStr}</dd></div>
         </dl>
+        {!over && <WhereFrom from={homeLabel} here={here} />}
 
         <div className="stack" style={{ gap: 10 }}>
           <div className="row" style={{ gap: 10 }}>
@@ -157,7 +159,7 @@ export default async function SpotPage({ params, searchParams }: { params: Promi
           <details>
             <summary>How these times were worked out</summary>
             <div className="stack" style={{ gap: 8 }}>
-              <div className="kv"><span>Drive</span><span>{`${(plan.driveKm / 1.609).toFixed(1)} mi from ${homeLabel}${plan.driveReal ? "" : " (rough estimate; road lookup failed)"}${plan.rushHour ? ", plus 15% for weekday traffic" : ""}. Not live traffic`}</span></div>
+              <div className="kv"><span>Drive</span><span>{`${(plan.driveKm / 1.609).toFixed(1)} mi from ${here ? "where you are now" : homeLabel}${plan.driveReal ? "" : " (rough estimate; road lookup failed)"}${plan.rushHour ? ", plus 15% for weekday traffic" : ""}. Not live traffic`}</span></div>
               <div className="kv"><span>{spot.walkWord === "hike" ? "Hike" : "Walk"}</span><span>{plan.hikeMetres != null ? `${(plan.hikeMetres / 1609).toFixed(1)} mi and ${Math.round((plan.hikeClimb ?? 0) * 3.28)} ft of climb${plan.hikeReal ? "" : " (straight-line estimate)"}` : "Stored estimate"}</span></div>
               <div className="kv"><span>{sunset ? "Sun hidden early" : "Sun held back"}</span><span>{plan.terrainReal ? `${plan.lostMin} min${plan.checked ? `, corrected by ${plan.checked} ${plan.checked === 1 ? "sighting" : "sightings"} from people who were there` : ` with trees, ${plan.lostToLandMin} from the land alone`}` : `${plan.lostMin} min (stored estimate)`}</span></div>
               <div className="kv"><span>{sunset ? "Settle-in time" : "First color"}</span><span>{sunset ? `${plan.settleMin} min before the sun goes` : "25 min before the official sunrise"}</span></div>

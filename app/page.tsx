@@ -14,7 +14,8 @@ import SunSwitch from "@/components/SunSwitch";
 import TabBar from "@/components/TabBar";
 import TestNote from "@/components/TestNote";
 import Waiting from "@/components/Waiting";
-import { readHomeLabel } from "@/lib/home";
+import WhereFrom from "@/components/WhereFrom";
+import { isHere, readHomeLabel } from "@/lib/home";
 import { loadNext, type When } from "@/lib/next";
 import { me } from "@/lib/people";
 import type { Plan } from "@/lib/plan";
@@ -42,7 +43,7 @@ async function myPlans() {
 }
 
 async function NextScreen({ when }: { when: When }) {
-  const [{ now, kind, home, day, plans, picks, mine, ratings, days, forecast, missed }, homeLabel, crew] = await Promise.all([loadNext(when), readHomeLabel(), myPlans()]);
+  const [{ now, kind, home, day, plans, picks, mine, ratings, days, forecast, missed }, homeLabel, crew, here] = await Promise.all([loadNext(when), readHomeLabel(), myPlans(), isHere()]);
   const tooFar = picks.length > 0 && picks.every(({ plan: p }) => p.driveReal && p.driveMin > 120);
   const word = dayWord(day.date, "long", now);
   const shown = [...picks, ...mine.map((plan) => ({ plan, tag: plan.spot.tag }))];
@@ -101,7 +102,7 @@ async function NextScreen({ when }: { when: When }) {
             It&rsquo;s too late to leave for today&rsquo;s {kind}, so this is tomorrow&rsquo;s. Already on your way? <Link href={`/${whenQuery(missed)}`}>Open today&rsquo;s</Link>
           </p>
         )}
-        {tooFar && (
+        {tooFar && !here && (
           <div className="card stack" style={{ gap: 8, borderColor: "#FFC56B" }} role="alert">
             <strong style={{ fontSize: 15 }}>Your home area looks a long way from our spots.</strong>
             <span className="note">It&rsquo;s set {homeLabel}, more than two hours&rsquo; drive from every spot we cover so far, so the times below won&rsquo;t make sense. The address may have matched the wrong town.</span>
@@ -159,7 +160,7 @@ async function NextScreen({ when }: { when: When }) {
             </Link>
           );
         })}
-        <p className="note">Drive times from {homeLabel} · <Link href="/setup">Change</Link></p>
+        <WhereFrom from={homeLabel} here={here} />
         <Link href={`/forecast?k=${kind}`} className="btn small ghost">See the week</Link>
         {plans.length > picks.length + mine.length && <Link href="/spots" className="btn small ghost">See all {plans.length} spots</Link>}
         {kind === "sunrise" && <p className="note">Leave-by times get you there {plans.length ? "about 25 minutes before the official sunrise, when the first color shows" : "for first color"}.</p>}

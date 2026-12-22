@@ -278,3 +278,8 @@ a, button, label, summary { touch-action: manipulation; -webkit-tap-highlight-co
 .toppick .pic > svg:not(.edge) path:last-child { fill: #33244a; }
 .pick.small .thumb { width: 72px; height: 72px; }
 .pick.small { gap: 10px; }
+
+.wherefrom { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; }
+.wherefrom.center { justify-content: center; }
+.wherefrom button { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0; border: 0; background: none; color: var(--gold); font: 600 14px/18px inherit; font-family: inherit; }
+.wherefrom .status { width: 100%; }

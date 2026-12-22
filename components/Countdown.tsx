@@ -31,23 +31,24 @@ export function InTime({ iso, startMin }: { iso: string; startMin: number }) {
   return <>{mins > -2 ? "right now" : `${spanWords(-mins)} ago`}</>;
 }
 
-export function LeaveCountdown({ leaveIso, ridgeIso, spotName, leaveStr, kind }: { leaveIso: string; ridgeIso: string; spotName: string; leaveStr: string; kind: "sunset" | "sunrise" }) {
+export function LeaveCountdown({ leaveIso, ridgeIso, spotName, leaveStr, kind, there = false }: { leaveIso: string; ridgeIso: string; spotName: string; leaveStr: string; kind: "sunset" | "sunrise"; there?: boolean }) {
   const toLeave = useMinutesUntil(leaveIso);
   const toRidge = useMinutesUntil(ridgeIso);
-  let label = `${spotName} · leave in`;
+  const go = there ? "head out" : "leave";
+  let label = `${spotName} · ${go} in`;
   let figure = "–";
   let unit = "minutes";
   if (toLeave !== null && toRidge !== null) {
     if (toLeave >= 120) {
       // Hours away: show the clock time, not a huge minute count.
-      label = `${spotName} · leave at`;
+      label = `${spotName} · ${go} at`;
       figure = leaveStr;
       unit = `in ${Math.floor(toLeave / 60)} h ${toLeave % 60} min`;
     } else if (toLeave > 0) {
       figure = String(toLeave);
       unit = toLeave === 1 ? "minute" : "minutes";
     } else if (toRidge > 0) {
-      label = `${spotName} · leave now`;
+      label = `${spotName} · ${go} now`;
       figure = String(-toLeave);
       unit = toLeave === 0 ? "it's time to go" : "minutes behind, still worth it";
     } else {
