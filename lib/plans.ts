@@ -45,7 +45,8 @@ export async function spotForPlan(id: unknown): Promise<{ spot: Spot; data: stri
   const spot = typeof id === "string" ? await findSpot(id) : undefined;
   if (!spot) return null;
   if (!spot.private) return { spot, data: null };
-  const open: Spot = { ...spot, tag: "", blurb: "A private spot, shared for this plan.", access: "A private spot, shared for this plan", sunrise: { ok: true, note: "A private spot, shared for this plan" } };
+  // Its photos stay with the list; guests only get what they need to find it.
+  const open: Spot = { ...spot, photo: undefined, tag: "", blurb: "A private spot, shared for this plan.", access: "A private spot, shared for this plan", sunrise: { ok: true, note: "A private spot, shared for this plan" } };
   return { spot, data: JSON.stringify(open) };
 }
 

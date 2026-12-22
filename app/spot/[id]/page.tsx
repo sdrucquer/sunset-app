@@ -4,6 +4,7 @@ import BackLink from "@/components/BackLink";
 import { InTime } from "@/components/Countdown";
 import GlowStrip from "@/components/GlowStrip";
 import Lock from "@/components/Lock";
+import MinePhotos, { MineCover } from "@/components/MinePhotos";
 import MineTools from "@/components/MineTools";
 import ReportButton from "@/components/ReportButton";
 import Sky from "@/components/Sky";
@@ -25,7 +26,8 @@ export default async function SpotPage({ params, searchParams }: { params: Promi
   const data = await loadSpotPlan(id, await searchParams, now);
   if (!data) notFound();
   const { plan, spot, day } = data;
-  const [homeLabel, rating, posts] = await Promise.all([readHomeLabel(), rateSpot(plan, day, now), spot.private ? [] : readPosts(spot.id)]);
+  const onlyMe = spot.id.startsWith("mine-");
+  const [homeLabel, rating, posts] = await Promise.all([readHomeLabel(), rateSpot(plan, day, now), onlyMe ? [] : readPosts(spot.id)]);
   const [who, lists] = spot.id.startsWith("list-") ? await Promise.all([me(), myLists()]) : [null, []];
   const list = lists.find((l) => l.spots.some((x) => x.id === spot.id));
   const inList = list?.spots.find((x) => x.id === spot.id);
@@ -52,6 +54,7 @@ export default async function SpotPage({ params, searchParams }: { params: Promi
       <div className="hero" style={{ height: "calc(236px + env(safe-area-inset-top))", background: cover ? `#3A2350 url("${cover.src}") center / cover no-repeat` : "#2A1A47" }}>
         {!cover && plan.horizon && <Skyline hero horizon={plan.horizon} at={spot.view} official={plan.official} edge={plan.ridge} kind={plan.kind} />}
         {!cover && !plan.horizon && <Sky height={236} mood={sunset ? "tonight" : "sunrise"} />}
+        {onlyMe && <MineCover id={spot.id} />}
         <BackLink href={`/${q}`} label="Back to the picks" />
         {cover?.credit && (
           <span className="note" style={{ position: "absolute", right: 12, bottom: 10, color: "#FFF4E6", background: "rgba(23,17,31,0.75)", padding: "2px 6px", borderRadius: 6, fontSize: 11 }}>
@@ -93,7 +96,7 @@ export default async function SpotPage({ params, searchParams }: { params: Promi
 
         <p className="sub">{spot.blurb}</p>
 
-        {spot.private ? <MineTools id={spot.id} name={spot.name} hillsDone={plan.horizon != null} list={list && inList ? { id: list.id, name: list.name, canRemove: inList.mine || list.owner === who?.id } : undefined} /> : <section className="stack" style={{ gap: 12 }}>
+        {onlyMe ? <MinePhotos id={spot.id} name={spot.name} /> : <section className="stack" style={{ gap: 12 }}>
           <div className="row" style={{ justifyContent: "space-between" }}>
             <h2 className="h2">Photos and reviews</h2>
             {posts.length > 0 && <Link href={`/spot/${spot.id}/add`} style={{ display: "flex", alignItems: "center", minHeight: 44, fontSize: 14, fontWeight: 600, textDecoration: "none" }}>Add yours</Link>}
@@ -104,20 +107,22 @@ export default async function SpotPage({ params, searchParams }: { params: Promi
                 <figure key={p.id}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={`/api/posts/${p.id}/photo`} alt={`${spot.name}${p.name ? `, by ${p.name}` : ""}`} loading="lazy" />
-                  <figcaption className="note">{p.name ?? p.when}<ReportButton id={p.id} /></figcaption>
+                  <figcaption className="note">{p.name ?? p.when}<ReportButton id={p.id} shared={spot.private} /></figcaption>
                 </figure>
               ))}
             </div>
           )}
           {reviews.map((p) => (
             <article key={p.id} className="stack" style={{ gap: 3 }}>
-              <span className="row" style={{ gap: 8, fontSize: 14 }}><strong>{p.name ?? "Someone"}</strong>{p.rating && <span className="gold" style={{ fontWeight: 600 }}>{POST_WORDS[p.rating]}</span>}<span className="note">{p.when}</span>{!p.hasPhoto && <span style={{ marginLeft: "auto" }}><ReportButton id={p.id} /></span>}</span>
+              <span className="row" style={{ gap: 8, fontSize: 14 }}><strong>{p.name ?? "Someone"}</strong>{p.rating && <span className="gold" style={{ fontWeight: 600 }}>{POST_WORDS[p.rating]}</span>}<span className="note">{p.when}</span>{!p.hasPhoto && <span style={{ marginLeft: "auto" }}><ReportButton id={p.id} shared={spot.private} /></span>}</span>
               {p.words && <p className="sub" style={{ overflowWrap: "anywhere" }}>{p.words}</p>}
             </article>
           ))}
           {posts.length === 0 && <Link href={`/spot/${spot.id}/add`} className="btn ghost" style={{ borderStyle: "dashed", minHeight: 64 }}>Be the first to add a photo or review</Link>}
-          <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(spot.mapsQuery)}`} className="quiet-link" style={{ color: "#FFC56B" }}>Read reviews on Google Maps</a>
+          {!spot.private && <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(spot.mapsQuery)}`} className="quiet-link" style={{ color: "#FFC56B" }}>Read reviews on Google Maps</a>}
         </section>}
+
+        {spot.private && <MineTools id={spot.id} name={spot.name} hillsDone={plan.horizon != null} list={list && inList ? { id: list.id, name: list.name, canRemove: inList.mine || list.owner === who?.id } : undefined} />}
 
         <div className="stack more">
           <details>

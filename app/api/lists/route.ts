@@ -59,6 +59,7 @@ export async function POST(req: Request) {
     if (b.do === "remove-spot") {
       const s = list.spots.find((x) => x.id === b.spot);
       if (!s || !(s.mine || owner)) return no("Only the person who added it, or the list's owner, can remove it.", 403);
+      await q`delete from spot_posts where spot_id = ${s.id}`;
       await q`delete from list_spots where id = ${s.id}`;
       return NextResponse.json({ ok: true });
     }
@@ -81,6 +82,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ ok: true });
     }
     if (b.do === "delete") {
+      await q`delete from spot_posts where spot_id = any(${list.spots.map((x) => x.id)})`;
       await q`delete from list_spots where list_id = ${list.id}`;
       await q`delete from list_people where list_id = ${list.id}`;
       await q`delete from lists where id = ${list.id}`;

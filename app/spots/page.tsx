@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
+import { MineCover } from "@/components/MinePhotos";
 import Lock from "@/components/Lock";
 import GlowStrip from "@/components/GlowStrip";
 import TabBar from "@/components/TabBar";
@@ -56,7 +57,7 @@ async function SpotList({ query }: { query: When & { f?: string } }) {
         {shown.length === 0 && <p className="sub">{f === "mine" ? "No private spots yet. Add one, like your own backyard. Keep it to yourself or share it with a few people." : "No spots match that yet. Try another filter, or add one you know."}</p>}
         {shown.map((p) => (
           <Link key={p.spot.id} href={`/spot/${p.spot.id}${whenQuery(day)}`} className="card row" style={{ gap: 12, padding: 10, color: "#FFF4E6", textDecoration: "none" }}>
-            <span className="thumb" style={p.spot.photo ? { backgroundImage: `url("${p.spot.photo.src}")` } : undefined} />
+            <span className="thumb" style={p.spot.photo ? { backgroundImage: `url("${p.spot.photo.src}")` } : undefined}>{p.spot.id.startsWith("mine-") && <MineCover id={p.spot.id} />}</span>
             <span className="stack" style={{ gap: 3, minWidth: 0, flex: 1 }}>
               <span className="display" style={{ fontSize: 18, lineHeight: "22px", fontWeight: 600 }}>{p.spot.private && <Lock />}{p.spot.name}</span>
               {ratings[p.spot.id] && <span className="row" style={{ gap: 8 }}><strong style={{ fontSize: 13, minWidth: 42 }}>{ratings[p.spot.id]!.word}</strong><span style={{ width: 80 }}><GlowStrip score={ratings[p.spot.id]!.score} faded={ratings[p.spot.id]!.early} /></span></span>}

@@ -91,7 +91,7 @@ h1, h2, p { margin: 0; }
 .levels span.on { background: var(--gold); color: var(--ink); }
 .meter { height: 6px; border-radius: 999px; background: var(--line); overflow: hidden; }
 .meter i { display: block; height: 100%; border-radius: 999px; background: var(--gold); }
-.thumb { width: 76px; height: 76px; flex-shrink: 0; border-radius: 12px; background: #3a2350 center / cover no-repeat; }
+.thumb { position: relative; width: 76px; height: 76px; flex-shrink: 0; border-radius: 12px; background: #3a2350 center / cover no-repeat; }
 .seg { display: flex; gap: 2px; padding: 3px; border-radius: 13px; background: var(--ink); }
 .seg button { flex: 1; min-height: 40px; border: 0; border-radius: 10px; background: transparent; color: var(--muted); font-size: 13px; font-weight: 600; }
 .seg button[aria-pressed="true"] { background: var(--gold); color: var(--ink); }

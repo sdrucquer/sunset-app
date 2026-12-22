@@ -55,8 +55,9 @@ export default async function ListPage({ params }: { params: Promise<{ id: strin
         <h2 className="h2">{list.spots.length ? `${dayWord(day.date, "long", now)}'s sunset` : "No spots yet"}</h2>
         {!list.spots.length && <p className="sub">Add the first one. A backyard, a field, a rooftop. Only people in this list will see it.</p>}
         {plans.map((p, i) => (
-          <Link key={p.spot.id} href={`/spot/${p.spot.id}${whenQuery(day)}`} className="card pick">
-            <span className="pick-main">
+          <Link key={p.spot.id} href={`/spot/${p.spot.id}${whenQuery(day)}`} className="card pick" style={{ padding: 12 }}>
+            {p.spot.photo && <span className="thumb" style={{ alignSelf: "center", backgroundImage: `url("${p.spot.photo.src}")` }} />}
+            <span className="pick-main" style={{ justifyContent: "center" }}>
               <span className="pick-name">{p.spot.name}</span>
               <span className="note">{p.driveMin === 0 ? "Right at home" : `${p.driveMin} min drive`}{p.hikeMin > 0 ? ` · ${p.hikeMin} min walk` : ""}</span>
               {list.spots[i].by && <span className="note">Added by {list.spots[i].mine ? "you" : list.spots[i].by}</span>}

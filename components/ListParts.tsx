@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { crew, savedName } from "@/lib/crewPhone";
 import type { MineSpot } from "@/lib/mine";
 import { readMine, saveMine } from "@/lib/minePhone";
+import { minePhotos, sendPost, setMinePhotos } from "@/lib/photoPhone";
 import { Face } from "./Faces";
 
 /** Join a list from its link. */
@@ -63,7 +64,18 @@ export function ListPicker({ put, lists, known }: { put?: string; lists: { id: s
       return setError(r.error ?? "That didn't save. Try again in a minute.");
     }
     // It lives in the list now, so the copy that was only on this phone would just show twice.
-    if (spot) await saveMine(readMine().filter((s) => s.id !== spot.id)).catch(() => {});
+    if (spot) {
+      // Oldest first, so the newest ends up as the cover again. Any that don't make it stay on this phone.
+      const left: string[] = [];
+      for (const photo of (await minePhotos(spot.id)).reverse()) if (await sendPost({ spotId: r.spot!, photo, name: savedName() })) left.unshift(photo);
+      if (left.length) {
+        setBusy("");
+        await setMinePhotos(spot.id, left).catch(() => {});
+        return setError("The spot is in the list, but a photo didn't upload. It's still on this phone, so you can add it from the list.");
+      }
+      await setMinePhotos(spot.id, []).catch(() => {});
+      await saveMine(readMine().filter((s) => s.id !== spot.id)).catch(() => {});
+    }
     router.replace(`/l/${r.id}`);
     router.refresh();
   }

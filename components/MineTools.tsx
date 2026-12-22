@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { crew } from "@/lib/crewPhone";
+import { setMinePhotos } from "@/lib/photoPhone";
 import { readMine, saveMine, startHills } from "@/lib/minePhone";
 
 const LOOKS = 10;
@@ -39,6 +40,7 @@ export default function MineTools({ id, name, hillsDone, list }: Props) {
         router.replace(`/l/${list.id}`);
       } else {
         await saveMine(readMine().filter((s) => s.id !== id));
+        await setMinePhotos(id, []).catch(() => {});
         router.replace("/spots?f=mine");
       }
       router.refresh();

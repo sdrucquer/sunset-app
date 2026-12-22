@@ -1,3 +1,4 @@
+import { findSpot } from "./allSpots";
 import { dbConfigured, ensureSchema, sql } from "./db";
 
 export type Post = { id: string; rating: string | null; words: string | null; name: string | null; hasPhoto: boolean; when: string };
@@ -16,3 +17,6 @@ export async function readPosts(spotId: string): Promise<Post[]> {
     return [];
   }
 }
+
+/** Anyone can see a public spot's posts. A shared list's are only for the people in it. */
+export const canSeePost = async (spotId: string): Promise<boolean> => !spotId.startsWith("list-") || Boolean(await findSpot(spotId));

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import BackLink from "@/components/BackLink";
 import GlowStrip from "@/components/GlowStrip";
+import { MineCover } from "@/components/MinePhotos";
 import Lock from "@/components/Lock";
 import PlanMaker, { type DayChoice } from "@/components/PlanMaker";
 import { findSpot } from "@/lib/allSpots";
@@ -39,7 +40,7 @@ export default async function NewPlanPage({ searchParams }: { searchParams: Prom
         <h1 className="display h1" style={{ marginBottom: 6 }}>Where to?</h1>
         {sorted.map((p) => (
           <Link key={p.spot.id} href={link({ ...q, spot: p.spot.id })} className="card row" style={{ gap: 12, padding: 10, color: "#FFF4E6", textDecoration: "none" }}>
-            <span className="thumb" style={{ width: 60, height: 60, ...(p.spot.photo ? { backgroundImage: `url("${p.spot.photo.src}")` } : {}) }} />
+            <span className="thumb" style={{ width: 60, height: 60, ...(p.spot.photo ? { backgroundImage: `url("${p.spot.photo.src}")` } : {}) }}>{p.spot.id.startsWith("mine-") && <MineCover id={p.spot.id} />}</span>
             <span className="stack" style={{ gap: 4, flex: 1, minWidth: 0 }}>
               <span className="display" style={{ fontSize: 18, lineHeight: "22px", fontWeight: 600 }}>{p.spot.private && <Lock />}{p.spot.name}</span>
               <span className="note">{p.driveMin === 0 ? "Right at home" : `${p.driveMin} min drive`}{p.hikeMin > 0 ? ` · ${p.hikeMin} min ${p.spot.walkWord}` : ""}</span>
@@ -77,7 +78,7 @@ export default async function NewPlanPage({ searchParams }: { searchParams: Prom
       <BackLink href={plan ? `/p/${plan.id}` : q.spot ? `/spot/${spot.id}` : "/"} label="Back" />
       <h1 className="display h1">{plan ? "Change the plan" : `Plan a ${kind}`}</h1>
       <Link href={link({ ...q, spot: "choose" })} className="row" style={{ gap: 14, color: "#FFF4E6", textDecoration: "none" }}>
-        <span className="thumb" style={spot.photo ? { backgroundImage: `url("${spot.photo.src}")` } : undefined} />
+        <span className="thumb" style={spot.photo ? { backgroundImage: `url("${spot.photo.src}")` } : undefined}>{spot.id.startsWith("mine-") && <MineCover id={spot.id} />}</span>
         <span className="stack" style={{ gap: 3, flex: 1, minWidth: 0 }}>
           <span className="pick-name">{spot.private && <Lock />}{spot.name}</span>
           <span className="gold" style={{ fontSize: 14, fontWeight: 600 }}>Pick another spot</span>

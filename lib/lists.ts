@@ -13,10 +13,10 @@ export const MAX_LIST_PEOPLE = 40;
 export const cleanTitle = (v: unknown, max = 40) => (typeof v === "string" ? v.replace(/[\u0000-\u001f<>]/g, "").trim().slice(0, max) : "");
 
 /** A spot from a list, kept in the same shape as a private one so its times work the same way. */
-function toSpot(id: string, data: string, listName: string): Spot | null {
+function toSpot(id: string, data: string, listName: string, photo?: { id: string; name: string | null }): Spot | null {
   const m = cleanMine([{ ...(JSON.parse(data) as MineSpot), id: "mine-aaaaaaaa" }])[0];
   if (!m) return null;
-  return { ...mineToSpot(m), id, tag: listName, blurb: `Shared with everyone in ${listName}.`, coordSource: "The pin someone in the list placed.", access: `Only people in ${listName} can see this spot`, accessSource: "A private spot in a shared list", sunrise: { ok: true, note: `Only people in ${listName} can see this spot` } };
+  return { ...mineToSpot(m), id, photo: photo && { src: `/api/posts/${photo.id}/photo`, credit: photo.name ? `Photo: ${photo.name}` : "", link: `/spot/${id}` }, tag: listName, blurb: `Shared with everyone in ${listName}.`, coordSource: "The pin someone in the list placed.", access: `Only people in ${listName} can see this spot`, accessSource: "A private spot in a shared list", sunrise: { ok: true, note: `Only people in ${listName} can see this spot` } };
 }
 
 /** Every list this phone's person is in. Being in it is the only way to read it. */
@@ -27,9 +27,10 @@ export const myLists = cache(async (): Promise<SharedList[]> => {
   const lists = await q`select l.id, l.name, l.owner, l.invite from lists l join list_people p on p.list_id = l.id where p.person_id = ${who.id} order by l.created_at`;
   if (!lists.length) return [];
   const ids = lists.map((l) => l.id as string);
-  const [people, spots] = await Promise.all([
+  const [people, spots, photos] = await Promise.all([
     q`select lp.list_id, p.id, p.name from list_people lp join people p on p.id = lp.person_id where lp.list_id = any(${ids}) order by lp.joined_at`,
     q`select s.id, s.list_id, s.data, s.added_by, p.name from list_spots s left join people p on p.id = s.added_by where s.list_id = any(${ids}) order by s.created_at`,
+    q`select distinct on (sp.spot_id) sp.id, sp.spot_id, sp.name from spot_posts sp join list_spots s on s.id = sp.spot_id where s.list_id = any(${ids}) and sp.photo is not null and not sp.hidden order by sp.spot_id, sp.created_at desc`,
   ]);
   return lists.map((l) => ({
     id: l.id as string,
@@ -38,7 +39,8 @@ export const myLists = cache(async (): Promise<SharedList[]> => {
     invite: l.invite as string,
     people: people.filter((p) => p.list_id === l.id).map((p) => ({ id: p.id as string, name: p.name as string })),
     spots: spots.filter((s) => s.list_id === l.id).flatMap((s) => {
-      const spot = toSpot(s.id as string, s.data as string, l.name as string);
+      const ph = photos.find((x) => x.spot_id === s.id);
+      const spot = toSpot(s.id as string, s.data as string, l.name as string, ph && { id: String(ph.id), name: ph.name as string | null });
       return spot ? [{ id: s.id as string, spot, by: (s.name as string) ?? "", mine: s.added_by === who.id }] : [];
     }),
   }));

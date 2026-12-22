@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { MAX_MINE, type MineSpot } from "@/lib/mine";
 import { startHills, newMineId, readMine, saveMine } from "@/lib/minePhone";
 import { crew } from "@/lib/crewPhone";
+import { sendPost, setMinePhotos } from "@/lib/photoPhone";
+import { PhotoPick } from "./MinePhotos";
 import PinMap, { type Pins } from "./PinMap";
 import { useEffect, useState } from "react";
 
@@ -116,6 +118,7 @@ export function SuggestForm({ lists = [], start }: { lists?: { id: string; name:
   const [notes, setNotes] = useState("");
   const [walk, setWalk] = useState("");
   const [early, setEarly] = useState("");
+  const [photo, setPhoto] = useState("");
   const [pins, setPins] = useState<Pins>({ view: null, park: null });
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
@@ -132,6 +135,8 @@ export function SuggestForm({ lists = [], start }: { lists?: { id: string; name:
         setBusy("");
         return setError(r.error ?? "That didn't save. Try again in a minute.");
       }
+      // If the photo fails, the spot is still there and its page has an add button.
+      if (photo) await sendPost({ spotId: r.spot, photo, name: by });
       return router.push(`/spot/${r.spot}`);
     }
     const others = readMine();
@@ -144,6 +149,7 @@ export function SuggestForm({ lists = [], start }: { lists?: { id: string; name:
       return setError((e as Error).message);
     }
     // The hills are measured in the background. The spot's own page shows when they're done.
+    if (photo) await setMinePhotos(spot.id, [photo]).catch(() => {});
     void startHills(spot.id);
     router.push(`/spot/${spot.id}`);
   }
@@ -203,6 +209,7 @@ export function SuggestForm({ lists = [], start }: { lists?: { id: string; name:
           </label>
         </>
       )}
+      {mine && <PhotoPick photo={photo} onPick={setPhoto} height={64} />}
       {error && <p className="status error" role="alert">{error}</p>}
       <button type="button" className="btn" onClick={send} disabled={!!busy}>{busy || (list ? `Add to ${list.name}` : mine ? "Save to my phone" : "Send for review")}</button>
     </div>

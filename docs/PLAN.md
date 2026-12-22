@@ -48,6 +48,7 @@ What makes it different from other sunset apps: it combines the forecast, the ti
 - **No passwords.** A person is a first name plus a random key in an httpOnly cookie (`me`); only the key's hash is stored (`person_keys`). A one-time 8-character code, good for ten minutes, makes another phone the same person and merges what it had joined.
 - **Plan** (`/p/[id]`, made at `/plan/new`): spot, day, note, who's in. Anyone with the link can open it and answer without the app. Each person sees their own leave time; nobody sees anyone else's home area. The owner can change it or call it off.
 - **Shared list** (`/l/[id]`, joined at `/join/[invite]`): private spots stored on the server, readable only by members. Removing someone also changes the invite link.
+- **Photos of private spots:** a "Just me" spot's photos stay on the phone (IndexedDB, `lib/photoPhone.ts`) and move into the list if the spot is shared. A list spot's photos and reviews are in `spot_posts`, checked against list membership on every read, and deleted with the spot. Plan guests never see them.
 - **Friends:** worked out from being in on the same plan or in the same list. No username search. Removing hides both ways.
 - **Private spot in a plan:** its location is copied into the plan and wiped the day after next.
 - **Alerts** (`lib/planAlerts.ts`, same five-minute cron): asked, answered, changed, called off, sky better or worse (once a day at most, 3 points past the line), and 30 minutes before that person's own leave time. A phone with a plan tonight skips the everyday alert.
