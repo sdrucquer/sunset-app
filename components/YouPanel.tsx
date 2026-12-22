@@ -9,7 +9,7 @@ const PACES = [
   { id: "average", label: "Average" },
   { id: "quick", label: "Quick" },
 ];
-const WORDS: Record<string, string> = { dud: "A dud", good: "Good", great: "Great", unreal: "Unreal" };
+const WORDS: Record<string, string> = { dud: "A dud", good: "Good", great: "Great", unreal: "Magic" };
 
 function read(key: string): string {
   try {
@@ -95,6 +95,7 @@ export default function YouPanel() {
         <Link href="/feedback" className="btn small ghost" style={{ flex: 1 }}>Send feedback</Link>
         <Link href="/suggest" className="btn small ghost" style={{ flex: 1 }}>Suggest a spot</Link>
       </div>
+      <Link href="/welcome" className="quiet-link">Run the setup walkthrough again</Link>
       <p className="foot">Your name, pace and sunset log are kept on this phone only. There are no accounts yet.</p>
     </div>
   );

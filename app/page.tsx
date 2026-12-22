@@ -1,4 +1,6 @@
+import { cookies } from "next/headers";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import Sky from "@/components/Sky";
 import TabBar from "@/components/TabBar";
 import TestNote from "@/components/TestNote";
@@ -8,9 +10,11 @@ import { clock, dayLabel } from "@/lib/sun";
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
-const LEVELS = ["bad", "good", "better", "best"] as const;
+const LEVELS = ["dud", "good", "great", "magic"] as const;
 
 export default async function TonightPage() {
+  // First visit on this phone: walk through setup before showing anything else.
+  if (!(await cookies()).get("onboarded")) redirect("/welcome");
   const { sun, forecast, plans } = await loadTonight();
   const when = sun.isTomorrow ? "Tomorrow" : "Tonight";
 

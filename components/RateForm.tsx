@@ -7,7 +7,7 @@ const OPTIONS = [
   { id: "dud", label: "A dud" },
   { id: "good", label: "Good" },
   { id: "great", label: "Great" },
-  { id: "unreal", label: "Unreal" },
+  { id: "unreal", label: "Magic" },
 ];
 
 function toMinutes(clock: string): number {

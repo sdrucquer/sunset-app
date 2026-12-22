@@ -11,7 +11,7 @@ import { TZ } from "./constants";
  * This turns those into a 0-100 score and a plain word. The weights are a
  * starting guess and get tuned against the ratings people send in.
  */
-export type Level = "bad" | "good" | "better" | "best";
+export type Level = "dud" | "good" | "great" | "magic";
 
 export type Factor = { key: string; label: string; value: string; points: number; max: number; note: string };
 
@@ -48,10 +48,10 @@ function band(x: number, zeroLo: number, lo: number, hi: number, zeroHi: number)
 }
 
 export function levelFor(score: number): { level: Level; word: string } {
-  if (score >= 75) return { level: "best", word: "Best" };
-  if (score >= 55) return { level: "better", word: "Better" };
+  if (score >= 75) return { level: "magic", word: "Magic" };
+  if (score >= 55) return { level: "great", word: "Great" };
   if (score >= 32) return { level: "good", word: "Good" };
-  return { level: "bad", word: "Bad" };
+  return { level: "dud", word: "Dud" };
 }
 
 export async function getForecast(at: LatLon, sunset: Date): Promise<Forecast | null> {
@@ -138,7 +138,7 @@ export async function getForecast(at: LatLon, sunset: Date): Promise<Forecast | 
   score = Math.max(0, Math.min(100, score));
   const { level, word } = levelFor(score);
   const headline =
-    level === "best" ? "This one looks special. Go." : level === "better" ? "Better than usual. Go see it." : level === "good" ? "A decent sunset. Worth it if you're free." : "Probably a dud tonight.";
+    level === "magic" ? "This one looks like magic. Go." : level === "great" ? "A great one tonight. Go see it." : level === "good" ? "A decent sunset. Worth it if you're free." : "Probably a dud tonight.";
   const hourLabel = new Intl.DateTimeFormat("en-US", { timeZone: TZ, hour: "numeric" }).format(new Date(Math.round(sunset.getTime() / 3600000) * 3600000));
   return { score, level, word, headline, factors, updated: new Date().toISOString(), hourLabel };
 }

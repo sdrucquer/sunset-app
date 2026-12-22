@@ -9,8 +9,8 @@ type InstallPrompt = Event & { prompt: () => Promise<void> };
 
 const QUALITY_LABELS: { id: Quality; label: string }[] = [
   { id: "any", label: "Any" },
-  { id: "average", label: "Average or better" },
-  { id: "great", label: "Only great" },
+  { id: "average", label: "Good or better" },
+  { id: "great", label: "Great or magic" },
 ];
 
 function keyBytes(base64url: string): Uint8Array<ArrayBuffer> {
@@ -37,7 +37,7 @@ function writeStore(key: string, value: string) {
   }
 }
 
-export default function SetupFlow() {
+export default function SetupFlow({ only }: { only?: "alerts" | "home" } = {}) {
   const [platform, setPlatform] = useState<Platform>("other");
   const [installed, setInstalled] = useState(false);
   const [installPrompt, setInstallPrompt] = useState<InstallPrompt | null>(null);
@@ -47,6 +47,7 @@ export default function SetupFlow() {
   const [quality, setQuality] = useState<Quality>("average");
   const [home, setHome] = useState<string | null>(null);
   const [homeNote, setHomeNote] = useState<{ text: string; error?: boolean } | null>(null);
+  const [place, setPlace] = useState("");
 
   useEffect(() => {
     const ua = navigator.userAgent;
@@ -174,11 +175,26 @@ export default function SetupFlow() {
     );
   }
 
+  async function findPlace() {
+    setHomeNote(null);
+    try {
+      const res = await fetch(`/api/geocode?q=${encodeURIComponent(place)}`);
+      const data = (await res.json().catch(() => ({}))) as { lat?: number; lon?: number; place?: string; error?: string };
+      if (!res.ok || data.lat == null || data.lon == null) {
+        setHomeNote({ text: data.error ?? "Couldn't find that place.", error: true });
+        return;
+      }
+      await saveHome(data.lat, data.lon, `Home area set near ${data.place}.`);
+    } catch {
+      setHomeNote({ text: "No connection. Try again in a moment.", error: true });
+    }
+  }
+
   const needsInstallFirst = platform === "ios" && !installed;
 
   return (
     <div className="stack" style={{ gap: 10 }}>
-      <section className={`card${installed ? "" : " lead"} stack`} style={{ gap: 10 }} aria-label="Step 1: add to Home Screen">
+      {!only && <section className={`card${installed ? "" : " lead"} stack`} style={{ gap: 10 }} aria-label="Step 1: add to Home Screen">
         <div className="step">
           <span className={`step-num${installed ? " done" : ""}`}>{installed ? "✓" : "1"}</span>
           <div className="stack" style={{ gap: 4 }}>
@@ -204,9 +220,9 @@ export default function SetupFlow() {
             Install
           </button>
         )}
-      </section>
+      </section>}
 
-      <section className="card stack" style={{ gap: 10 }} aria-label="Step 2: turn on alerts">
+      {only !== "home" && <section className="card stack" style={{ gap: 10 }} aria-label="Step 2: turn on alerts">
         <div className="step">
           <span className={`step-num${alertsOn ? " done" : ""}`}>{alertsOn ? "✓" : "2"}</span>
           <div className="stack" style={{ gap: 4 }}>
@@ -231,18 +247,22 @@ export default function SetupFlow() {
           </button>
         )}
         {alertNote && <p className={`status${alertNote.error ? " error" : ""}`} role={alertNote.error ? "alert" : "status"}>{alertNote.text}</p>}
-      </section>
+      </section>}
 
-      <section className="card stack" style={{ gap: 10 }} aria-label="Step 3: set your home area">
+      {only !== "alerts" && <section className="card stack" style={{ gap: 10 }} aria-label="Step 3: set your home area">
         <div className="step">
           <span className={`step-num${home ? " done" : ""}`}>{home ? "✓" : "3"}</span>
           <div className="stack" style={{ gap: 4 }}>
             <strong>{home ? "Home area saved" : "Set your home area"}</strong>
-            <span className="note">A rough area is enough. It&rsquo;s read once, rounded, and never tracked.</span>
+            <span className="note">Alerts are worked out before you open the app, so we need a rough starting point. A town or ZIP is enough. No street address, no tracking.</span>
           </div>
         </div>
         <div className="row" style={{ gap: 8 }}>
-          <button type="button" className="btn small" style={{ flex: 1 }} onClick={useMyLocation}>
+          <input className="field" type="text" autoComplete="postal-code" aria-label="Town or ZIP code" placeholder="Town or ZIP code" value={place} onChange={(e) => setPlace(e.target.value)} style={{ flex: 1, minWidth: 0 }} />
+          <button type="button" className="btn small" style={{ width: "auto" }} onClick={findPlace}>Set</button>
+        </div>
+        <div className="row" style={{ gap: 8 }}>
+          <button type="button" className="btn small ghost" style={{ flex: 1 }} onClick={useMyLocation}>
             Use where I am
           </button>
           <button type="button" className="btn small ghost" style={{ flex: 1 }} onClick={() => saveHome(DEFAULT_HOME.lat, DEFAULT_HOME.lon, "Home area set to Pottstown.")}>
@@ -250,7 +270,7 @@ export default function SetupFlow() {
           </button>
         </div>
         {homeNote && <p className={`status${homeNote.error ? " error" : ""}`} role={homeNote.error ? "alert" : "status"}>{homeNote.text}</p>}
-      </section>
+      </section>}
     </div>
   );
 }

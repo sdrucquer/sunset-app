@@ -48,7 +48,7 @@ export default async function ForecastPage() {
             </section>
           ))}
           <p className="note">
-            Weather for the hour around {f.hourLabel} from Open-Meteo, at your home area and about 100 km toward the setting sun. Bad is under 32, Good 32 to 54, Better 55 to 74, Best 75 and up. This is a first version: the
+            Weather for the hour around {f.hourLabel} from Open-Meteo, at your home area and about 100 km toward the setting sun. Dud is under 32, Good 32 to 54, Great 55 to 74, Magic 75 and up. This is a first version: the
             weights get tuned against the ratings people send after each sunset.
           </p>
         </>

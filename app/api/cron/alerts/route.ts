@@ -12,8 +12,8 @@ export const maxDuration = 120;
 // Runs every five minutes (see vercel.json). For each phone signed up for alerts it
 // works out tonight's first pick and sends one alert about 30 minutes before the
 // time to leave, if the forecast is good enough for that person's setting.
-const RANK: Record<Level, number> = { bad: 0, good: 1, better: 2, best: 3 };
-const NEEDED: Record<string, number> = { any: 0, average: 1, great: 3 };
+const RANK: Record<Level, number> = { dud: 0, good: 1, great: 2, magic: 3 };
+const NEEDED: Record<string, number> = { any: 0, average: 1, great: 2 };
 const LEAD_MIN = 30;
 const WINDOW_MIN = 6;
 
