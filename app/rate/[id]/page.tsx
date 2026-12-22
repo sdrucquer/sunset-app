@@ -1,10 +1,8 @@
 import { notFound } from "next/navigation";
 import RateForm from "@/components/RateForm";
 import Sky from "@/components/Sky";
-import { readHome } from "@/lib/home";
-import { planFor } from "@/lib/plan";
-import { getSpot } from "@/lib/spots";
-import { TZ, nextSunDay } from "@/lib/sun";
+import { TZ } from "@/lib/sun";
+import { loadSpotPlan } from "@/lib/tonight";
 
 export const dynamic = "force-dynamic";
 
@@ -14,11 +12,11 @@ function todayYmd(): string {
 
 export default async function RatePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const spot = getSpot(id);
-  if (!spot) notFound();
   // A rating is always about today's sunset, even once it is dark.
   const date = todayYmd();
-  const plan = planFor(spot, nextSunDay(await readHome(), new Date(), date));
+  const data = await loadSpotPlan(id, date);
+  if (!data) notFound();
+  const { plan, spot } = data;
 
   return (
     <>

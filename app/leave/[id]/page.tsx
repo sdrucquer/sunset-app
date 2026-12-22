@@ -4,19 +4,17 @@ import BackLink from "@/components/BackLink";
 import { LeaveCountdown } from "@/components/Countdown";
 import Sky from "@/components/Sky";
 import TestNote from "@/components/TestNote";
-import { readHome } from "@/lib/home";
-import { planFor } from "@/lib/plan";
-import { SETTLE_MIN, getSpot, mapsLink } from "@/lib/spots";
-import { nextSunDay } from "@/lib/sun";
+import { SETTLE_MIN, mapsLink } from "@/lib/spots";
+import { loadSpotPlan } from "@/lib/tonight";
 
 export const dynamic = "force-dynamic";
 
 export default async function LeavePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const spot = getSpot(id);
-  if (!spot) notFound();
-  const plan = planFor(spot, nextSunDay(await readHome()));
-  const total = spot.driveMin + spot.hikeMin + SETTLE_MIN;
+  const data = await loadSpotPlan(id);
+  if (!data) notFound();
+  const { plan, spot } = data;
+  const total = plan.driveMin + plan.hikeMin + SETTLE_MIN;
 
   return (
     <>
@@ -35,20 +33,20 @@ export default async function LeavePage({ params }: { params: Promise<{ id: stri
             <span className="sheet-figure gold">{plan.leaveStr}</span>
           </div>
           <div className="stack" style={{ gap: 2, alignItems: "flex-end" }}>
-            <span className="label" style={{ fontSize: 11 }}>Sun at the ridge</span>
+            <span className="label" style={{ fontSize: 11 }}>Sun at the skyline</span>
             <span className="sheet-figure">{plan.ridgeStr}</span>
           </div>
         </div>
 
         <div>
           <div className="bar" aria-hidden="true">
-            <span style={{ flex: spot.driveMin / total, background: "#A894B0" }} />
-            <span style={{ flex: spot.hikeMin / total, background: "#FFC56B" }} />
+            <span style={{ flex: plan.driveMin / total, background: "#A894B0" }} />
+            <span style={{ flex: plan.hikeMin / total, background: "#FFC56B" }} />
             <span style={{ flex: SETTLE_MIN / total, background: "#FFF0CF" }} />
           </div>
           <div className="bar-labels">
-            <span style={{ flex: spot.driveMin / total }}>Drive {spot.driveMin}</span>
-            <span style={{ flex: spot.hikeMin / total }}>{spot.walkWord === "hike" ? "Hike" : "Walk"} {spot.hikeMin}</span>
+            <span style={{ flex: plan.driveMin / total }}>Drive {plan.driveMin}</span>
+            <span style={{ flex: plan.hikeMin / total, whiteSpace: "nowrap" }}>{spot.walkWord === "hike" ? "Hike" : "Walk"} {plan.hikeMin}</span>
             <span style={{ flex: SETTLE_MIN / total, whiteSpace: "nowrap" }}>Settle {SETTLE_MIN}</span>
           </div>
         </div>
@@ -61,7 +59,7 @@ export default async function LeavePage({ params }: { params: Promise<{ id: stri
         <Link href={`/trail/${spot.id}`} className="btn ghost">
           I&rsquo;m at the trailhead
         </Link>
-        <TestNote />
+        <TestNote estimated={!plan.driveReal || !plan.earlyReal} />
       </main>
     </>
   );

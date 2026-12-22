@@ -1,0 +1,143 @@
+import { destination, type LatLon } from "./geo";
+import { sunAt } from "./horizon";
+import { HOUR, getJson } from "./net";
+import { TZ } from "./constants";
+
+/**
+ * Sunset quality, first version.
+ *
+ * A colourful sunset needs a "canvas" of mid and high cloud overhead, a clear
+ * gap low in the west for the light to get under it, and reasonably clean air.
+ * This turns those into a 0-100 score and a plain word. The weights are a
+ * starting guess and get tuned against the ratings people send in.
+ */
+export type Level = "bad" | "good" | "better" | "best";
+
+export type Factor = { key: string; label: string; value: string; points: number; max: number; note: string };
+
+export type Forecast = {
+  score: number;
+  level: Level;
+  word: string;
+  headline: string;
+  factors: Factor[];
+  updated: string;
+  hourLabel: string;
+};
+
+type Hourly = { time: string[]; [k: string]: (number | null)[] | string[] };
+
+function hourIndex(h: Hourly, when: Date): number {
+  // Open-Meteo returns local times like 2026-12-21T16:00. Match the hour nearest the sunset.
+  const fmt = new Intl.DateTimeFormat("sv-SE", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false });
+  const rounded = new Date(Math.round(when.getTime() / 3600000) * 3600000);
+  const key = fmt.format(rounded).replace(" ", "T");
+  return h.time.indexOf(key);
+}
+
+const num = (h: Hourly, k: string, i: number): number | null => {
+  const v = (h[k] as (number | null)[] | undefined)?.[i];
+  return typeof v === "number" ? v : null;
+};
+
+/** 1 inside [lo, hi], fading to 0 at `zeroLo` and `zeroHi`. */
+function band(x: number, zeroLo: number, lo: number, hi: number, zeroHi: number): number {
+  if (x >= lo && x <= hi) return 1;
+  if (x < lo) return Math.max(0, (x - zeroLo) / (lo - zeroLo));
+  return Math.max(0, (zeroHi - x) / (zeroHi - hi));
+}
+
+export function levelFor(score: number): { level: Level; word: string } {
+  if (score >= 75) return { level: "best", word: "Best" };
+  if (score >= 55) return { level: "better", word: "Better" };
+  if (score >= 32) return { level: "good", word: "Good" };
+  return { level: "bad", word: "Bad" };
+}
+
+export async function getForecast(at: LatLon, sunset: Date): Promise<Forecast | null> {
+  const az = sunAt(sunset, at).azimuth;
+  // The light for a sunset comes in low from beyond the horizon, so the sky about 100 km toward the sun matters as much as the sky overhead.
+  const west = destination(at, az, 100000);
+  const vars = "cloud_cover_low,cloud_cover_mid,cloud_cover_high,visibility,relative_humidity_2m,precipitation_probability";
+  const base = (p: LatLon) => `https://api.open-meteo.com/v1/forecast?latitude=${p.lat.toFixed(3)}&longitude=${p.lon.toFixed(3)}&hourly=${vars}&timezone=${encodeURIComponent(TZ)}&forecast_days=3`;
+  const [here, away, air] = await Promise.all([
+    getJson<{ hourly: Hourly }>(base(at), HOUR),
+    getJson<{ hourly: Hourly }>(base(west), HOUR),
+    getJson<{ hourly: Hourly }>(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${at.lat.toFixed(3)}&longitude=${at.lon.toFixed(3)}&hourly=aerosol_optical_depth&timezone=${encodeURIComponent(TZ)}&forecast_days=3`, HOUR),
+  ]);
+  if (!here?.hourly?.time) return null;
+  const i = hourIndex(here.hourly, sunset);
+  if (i < 0) return null;
+  const low = num(here.hourly, "cloud_cover_low", i) ?? 0;
+  const mid = num(here.hourly, "cloud_cover_mid", i) ?? 0;
+  const high = num(here.hourly, "cloud_cover_high", i) ?? 0;
+  const rain = num(here.hourly, "precipitation_probability", i) ?? 0;
+  const humidity = num(here.hourly, "relative_humidity_2m", i) ?? 60;
+  const visKm = (num(here.hourly, "visibility", i) ?? 20000) / 1000;
+  const j = away?.hourly?.time ? hourIndex(away.hourly, sunset) : -1;
+  const westLow = j >= 0 ? num(away!.hourly, "cloud_cover_low", j) : null;
+  const westMid = j >= 0 ? num(away!.hourly, "cloud_cover_mid", j) : null;
+  const k = air?.hourly?.time ? hourIndex(air.hourly, sunset) : -1;
+  const aod = k >= 0 ? num(air!.hourly, "aerosol_optical_depth", k) : null;
+
+  const canvasCover = Math.min(100, high * 0.6 + mid * 0.8);
+  const canvas = band(canvasCover, 0, 25, 65, 100);
+  const blockLocal = 1 - band(low, -1, 0, 25, 80);
+  const westBlockCover = westLow == null ? low : Math.min(100, westLow + (westMid ?? 0) * 0.3);
+  const gap = band(westBlockCover, -1, 0, 30, 85);
+  const dry = 1 - Math.min(1, rain / 70);
+  const clarity = (aod == null ? 0.7 : band(aod, -0.2, 0.05, 0.25, 0.7)) * 0.6 + band(humidity, 0, 20, 75, 100) * 0.2 + Math.min(1, visKm / 15) * 0.2;
+
+  const factors: Factor[] = [
+    {
+      key: "canvas",
+      label: "Cloud to catch the colour",
+      value: `${Math.round(high)}% high · ${Math.round(mid)}% mid`,
+      points: Math.round(canvas * 35),
+      max: 35,
+      note: canvasCover < 10 ? "Almost no high cloud. A clean, simple sunset with little colour overhead." : canvasCover > 85 ? "A thick deck. Colour only if it breaks." : "Mid and high cloud is what lights up pink and orange.",
+    },
+    {
+      key: "gap",
+      label: "Clear gap in the west",
+      value: westLow == null ? "no data" : `${Math.round(westLow)}% low cloud toward the sun`,
+      points: Math.round(gap * 30),
+      max: 30,
+      note: gap > 0.7 ? "The sun's light has a clear path in under the clouds." : gap > 0.35 ? "Some cloud low in the west may cut the light off early." : "Low cloud toward the sun is likely to block the light.",
+    },
+    {
+      key: "low",
+      label: "Low cloud over you",
+      value: `${Math.round(low)}% low cloud`,
+      points: Math.round((1 - blockLocal) * 15),
+      max: 15,
+      note: low < 25 ? "Little low cloud in the way." : low < 60 ? "Patchy low cloud. It can hide the best part." : "Mostly overcast down low.",
+    },
+    {
+      key: "air",
+      label: "Clear air",
+      value: `${aod == null ? "haze n/a" : "haze " + aod.toFixed(2)} · ${Math.round(humidity)}% humidity · ${Math.round(visKm)} km visibility`,
+      points: Math.round(clarity * 12),
+      max: 12,
+      note: clarity > 0.7 ? "Clean air keeps the colours sharp." : "Haze or damp air will soften the colours.",
+    },
+    {
+      key: "rain",
+      label: "Staying dry",
+      value: `${Math.round(rain)}% chance of rain`,
+      points: Math.round(dry * 8),
+      max: 8,
+      note: rain < 20 ? "Dry." : rain < 50 ? "A shower is possible." : "Rain is likely around sunset.",
+    },
+  ];
+  let score = factors.reduce((s, f) => s + f.points, 0);
+  // A completely blocked sky caps the score whatever else looks good.
+  if (gap < 0.15 || blockLocal > 0.85) score = Math.min(score, 28);
+  if (rain >= 70) score = Math.min(score, 25);
+  score = Math.max(0, Math.min(100, score));
+  const { level, word } = levelFor(score);
+  const headline =
+    level === "best" ? "This one looks special. Go." : level === "better" ? "Better than usual. Go see it." : level === "good" ? "A decent sunset. Worth it if you're free." : "Probably a dud tonight.";
+  const hourLabel = new Intl.DateTimeFormat("en-US", { timeZone: TZ, hour: "numeric" }).format(new Date(Math.round(sunset.getTime() / 3600000) * 3600000));
+  return { score, level, word, headline, factors, updated: new Date().toISOString(), hourLabel };
+}

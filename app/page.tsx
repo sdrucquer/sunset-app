@@ -1,33 +1,43 @@
 import Link from "next/link";
 import Sky from "@/components/Sky";
+import TabBar from "@/components/TabBar";
 import TestNote from "@/components/TestNote";
-import { readHome } from "@/lib/home";
-import { planFor } from "@/lib/plan";
-import { SPOTS } from "@/lib/spots";
-import { clock, dayLabel, nextSunDay } from "@/lib/sun";
+import { loadTonight } from "@/lib/tonight";
+import { clock, dayLabel } from "@/lib/sun";
 
 export const dynamic = "force-dynamic";
 
+const LEVELS = ["bad", "good", "better", "best"] as const;
+
 export default async function TonightPage() {
-  const home = await readHome();
-  const sun = nextSunDay(home);
-  const plans = SPOTS.map((spot) => planFor(spot, sun));
+  const { sun, forecast, plans } = await loadTonight();
   const when = sun.isTomorrow ? "Tomorrow" : "Tonight";
 
   return (
     <>
-      <div className="hero" style={{ height: 296 }}>
-        <Sky height={296} mood="tonight" label="Sunset sky with the sun meeting a ridge" />
-        <div className="hero-text stack" style={{ gap: 8 }}>
+      <div className="hero" style={{ height: 264 }}>
+        <Sky height={264} mood="tonight" label="Sunset sky with the sun meeting a ridge" />
+        <div className="hero-text stack" style={{ gap: 8, top: "calc(38px + env(safe-area-inset-top))" }}>
           <span className="label" style={{ color: "#E2D2E8" }}>
-            {when} · {dayLabel(sun.date)}
+            {when} · {dayLabel(sun.date)} · sunset {clock(sun.sunset)}
           </span>
-          <h1 className="display" style={{ fontSize: 40, lineHeight: "42px" }}>Sunset at {clock(sun.sunset)}.</h1>
-          <p className="display" style={{ fontSize: 20, lineHeight: "26px", fontWeight: 600 }}>Here&rsquo;s when to leave.</p>
+          <h1 className="display" style={{ fontSize: 31, lineHeight: "34px", maxWidth: 300 }}>{forecast ? forecast.headline : "Here's when to leave."}</h1>
+          {forecast ? (
+            <Link href="/forecast" className="row" style={{ gap: 8, textDecoration: "none", alignSelf: "flex-start", minHeight: 44 }} aria-label={`Rated ${forecast.word}. See why`}>
+              <span className="levels">
+                {LEVELS.map((l) => (
+                  <span key={l} className={l === forecast.level ? "on" : ""}>{l}</span>
+                ))}
+              </span>
+              <span className="pill" style={{ color: "#FFF4E6" }}>Why?</span>
+            </Link>
+          ) : (
+            <span className="pill" style={{ alignSelf: "flex-start", color: "#E2D2E8" }}>Forecast unavailable right now</span>
+          )}
         </div>
       </div>
 
-      <main className="body" style={{ gap: 10 }}>
+      <main className="body" style={{ gap: 10, paddingTop: 14 }}>
         {sun.isTomorrow && <p className="note">Today&rsquo;s sunset has passed. These are tomorrow&rsquo;s times.</p>}
         <h2 className="h2">Three ways to catch it</h2>
         {plans.map((plan, i) => (
@@ -36,9 +46,9 @@ export default async function TonightPage() {
               <span className={`tag${i === 0 ? "" : " quiet"}`}>{plan.spot.tag}</span>
               <span className="pick-name">{plan.spot.name}</span>
               <span className="note">
-                {plan.spot.driveMin} min drive · {plan.spot.hikeMin} min {plan.spot.walkWord}
+                {plan.driveMin} min drive · {plan.hikeMin} min {plan.spot.walkWord}
               </span>
-              <span className="note" style={{ color: plan.spot.accessOk ? "#C9B8CF" : "#FFC56B" }}>{plan.spot.access}</span>
+              <span className="note" style={{ color: plan.spot.accessOk ? "#C9B8CF" : "#FFC56B" }}>{plan.spot.access.split(".")[0].split(":")[0]}</span>
             </span>
             <span className="pick-time">
               <span className="label" style={{ fontSize: 10 }}>Leave by</span>
@@ -46,11 +56,9 @@ export default async function TonightPage() {
             </span>
           </Link>
         ))}
-        <Link href="/setup" className="quiet-link">
-          Alerts and setup
-        </Link>
-        <TestNote />
+        <TestNote estimated={plans.some((p) => !p.driveReal || !p.earlyReal)} />
       </main>
+      <TabBar active="tonight" />
     </>
   );
 }

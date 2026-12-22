@@ -1,20 +1,31 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import Sky from "@/components/Sky";
-import { planFor } from "@/lib/plan";
-import { getSpot, mapsLink } from "@/lib/spots";
-import { DEFAULT_HOME, dayLabel, isYmd, nextSunDay } from "@/lib/sun";
+import type { Metadata } from "next";
+import { mapsLink } from "@/lib/spots";
+import { dayLabel, isYmd } from "@/lib/sun";
+import { loadSpotPlan } from "@/lib/tonight";
 
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ d?: string }> }): Promise<Metadata> {
+  const { id } = await params;
+  const { d } = await searchParams;
+  const data = await loadSpotPlan(id, isYmd(d) ? d : undefined);
+  if (!data) return {};
+  const title = `Sunset at ${data.spot.name}: be there by ${data.plan.parkStr}`;
+  const description = `Come watch the sunset with me. Be at the trailhead by ${data.plan.parkStr}; the sun goes at ${data.plan.ridgeStr}.`;
+  const image = `/invite/${id}/card${isYmd(d) ? `?d=${d}` : ""}`;
+  return { title, description, openGraph: { title, description, images: [{ url: image, width: 1200, height: 630 }] }, twitter: { card: "summary_large_image", title, description, images: [image] } };
+}
 
 // What a friend sees from a share link. No account and no install needed.
 export default async function InvitePage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ d?: string }> }) {
   const { id } = await params;
   const { d } = await searchParams;
-  const spot = getSpot(id);
-  if (!spot) notFound();
-  const sun = nextSunDay(DEFAULT_HOME, new Date(), isYmd(d) ? d : undefined);
-  const plan = planFor(spot, sun);
+  const data = await loadSpotPlan(id, isYmd(d) ? d : undefined);
+  if (!data) notFound();
+  const { plan, spot, sun } = data;
 
   return (
     <>
@@ -39,12 +50,12 @@ export default async function InvitePage({ params, searchParams }: { params: Pro
 
         <ul style={{ listStyle: "none", margin: "14px 0 0", padding: 0, display: "flex", flexDirection: "column", gap: 6, fontSize: 14, lineHeight: "20px" }}>
           <li className="row" style={{ gap: 10 }}>
-            <strong className="gold" style={{ width: 56, flexShrink: 0 }}>{spot.hikeMin} min</strong>
+            <strong className="gold" style={{ width: 56, flexShrink: 0 }}>{plan.hikeMin} min</strong>
             {spot.walkWord} up to the view
           </li>
           <li className="row" style={{ gap: 10 }}>
             <strong className="gold" style={{ width: 56, flexShrink: 0 }}>{plan.ridgeStr}</strong>
-            the sun meets the ridge
+            the sun meets the skyline
           </li>
           <li className="row" style={{ gap: 10 }}>
             <strong className="gold" style={{ width: 56, flexShrink: 0 }}>{plan.darkStr}</strong>

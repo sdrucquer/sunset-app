@@ -3,27 +3,22 @@ import { notFound } from "next/navigation";
 import BackLink from "@/components/BackLink";
 import InviteButton from "@/components/InviteButton";
 import TestNote from "@/components/TestNote";
-import { readHome } from "@/lib/home";
-import { planFor } from "@/lib/plan";
-import { getSpot } from "@/lib/spots";
-import { nextSunDay } from "@/lib/sun";
+import { loadSpotPlan } from "@/lib/tonight";
 
 export const dynamic = "force-dynamic";
 
 export default async function SpotPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const spot = getSpot(id);
-  if (!spot) notFound();
-  const sun = nextSunDay(await readHome());
-  const plan = planFor(spot, sun);
-  const early = spot.ridgeEarlyMin;
+  const data = await loadSpotPlan(id);
+  if (!data) notFound();
+  const { plan, spot, sun } = data;
 
   return (
     <>
-      <div className="hero" style={{ height: 232, background: "#3A2350" }}>
+      <div className="hero" style={{ height: 220, background: spot.photo ? `#3A2350 url(${spot.photo.src}) center / cover no-repeat` : "#3A2350" }}>
         <BackLink href="/" label="Back to the three picks" />
-        <span className="note" style={{ position: "absolute", left: 0, right: 0, bottom: 18, textAlign: "center", color: "#E2D2E8" }}>
-          Photo from this spot coming soon
+        <span className="note" style={{ position: "absolute", left: 12, right: 12, bottom: 10, textAlign: spot.photo ? "right" : "center", color: "#E2D2E8" }}>
+          {spot.photo ? <a href={spot.photo.link} style={{ color: "#FFF4E6", background: "rgba(23,17,31,0.7)", padding: "2px 6px", borderRadius: 6, textDecoration: "none" }}>{spot.photo.credit}</a> : "Photo from this spot coming soon"}
         </span>
       </div>
 
@@ -31,13 +26,12 @@ export default async function SpotPage({ params }: { params: Promise<{ id: strin
         <div className="stack" style={{ gap: 6 }}>
           <span className="tag">{spot.tag}</span>
           <h1 className="display h1">{spot.name}</h1>
-          <p className="note">
-            {spot.driveMin} min drive · {spot.hikeMin} min {spot.walkWord} · {spot.access}
-          </p>
+          <p className="sub">{spot.blurb}</p>
+          <p className="note" style={{ color: spot.accessOk ? "#C9B8CF" : "#FFC56B" }}>{spot.access}</p>
         </div>
 
         <section className="card stack" style={{ gap: 10, borderColor: "transparent" }} aria-label="When the sun disappears here">
-          <svg viewBox="0 0 314 84" role="img" aria-label="The sun meets the ridge before the official sunset" style={{ display: "block", width: "100%", borderRadius: 10 }}>
+          <svg viewBox="0 0 314 84" role="img" aria-label="The sun meets the skyline before the official sunset" style={{ display: "block", width: "100%", borderRadius: 10 }}>
             <rect width="314" height="30" fill="#4A2260" />
             <rect y="30" width="314" height="18" fill="#872C62" />
             <rect y="48" width="314" height="14" fill="#EC683B" />
@@ -54,45 +48,42 @@ export default async function SpotPage({ params }: { params: Promise<{ id: strin
             <span className="note">{plan.sunsetStr} official</span>
           </div>
           <p className="note">
-            A ridge to the west hides the sun about {early} minutes early. The times below allow for it.
+            {plan.earlyMin > 0
+              ? `The skyline to the ${plan.sunDirection} hides the sun about ${plan.earlyMin} minutes early. The times below allow for it.`
+              : `The view to the ${plan.sunDirection} is open, so the sun sets here at about the official time.`}
           </p>
         </section>
 
         <ol className="timeline">
-          <li>
-            <span className="t">{plan.leaveStr}</span>
-            <span className="dot" />
-            <span className="what">Leave home</span>
-          </li>
-          <li>
-            <span className="t">{plan.parkStr}</span>
-            <span className="dot" />
-            <span className="what">Park at {spot.parkAt}</span>
-          </li>
-          <li>
-            <span className="t">{plan.atViewStr}</span>
-            <span className="dot" />
-            <span className="what">At the view, 10 minutes early</span>
-          </li>
-          <li className="key">
-            <span className="t">{plan.ridgeStr}</span>
-            <span className="dot" />
-            <span className="what">The sun meets the ridge</span>
-          </li>
-          <li className="last">
-            <span className="t">{plan.darkStr}</span>
-            <span className="dot" />
-            <span className="what">Dark. Bring a light</span>
-          </li>
+          <li><span className="t">{plan.leaveStr}</span><span className="dot" /><span className="what">Leave home ({plan.driveMin} min drive)</span></li>
+          <li><span className="t">{plan.parkStr}</span><span className="dot" /><span className="what">Park at {spot.parkAt}</span></li>
+          <li><span className="t">{plan.atViewStr}</span><span className="dot" /><span className="what">At the view, 10 minutes early</span></li>
+          <li className="key"><span className="t">{plan.ridgeStr}</span><span className="dot" /><span className="what">The sun meets the skyline</span></li>
+          <li className="last"><span className="t">{plan.darkStr}</span><span className="dot" /><span className="what">Dark. Bring a light</span></li>
         </ol>
 
         <div className="row" style={{ gap: 10 }}>
-          <Link href={`/leave/${spot.id}`} className="btn" style={{ flex: 1 }}>
-            I&rsquo;m going
-          </Link>
+          <Link href={`/leave/${spot.id}`} className="btn" style={{ flex: 1 }}>I&rsquo;m going</Link>
           <InviteButton spotId={spot.id} spotName={spot.name} date={sun.date} />
         </div>
-        <TestNote />
+
+        <section className="card stack" style={{ gap: 8, borderColor: "transparent" }}>
+          <span className="label" style={{ fontSize: 11 }}>Good to know</span>
+          <ul className="facts">{spot.facts.map((f) => <li key={f}>{f}</li>)}</ul>
+        </section>
+
+        <details className="card" style={{ borderColor: "transparent" }}>
+          <summary style={{ cursor: "pointer", fontSize: 14, fontWeight: 600, minHeight: 28 }}>How these times were worked out</summary>
+          <div className="stack" style={{ gap: 6, marginTop: 10 }}>
+            <div className="kv"><span>Drive</span><span>{plan.driveReal ? `${plan.driveMin} min, ${plan.driveKm} km by road from your home area (typical, no live traffic)` : `${plan.driveMin} min (stored estimate; live lookup failed)`}</span></div>
+            <div className="kv"><span>{spot.walkWord === "hike" ? "Hike" : "Walk"}</span><span>{plan.hikeMetres != null ? `${plan.hikeMin} min for ${(plan.hikeMetres / 1609).toFixed(1)} mi and ${Math.round((plan.hikeClimb ?? 0) * 3.28)} ft of climb${plan.hikeReal ? "" : " (straight-line estimate)"}` : `${plan.hikeMin} min (stored estimate; view point not pinned yet)`}</span></div>
+            <div className="kv"><span>Sun hidden early</span><span>{plan.earlyReal ? `${plan.earlyMin} min: terrain rises ${plan.terrainDeg}° to the ${plan.sunDirection}, plus ${spot.treeAllowanceDeg}° allowed for trees` : `${plan.earlyMin} min (stored estimate; terrain lookup failed)`}</span></div>
+            <div className="kv"><span>Settle-in time</span><span>10 min before the sun goes</span></div>
+            <div className="kv"><span>Hours</span><span>{spot.accessSource}</span></div>
+            <p className="note">{spot.coordSource} Terrain is 90 m elevation data, which sees hills but not trees or buildings.</p>
+          </div>
+        </details>
+        <TestNote estimated={!plan.driveReal || !plan.earlyReal} />
       </main>
     </>
   );

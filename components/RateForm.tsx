@@ -51,6 +51,11 @@ export default function RateForm({ spotId, spotName, date, predicted }: { spotId
     const entry = { spotId, date, rating, observedTime: observed, predictedTime: predicted, deviceId: deviceId() };
     try {
       const res = await fetch("/api/ratings", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(entry) });
+      try {
+        const mine = JSON.parse(localStorage.getItem("my-sunsets") ?? "[]");
+        mine.push({ ...entry, spotName });
+        localStorage.setItem("my-sunsets", JSON.stringify(mine));
+      } catch {}
       if (res.ok) {
         setState("saved");
         return;

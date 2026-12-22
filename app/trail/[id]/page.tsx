@@ -3,18 +3,15 @@ import { notFound } from "next/navigation";
 import BackLink from "@/components/BackLink";
 import { TrailCountdown } from "@/components/Countdown";
 import TestNote from "@/components/TestNote";
-import { readHome } from "@/lib/home";
-import { planFor } from "@/lib/plan";
-import { getSpot } from "@/lib/spots";
-import { nextSunDay } from "@/lib/sun";
+import { loadSpotPlan } from "@/lib/tonight";
 
 export const dynamic = "force-dynamic";
 
 export default async function TrailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const spot = getSpot(id);
-  if (!spot) notFound();
-  const plan = planFor(spot, nextSunDay(await readHome()));
+  const data = await loadSpotPlan(id);
+  if (!data) notFound();
+  const { plan, spot } = data;
 
   return (
     <>
@@ -38,12 +35,12 @@ export default async function TrailPage({ params }: { params: Promise<{ id: stri
         <div className="stack" style={{ gap: 6 }}>
           <span className="label">{spot.name} · on foot</span>
           <h1 className="display" style={{ fontSize: 36, lineHeight: "40px" }}>
-            {spot.hikeMin} min to the view
+            {plan.hikeMin} min to the view
           </h1>
-          <TrailCountdown ridgeIso={plan.ridge.toISOString()} hikeMin={spot.hikeMin} ridgeStr={plan.ridgeStr} />
+          <TrailCountdown ridgeIso={plan.ridge.toISOString()} hikeMin={plan.hikeMin} ridgeStr={plan.ridgeStr} />
         </div>
 
-        {spot.hikeMin > 10 && (
+        {plan.hikeMin > 10 && (
           <div className="card row" style={{ gap: 12, borderColor: "transparent" }}>
             <svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" style={{ flexShrink: 0 }}>
               <path d="M8 3h6l-1 5 2 3v8H7v-8l2-3-1-5zM7 13h8" fill="none" stroke="#FFC56B" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
@@ -56,7 +53,7 @@ export default async function TrailPage({ params }: { params: Promise<{ id: stri
           I made it
         </Link>
         <p className="note" style={{ textAlign: "center" }}>The drawing above is an illustration. The real trail map comes next.</p>
-        <TestNote />
+        <TestNote estimated={!plan.earlyReal} />
       </main>
     </>
   );

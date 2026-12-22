@@ -82,3 +82,21 @@ h1, h2, p { margin: 0; }
 .status { font-size: 13px; line-height: 18px; color: var(--gold); }
 .status.error { color: #ffb4a8; }
 .foot { margin-top: auto; padding-top: 14px; text-align: center; font-size: 12px; line-height: 17px; color: #a894b0; }
+
+.tabbar { position: sticky; bottom: 0; z-index: 5; flex-shrink: 0; display: flex; align-items: center; padding: 6px 12px calc(8px + env(safe-area-inset-bottom)); background: #1c1526; border-top: 1.5px solid var(--line); }
+.tabbar a { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 56px; color: #a894b0; text-decoration: none; font-size: 11px; font-weight: 600; }
+.tabbar a.on { color: var(--gold); }
+.levels { display: inline-flex; gap: 2px; padding: 3px; border-radius: 999px; background: var(--ink); }
+.levels span { padding: 5px 9px; border-radius: 999px; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #a894b0; }
+.levels span.on { background: var(--gold); color: var(--ink); }
+.meter { height: 6px; border-radius: 999px; background: var(--line); overflow: hidden; }
+.meter i { display: block; height: 100%; border-radius: 999px; background: var(--gold); }
+.thumb { width: 76px; height: 76px; flex-shrink: 0; border-radius: 12px; background: #3a2350 center / cover no-repeat; }
+.seg { display: flex; gap: 2px; padding: 3px; border-radius: 13px; background: var(--ink); }
+.seg button { flex: 1; min-height: 40px; border: 0; border-radius: 10px; background: transparent; color: var(--muted); font-size: 13px; font-weight: 600; }
+.seg button[aria-pressed="true"] { background: var(--gold); color: var(--ink); }
+.field { width: 100%; padding: 12px 14px; border-radius: 14px; border: 1.5px solid var(--line-strong); background: var(--surface); color: var(--cream); font: inherit; font-size: 16px; }
+.facts { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; font-size: 13px; line-height: 18px; color: var(--soft); }
+.kv { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; line-height: 18px; }
+.kv span:first-child { color: var(--muted); }
+.kv span:last-child { text-align: right; }

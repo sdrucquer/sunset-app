@@ -4,7 +4,10 @@ import "@fontsource-variable/bricolage-grotesque";
 import "./globals.css";
 
 // "Sunset" is a working title until the app has a real name.
+const SITE = process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000";
+
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE),
   title: "Sunset",
   description: "Know when to leave to catch a good sunset nearby.",
   appleWebApp: { capable: true, title: "Sunset", statusBarStyle: "black-translucent" },

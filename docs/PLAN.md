@@ -28,6 +28,11 @@ What makes it different from other sunset apps: it combines the forecast, the ti
 3. **Forecast and nightly alerts:** pull the forecast each afternoon, score it, send the alert at the right minute. Log each forecast next to the rating people give that evening.
 4. **Tune and widen:** adjust the scoring from the ratings, add auto-found spots, trail maps, photos, invite links with names.
 
+## Built since
+
+- Three tabs (Spots, Tonight, You), forecast score with a factor breakdown, live drive and walk times, and a terrain skyline for the sun-hidden time. All use free public services with no keys: Open-Meteo (weather, air quality, elevation), the OSRM demo router (driving) and the FOSSGIS foot router. These are fine for a beta but need paid or self-hosted replacements before a public launch.
+- Still not built: the nightly alert job, tree height data, trail maps, photos.
+
 ## Needed from the person who knows the spots
 
 - A dropped pin for where to park and where to stand at each spot.

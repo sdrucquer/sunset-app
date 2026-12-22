@@ -24,7 +24,7 @@ export async function POST(req: Request) {
     if (rows.length === 0) return NextResponse.json({ error: "Turn on alerts first." }, { status: 404 });
     const row = rows[0];
     const home = parseHome(row.home_lat != null && row.home_lon != null ? `${row.home_lat},${row.home_lon}` : undefined);
-    const plan = planFor(SPOTS[0], nextSunDay(home));
+    const plan = await planFor(SPOTS[0], nextSunDay(home), home);
     const delivered = await sendPush(
       { endpoint: row.endpoint as string, p256dh: row.p256dh as string, auth: row.auth as string },
       {
