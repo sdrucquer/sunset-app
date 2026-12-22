@@ -203,3 +203,11 @@ a, button, label, summary { touch-action: manipulation; -webkit-tap-highlight-co
 @media (orientation: landscape) and (max-height: 500px) and (min-width: 560px) and (pointer: coarse) {
   .upright { position: fixed; inset: 0; z-index: 20; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: var(--ink); font-size: 24px; }
 }
+
+/* Placing a spot on the map */
+.pinmap { position: relative; height: 330px; border-radius: 18px; overflow: hidden; background: var(--surface); isolation: isolate; }
+.pinmap .leaflet-container { background: var(--surface); font: inherit; }
+.pinmap .leaflet-control-attribution { font-size: 10px; }
+.pinmap .aim { position: absolute; z-index: 500; left: 50%; top: 50%; transform: translate(-50%, -100%); pointer-events: none; }
+.mapbtn { position: absolute; z-index: 500; top: 10px; min-height: 44px; padding: 0 13px; border: 0; border-radius: 12px; background: var(--ink); color: var(--cream); font-size: 13px; font-weight: 600; }
+.pinmap .pinned { display: flex !important; align-items: center; justify-content: center; border-radius: 9px; background: var(--ink); color: var(--gold); border: 1.5px solid var(--gold); font-size: 12px; font-weight: 700; box-sizing: border-box; }

@@ -66,6 +66,7 @@ export function ensureSchema(): Promise<void> {
         status text not null default 'new',
         created_at timestamptz not null default now()
       )`;
+      await q`alter table spot_suggestions add column if not exists park_lat double precision, add column if not exists park_lon double precision`;
       await q`create table if not exists alerts_sent (
         endpoint text not null,
         sunset_date date not null,

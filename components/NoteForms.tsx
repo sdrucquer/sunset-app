@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import PinMap, { type Pins } from "./PinMap";
 import { useEffect, useState } from "react";
 
 const field: React.CSSProperties = { width: "100%", padding: "12px 14px", borderRadius: 14, border: "1.5px solid #6B5A7C", background: "#221A2E", color: "#FFF4E6", font: "inherit", fontSize: 16 };
@@ -104,44 +105,30 @@ export function SuggestForm() {
   const [by, setBy] = useName();
   const [name, setSpotName] = useState("");
   const [notes, setNotes] = useState("");
-  const [pin, setPin] = useState<{ lat: number; lon: number } | null>(null);
-  const [pinNote, setPinNote] = useState("");
+  const [pins, setPins] = useState<Pins>({ view: null, park: null });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [sent, setSent] = useState(false);
-
-  function dropPin() {
-    setPinNote("");
-    if (!("geolocation" in navigator)) {
-      setPinNote("This browser can't share a location. Describe where it is in the notes instead.");
-      return;
-    }
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        setPin({ lat: pos.coords.latitude, lon: pos.coords.longitude });
-        setPinNote("Pinned where you're standing.");
-      },
-      () => setPinNote("Couldn't get a location. Describe where it is in the notes instead."),
-      { enableHighAccuracy: true, timeout: 15000 },
-    );
-  }
 
   async function send() {
     if (!name.trim()) {
       setError("Give the spot a name first.");
       return;
     }
+    if (!pins.view && !notes.trim()) {
+      setError("Set where to stand on the map, or describe where it is.");
+      return;
+    }
     setBusy(true);
     setError("");
-    const err = await post("/api/spots", { name, notes, suggestedBy: by, lat: pin?.lat, lon: pin?.lon, deviceId: deviceId() });
+    const err = await post("/api/spots", { name, notes, suggestedBy: by, lat: pins.view?.lat, lon: pins.view?.lon, parkLat: pins.park?.lat, parkLon: pins.park?.lon, deviceId: deviceId() });
     setBusy(false);
     if (err) setError(err);
     else {
       setSent(true);
       setSpotName("");
       setNotes("");
-      setPin(null);
-      setPinNote("");
+      setPins({ view: null, park: null });
     }
   }
 
@@ -149,17 +136,16 @@ export function SuggestForm() {
   return (
     <div className="stack" style={{ gap: 12 }}>
       <h1 className="display h1">Know a good sunset spot?</h1>
-      <p className="sub">Add it to the review list. If you&rsquo;re standing there now, drop a pin.</p>
+      <p className="sub">Find it on the map, wherever you are now. Only places anyone can visit, please.</p>
+      <PinMap pins={pins} onChange={setPins} onNamed={(n) => setSpotName((old) => old || n)} />
       <label className="stack" style={{ gap: 6 }}>
         <span className="note">Name of the spot</span>
         <input type="text" value={name} onChange={(e) => { setSpotName(e.target.value); setError(""); }} style={field} />
       </label>
       <label className="stack" style={{ gap: 6 }}>
-        <span className="note">Where to park, how long the walk is, anything to know</span>
+        <span className="note">How long the walk is, best time of year, anything to know</span>
         <textarea rows={4} value={notes} onChange={(e) => setNotes(e.target.value)} style={{ ...field, resize: "vertical" }} />
       </label>
-      <button type="button" className="btn small ghost" onClick={dropPin}>{pin ? "Pin again" : "Pin where I'm standing"}</button>
-      {pinNote && <p className="status" role="status">{pinNote}</p>}
       <label className="stack" style={{ gap: 6 }}>
         <span className="note">Your name (optional)</span>
         <input type="text" value={by} onChange={(e) => setBy(e.target.value)} autoComplete="given-name" style={field} />
