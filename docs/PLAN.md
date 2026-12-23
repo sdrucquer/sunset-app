@@ -89,3 +89,10 @@ Decided against: messages and group chats in the app. Everything stays free for 
 - **Rating the place** (`place_stars`): five small sunsets, one per phone, no words. Separate from Dud to Magic, which rate one night's sky.
 - **Home Screen push**: on a phone, setup has no quiet way past the install step, and the website always shows a "Get the app" bar that opens `/install`. It never shows inside the app.
 - **Living sky** (`components/LivingSky.tsx`, `lib/nightSky.ts`): the home picture is the sky right now from the home area (or "here"). Sun height, moon phase and tilt, 624 stars and 32 constellations are computed on the phone. It does not show clouds. Star data: d3-celestial, BSD 3-Clause (see `lib/stars.LICENSE`).
+
+## Added Dec 23: how was it?
+
+- **Trips** (`outings`, cookie `out`): "I'm going", "Sun's gone" and "I'm in" on a plan remember the trip. Home asks from 20 minutes after until a day and a half later. Phones with alerts on get one message after the walk and drive home, 9:30 pm at the latest. The server keeps the spot's id and never its location, for 14 days.
+- **`/after/[id]`**: sky (Dud to Magic), a photo, sunset/sunrise/both, and the place. Everything can be skipped. Replaces `/rate`, which forwards here.
+- **Said against saw**: what we called it when they set out is stored next to what they saw. `/review` lists the last 30.
+- **Sunset or sunrise, from people** (`facing_votes`): three or more answers with three quarters agreeing can take a public spot off one end of the day. Adding one always waits for `/review`, because a gate may be shut at that hour.

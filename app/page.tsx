@@ -2,6 +2,7 @@ import { cookies } from "next/headers";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
+import AfterCard from "@/components/AfterCard";
 import GoneCard from "@/components/GoneCard";
 import GlowStrip from "@/components/GlowStrip";
 import Lock from "@/components/Lock";
@@ -16,6 +17,8 @@ import TabBar from "@/components/TabBar";
 import TestNote from "@/components/TestNote";
 import Waiting from "@/components/Waiting";
 import Stars from "@/components/Stars";
+import { findSpot } from "@/lib/allSpots";
+import { OUT_COOKIE, parseOut, timeToAsk } from "@/lib/outings";
 import { readStars } from "@/lib/stars";
 import WhereFrom from "@/components/WhereFrom";
 import { isHere, readHomeLabel } from "@/lib/home";
@@ -23,7 +26,7 @@ import { loadNext, type When } from "@/lib/next";
 import { me } from "@/lib/people";
 import type { Plan } from "@/lib/plan";
 import { plansOf } from "@/lib/plans";
-import { sunDay, todayYmd, ampm, clockAp, dayWord, whenQuery } from "@/lib/sun";
+import { type Home, sunDay, todayYmd, ampm, clockAp, dayWord, whenQuery } from "@/lib/sun";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -45,6 +48,13 @@ async function myPlans() {
   return who ? { who, plans: await plansOf(who).catch(() => []) } : null;
 }
 
+/** The latest trip this phone said it was making, once it's over. */
+async function lastTrip(home: Home, now: Date) {
+  const out = parseOut((await cookies()).get(OUT_COOKIE)?.value).filter((o) => timeToAsk(sunDay(home, o.kind, o.date).time, now)).sort((a, b) => b.date.localeCompare(a.date))[0];
+  const spot = out && (await findSpot(out.id));
+  return spot ? { out, name: spot.name } : null;
+}
+
 async function NextScreen({ when }: { when: When }) {
   const [{ now, kind, home, day, plans, picks, mine, ratings, days, forecast, missed }, homeLabel, crew, here, stars] = await Promise.all([loadNext(when), readHomeLabel(), myPlans(), isHere(), readStars()]);
   const tooFar = picks.length > 0 && picks.every(({ plan: p }) => p.driveReal && p.driveMin > 120);
@@ -59,6 +69,7 @@ async function NextScreen({ when }: { when: When }) {
   const away = (p: Plan) => `${p.driveMin === 0 ? "Right at home" : `${p.driveMin} min drive`}${p.hikeMin > 0 ? ` · ${p.hikeMin} min ${p.spot.walkWord}` : ""}`;
   const hours = (p: Plan) => p.spot.private ? null : kind === "sunrise" ? "Check hours first" : p.spot.accessOk ? null : "Check closing time first";
   const official = sunDay(home, "sunset", todayYmd(now)).time.getTime();
+  const trip = await lastTrip(home, now);
   const watching = now.getTime() > official - 45 * 60000 && now.getTime() < official + 20 * 60000;
 
   return (
@@ -90,6 +101,7 @@ async function NextScreen({ when }: { when: When }) {
 
       <main className="body" style={{ gap: 12, paddingTop: 14 }}>
         {watching && <GoneCard />}
+        {trip && <AfterCard out={trip.out} name={trip.name} now={now} />}
         {crew?.plans.slice(0, 2).map((p) => <PlanRow key={p.id} plan={p} me={crew.who.id} />)}
         <nav className="days" aria-label="Pick a day">
           {days.map((d) => (

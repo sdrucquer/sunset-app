@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import type { Candidate, NewPhoto, Suggestion } from "@/lib/review";
+import type { Asked, Call, Candidate, NewPhoto, Suggestion } from "@/lib/review";
 
 type Lost = { winter: number; spring: number; summer: number } | null;
 
@@ -110,6 +110,32 @@ export function SuggestionCard({ s, west }: { s: Suggestion; west: Lost }) {
       </div>
       {error && <p className="status error" role="alert">{error}</p>}
     </article>
+  );
+}
+
+const GOOD = { s: "Sunset", r: "Sunrise", b: "Both" } as const;
+export function FacingCard({ a }: { a: Asked }) {
+  const { busy, error, run } = useDo();
+  return (
+    <article className="card stack" style={{ gap: 10 }}>
+      <span className="pick-name">{a.name}</span>
+      <span className="note">People say: {(["s", "r", "b"] as const).filter((g) => a.votes[g]).map((g) => `${GOOD[g].toLowerCase()} ${a.votes[g]}`).join(", ")}. The app says {GOOD[a.now].toLowerCase()}.</span>
+      <span className="note" style={{ color: "#FFC56B" }}>Sunrise note: {a.note}</span>
+      <div className="row" style={{ gap: 8 }}>
+        {(["s", "r", "b"] as const).map((g) => <button key={g} type="button" className={`btn small${g === a.now ? " ghost" : ""}`} style={{ flex: 1 }} disabled={!!busy} onClick={() => run("Saving…", "/api/review", { do: "facing", id: a.id, good: g })}>{GOOD[g]}</button>)}
+      </div>
+      {error && <p className="status error" role="alert">{error}</p>}
+    </article>
+  );
+}
+
+const nice = (w: string) => w[0].toUpperCase() + w.slice(1);
+export function CallRow({ c }: { c: Call }) {
+  return (
+    <div className="stack" style={{ gap: 2, padding: "10px 0", borderBottom: "1px solid var(--line)" }}>
+      <span style={{ fontSize: 14 }}><strong>{c.said ? `Said ${nice(c.said)}, saw ${nice(c.saw)}` : `Saw ${nice(c.saw)}`}</strong></span>
+      <span className="note">{c.spot} · {c.when} {c.kind}</span>
+    </div>
   );
 }
 

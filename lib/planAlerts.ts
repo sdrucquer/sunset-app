@@ -2,6 +2,7 @@ import { sql } from "./db";
 import { levelFor, type Level } from "./forecast";
 import { rateSpot } from "./next";
 import { tell } from "./notify";
+import { askAt } from "./outings";
 import { planFor } from "./plan";
 import { spotOf } from "./plans";
 import { sendPush } from "./push";
@@ -66,6 +67,12 @@ export async function planAlerts(now: Date): Promise<{ sent: number; busy: Set<s
       if (left > LEAD_MIN || left <= LEAD_MIN - WINDOW_MIN) continue;
       const claimed = await q`insert into plan_alerts_sent (plan_id, endpoint, date) values (${id}, ${endpoint}, ${today}) on conflict do nothing returning endpoint`;
       if (!claimed.length) continue;
+      // Ask how it was afterwards, but only people who said they're in and can open the spot themselves.
+      await q`insert into outings (device_id, date, kind, spot_id, endpoint, ask_at, said)
+        select ${`plan:${id}:${endpoint}`}, ${today}, ${kind}, ${r.spot_id}, ${endpoint}, ${askAt(plan).toISOString()}, ${rating ? levelFor(rating.score).level : null}
+        where exists (select 1 from plan_people g join push_subscriptions s on s.person_id = g.person_id where g.plan_id = ${id} and g.answer = 'in' and s.endpoint = ${endpoint}
+          and (${!r.spot_data} or g.person_id = ${r.owner} or exists (select 1 from list_spots ls join list_people lp on lp.list_id = ls.list_id where ls.id = ${r.spot_id} and lp.person_id = g.person_id)))
+        on conflict do nothing`;
       const ok = await sendPush({ endpoint, p256dh: s.p256dh as string, auth: s.auth as string }, { title: `Leave by ${clockAp(plan.leave)}`, body: `${spot.name}. ${plan.driveMin} min drive, then ${plan.hikeMin} min on foot.${going.length > 1 ? ` ${going.length} of you are going.` : ""}`, url }).catch(() => false);
       if (ok) sent++;
     }

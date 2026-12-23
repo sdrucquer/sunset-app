@@ -10,7 +10,7 @@ const PACES = [
   { id: "average", label: "Average" },
   { id: "quick", label: "Quick" },
 ];
-const WORDS: Record<string, string> = { dud: "A dud", good: "Good", great: "Great", unreal: "Magic" };
+const WORDS: Record<string, string> = { dud: "A dud", good: "Good", great: "Great", magic: "Magic", unreal: "Magic" };
 
 function read(key: string): string {
   try {

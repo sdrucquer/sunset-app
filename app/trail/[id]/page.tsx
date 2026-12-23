@@ -52,7 +52,7 @@ export default async function TrailPage({ params, searchParams }: { params: Prom
         )}
 
         {plan.kind === "sunset" && sunsetNow(plan.ridge, plan.official, new Date()) && <GoneCard spot={spot.id} />}
-        <Link href={`/rate/${spot.id}${whenQuery(day)}`} className="btn" style={{ marginTop: 6 }}>
+        <Link href={plan.kind === "sunset" && new Date() < plan.ridge ? `/gone?spot=${spot.id}` : `/after/${spot.id}${whenQuery(day)}`} className="btn" style={{ marginTop: 6 }}>
           I made it
         </Link>
         <p className="note" style={{ textAlign: "center" }}>The drawing above is an illustration. The real trail map comes next.</p>

@@ -1,37 +1,34 @@
 import { NextResponse } from "next/server";
+import { findSpot } from "@/lib/allSpots";
 import { dbConfigured, ensureSchema, sql } from "@/lib/db";
-import { findPublicSpot } from "@/lib/allSpots";
-import { isYmd, parseKind } from "@/lib/sun";
+import type { Level } from "@/lib/forecast";
+import { isYmd, parseKind, sunDay } from "@/lib/sun";
 
 export const dynamic = "force-dynamic";
 
-const RATINGS = ["dud", "good", "great", "unreal"];
-const TIME = /^\d{1,2}:\d{2}$/;
+const LEVELS: Level[] = ["dud", "good", "great", "magic"];
 
-type Body = { kind?: string; spotId?: string; date?: string; rating?: string; observedTime?: string; predictedTime?: string; deviceId?: string };
+type Body = { kind?: string; spotId?: string; date?: string; rating?: string; deviceId?: string };
 
+// How one sunset or sunrise looked. One answer per phone; sending again replaces it.
 export async function POST(req: Request) {
-  if (!dbConfigured()) {
-    return NextResponse.json({ error: "Ratings can't be saved on this build yet." }, { status: 503 });
-  }
-  let body: Body;
-  try {
-    body = (await req.json()) as Body;
-  } catch {
-    return NextResponse.json({ error: "Bad request." }, { status: 400 });
-  }
-  if (!body.spotId || (!/^mine-[a-z0-9]{6,12}$/.test(body.spotId) && !(await findPublicSpot(body.spotId))) || !isYmd(body.date) || !RATINGS.includes(body.rating ?? "")) {
-    return NextResponse.json({ error: "That rating was incomplete." }, { status: 400 });
-  }
-  const observed = body.observedTime && TIME.test(body.observedTime) ? body.observedTime : null;
-  const predicted = body.predictedTime && TIME.test(body.predictedTime) ? body.predictedTime : null;
-  const device = body.deviceId ? body.deviceId.slice(0, 64) : null;
+  if (!dbConfigured()) return NextResponse.json({ error: "Ratings can't be saved on this build yet." }, { status: 503 });
+  const body = ((await req.json().catch(() => null)) ?? {}) as Body;
+  const kind = parseKind(body.kind) ?? "sunset";
+  const device = typeof body.deviceId === "string" ? body.deviceId.slice(0, 64) : "";
+  // A shared list's spot is only found for people in that list.
+  const spot = body.spotId ? await findSpot(body.spotId) : undefined;
+  if (!spot || !device || !isYmd(body.date) || !LEVELS.includes(body.rating as Level)) return NextResponse.json({ error: "That rating was incomplete." }, { status: 400 });
+  // Before it happens there's nothing to rate.
+  if (new Date() < new Date(sunDay(spot.view, kind, body.date).time.getTime() - 60 * 60000)) return NextResponse.json({ error: "That one hasn't happened yet." }, { status: 400 });
   try {
     await ensureSchema();
-    await sql()`
-      insert into ratings (spot_id, sunset_date, kind, rating, observed_time, predicted_time, device_id)
-      values (${body.spotId}, ${body.date}, ${parseKind(body.kind) ?? "sunset"}, ${body.rating as string}, ${observed}, ${predicted}, ${device})`;
-    return NextResponse.json({ ok: true });
+    const q = sql();
+    const [out] = await q`select said from outings where device_id = ${device} and date = ${body.date} and kind = ${kind} and spot_id = ${spot.id}`;
+    const said = (out?.said as Level | null) ?? null;
+    await q`delete from ratings where device_id = ${device} and spot_id = ${spot.id} and sunset_date = ${body.date} and kind = ${kind}`;
+    await q`insert into ratings (spot_id, sunset_date, kind, rating, said, device_id) values (${spot.id}, ${body.date}, ${kind}, ${body.rating as string}, ${said}, ${device})`;
+    return NextResponse.json({ ok: true, said });
   } catch {
     return NextResponse.json({ error: "Couldn't save your rating. Try again in a minute." }, { status: 500 });
   }

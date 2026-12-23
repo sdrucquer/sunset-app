@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import BackLink from "@/components/BackLink";
-import { CandidateCard, LiveRow, PhotoCard, SuggestionCard, UnlockForm } from "@/components/ReviewParts";
+import { CallRow, CandidateCard, FacingCard, LiveRow, PhotoCard, SuggestionCard, UnlockForm } from "@/components/ReviewParts";
 import { DEFAULT_HOME } from "@/lib/constants";
 import { gateState } from "@/lib/gate";
 import { readReview, sunLost } from "@/lib/review";
@@ -23,7 +23,7 @@ export default async function ReviewPage() {
       </main>
     );
   }
-  const { suggestions, waiting, live, photos } = await readReview();
+  const { suggestions, waiting, live, photos, asked: facing, calls } = await readReview();
   await primeDrives(DEFAULT_HOME, waiting.map((c) => c.spot.park));
   const cards = await Promise.all(
     [...waiting].sort((a, b) => ORDER[a.verdict] - ORDER[b.verdict]).map(async (c) => {
@@ -43,6 +43,11 @@ export default async function ReviewPage() {
       <h2 className="h2">New photos ({photos.length})</h2>
       <p className="note">{photos.length ? "They already show in each spot's photos. Pick the ones worth using as the main picture." : "Nothing waiting."}</p>
       {photos.map((p) => <PhotoCard key={p.id} p={p} />)}
+      {facing.length > 0 && <h2 className="h2" style={{ marginTop: 8 }}>Sunset or sunrise? ({facing.length})</h2>}
+      {facing.map((a) => <FacingCard key={a.id} a={a} />)}
+      <h2 className="h2" style={{ marginTop: 8 }}>How our calls did ({calls.length})</h2>
+      {calls.length === 0 && <p className="note">Nobody has rated a sky yet.</p>}
+      {calls.length > 0 && <div className="card stack" style={{ gap: 0, padding: "4px 16px" }}>{calls.map((c) => <CallRow key={c.id} c={c} />)}</div>}
       <h2 className="h2" style={{ marginTop: 8 }}>Sent in by people ({asked.length})</h2>
       {asked.length === 0 && <p className="note">Nothing waiting.</p>}
       {asked.map((a) => <SuggestionCard key={a.s.id} s={a.s} west={a.west} />)}

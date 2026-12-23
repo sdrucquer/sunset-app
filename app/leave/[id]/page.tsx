@@ -4,6 +4,7 @@ import BackLink from "@/components/BackLink";
 import { LeaveCountdown } from "@/components/Countdown";
 import Sky from "@/components/Sky";
 import TestNote from "@/components/TestNote";
+import GoingOut from "@/components/GoingOut";
 import Directions from "@/components/Directions";
 import WhereFrom from "@/components/WhereFrom";
 import { isHere, readHomeLabel } from "@/lib/home";
@@ -23,6 +24,7 @@ export default async function LeavePage({ params, searchParams }: { params: Prom
 
   return (
     <>
+      <GoingOut id={spot.id} date={day.date} kind={day.kind} />
       <div className="hero" style={{ height: 470 }}>
         <Sky height={470} mood={sunset ? "leave" : "sunrise"} label={sunset ? "The sun still above the ridge, with its path down to it" : "The sun coming over the ridge"} />
         <BackLink href={`/spot/${spot.id}${whenQuery(day)}`} label={`Back to ${spot.name}`} />

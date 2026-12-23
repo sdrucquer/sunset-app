@@ -15,7 +15,7 @@ export async function readKind(k?: string): Promise<Kind> {
 }
 
 /** Spots worth offering: for sunrise, only ones that can be reached that early. */
-export const spotsFor = async (kind: Kind) => (await publicSpots()).filter((s) => kind === "sunset" || s.sunrise.ok);
+export const spotsFor = async (kind: Kind) => (await publicSpots()).filter((s) => (kind === "sunset" ? s.sunset !== false : s.sunrise.ok));
 
 /** Plans for every public spot, plus this phone's private ones when asked. */
 export async function plansFor(day: SunDay, home: Home, pace = 1, withMine = false): Promise<Plan[]> {

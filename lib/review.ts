@@ -1,14 +1,18 @@
 import { approvedSpots, publicSpots } from "./allSpots";
 import { CANDIDATES, type Candidate } from "./candidates";
+import { goodOf, readFacing, type Good, type Votes } from "./facing";
 import { ensureSchema, sql } from "./db";
 import { horizonFrom, sunEdge, type Side } from "./horizon";
 import type { Spot } from "./spots";
-import { sunDay } from "./sun";
+import { dayLabel, sunDay } from "./sun";
 import { loadTerrain } from "./terrain";
 
 export type Suggestion = { id: string; name: string; notes: string | null; by: string | null; view: { lat: number; lon: number } | null; park: { lat: number; lon: number } | null };
 
 export type NewPhoto = { id: string; spot: string; by: string | null };
+
+export type Asked = { id: string; name: string; now: Good; votes: Votes; note: string };
+export type Call = { id: string; when: string; spot: string; kind: string; said: string | null; saw: string };
 
 export async function readReview() {
   await ensureSchema();
@@ -20,7 +24,17 @@ export async function readReview() {
   const waiting = CANDIDATES.filter((c) => !done.has(c.spot.id));
   const names = new Map((await publicSpots()).map((s) => [s.id, s.name]));
   const photos: NewPhoto[] = shots.map((r) => ({ id: String(r.id), spot: names.get(r.spot_id as string) ?? "A spot that was taken out", by: r.name as string | null }));
-  return { suggestions, waiting, live, photos };
+  const facing = await readFacing();
+  // Spots where most people disagree with what the app says, and nobody has settled it since.
+  const asked: Asked[] = (await publicSpots()).flatMap((s) => {
+    const v = facing.votes.get(s.id);
+    if (!v) return [];
+    const n = v.s + v.r + v.b;
+    const most = (["s", "r", "b"] as const).reduce((a, b) => (v[b] > v[a] ? b : a));
+    return most !== goodOf(s) && n > (facing.set.get(s.id)?.seen ?? 0) ? [{ id: s.id, name: s.name, now: goodOf(s), votes: v, note: s.sunrise.note }] : [];
+  });
+  const calls: Call[] = (await q`select id, sunset_date::text as d, kind, spot_id, rating, said from ratings order by created_at desc limit 30`).map((r) => ({ id: String(r.id), when: dayLabel(r.d as string), spot: names.get(r.spot_id as string) ?? "A private spot", kind: r.kind as string, said: r.said as string | null, saw: r.rating === "unreal" ? "magic" : (r.rating as string) }));
+  return { suggestions, waiting, live, photos, asked, calls };
 }
 
 /** Minutes of sun the hills take through the year, one side. Null until the hills are checked. */

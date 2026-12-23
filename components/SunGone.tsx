@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { MAX_CHECKS } from "@/lib/mine";
 import { readMine, saveMine } from "@/lib/minePhone";
+import { goingOut } from "@/lib/outPhone";
 import { deviceId } from "@/lib/photoPhone";
 
 type Reply = { error?: string; date: string; lost: number; off: number; said: string; saw: string; used: boolean };
@@ -58,13 +59,13 @@ export default function SunGone({ spots, start }: { spots: { id: string; name: s
     try {
       localStorage.removeItem("sun-gone");
     } catch {}
+    goingOut({ id: spot, date: r.date, kind: "sunset" });
     setReply(r);
     setBusy(false);
   }
 
   if (reply) {
     const n = Math.abs(reply.off);
-    const mine = spot.startsWith("mine-");
     return (
       <div className="stack" style={{ gap: 18 }}>
         <h1 className="display h1">{n <= 1 ? "We nailed it." : n <= 5 ? "Close. Now it'll be closer." : reply.used ? "Good catch. We were off." : "Thanks. That's a long way off."}</h1>
@@ -74,8 +75,9 @@ export default function SunGone({ spots, start }: { spots: { id: string; name: s
           <div><dt>Off by</dt><dd>{n}<small> min</small></dd></div>
         </dl>
         <p className="sub">{reply.used ? "This spot's times use what you saw from now on. It counts most for sunsets around this time of year, so do it again next season." : "We've saved it but won't change the times yet, in case clouds or a hill nearby got in the way first."}</p>
-        <Link href={mine ? `/spot/${spot}` : `/spot/${spot}/add`} className="btn">Add a photo of it</Link>
-        <Link href="/" className="quiet-link">Done</Link>
+        <p className="sub">Stay a bit if you can. The best color often comes 10 to 20 minutes later. We&rsquo;ll ask how it was after that.</p>
+        <Link href="/" className="btn">Done</Link>
+        <Link href={`/after/${spot}?k=sunset&d=${reply.date}`} className="quiet-link">Rate the sky now</Link>
       </div>
     );
   }

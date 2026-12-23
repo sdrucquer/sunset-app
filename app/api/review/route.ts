@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { forgetApproved, forgetPhotos } from "@/lib/allSpots";
 import { CANDIDATES } from "@/lib/candidates";
+import { forgetFacing, isGood, readFacing } from "@/lib/facing";
 import { sql } from "@/lib/db";
 import { isOpen, unlock } from "@/lib/gate";
 import { readReview, suggestionToSpot } from "@/lib/review";
@@ -8,7 +9,7 @@ import type { Spot } from "@/lib/spots";
 
 export const dynamic = "force-dynamic";
 
-type Body = { do?: string; code?: string; id?: string; name?: string; blurb?: string; open?: boolean; hike?: boolean };
+type Body = { do?: string; code?: string; id?: string; name?: string; blurb?: string; open?: boolean; hike?: boolean; good?: string };
 const no = (error: string, status = 400) => NextResponse.json({ error }, { status });
 
 export async function POST(req: Request) {
@@ -51,6 +52,13 @@ export async function POST(req: Request) {
       } else if (b.do === "photo-keep") await q`update spot_posts set cover = 'no' where id = ${id}`;
       else await q`update spot_posts set cover = 'no', hidden = true where id = ${id}`;
       forgetPhotos();
+    } else if (b.do === "facing") {
+      if (!isGood(b.good)) return no("Pick sunset, sunrise or both.");
+      forgetFacing();
+      const v = (await readFacing()).votes.get(id);
+      if (!v) return no("That one isn't on the list any more.", 404);
+      await q`insert into facing_set (spot_id, good, seen) values (${id}, ${b.good}, ${v.s + v.r + v.b}) on conflict (spot_id) do update set good = excluded.good, seen = excluded.seen`;
+      forgetFacing();
     } else if (b.do === "remove") {
       await q`delete from approved_spots where id = ${id}`;
       await q`delete from candidate_status where id = ${id}`;

@@ -5,6 +5,7 @@ import { sendPush } from "@/lib/push";
 import { addDays, clockAp, parseHome, sunDay, todayYmd, TZ } from "@/lib/sun";
 import { plansFor, rateSpot } from "@/lib/next";
 import { choosePicks } from "@/lib/picks";
+import { afterAlerts } from "@/lib/afterAlerts";
 import { planAlerts } from "@/lib/planAlerts";
 
 export const dynamic = "force-dynamic";
@@ -47,7 +48,7 @@ export async function GET(req: Request) {
   }
 
   const plans = await planAlerts(now).catch((e) => (console.error("plan alerts", e), { sent: 0, busy: new Set<string>() }));
-  let sent = plans.sent;
+  let sent = plans.sent + (await afterAlerts(now).catch((e) => (console.error("after alerts", e), 0)));
   const hour = Number(new Intl.DateTimeFormat("en-US", { timeZone: TZ, hour: "numeric", hourCycle: "h23" }).format(now));
   // Everyday sunset alerts only matter from midday. Anyone with a plan tonight gets that plan's alert instead.
   for (const s of hour >= 12 ? subs.filter((x) => !plans.busy.has(x.endpoint as string)) : []) {

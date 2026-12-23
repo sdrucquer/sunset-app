@@ -10,6 +10,8 @@ import GlowStrip from "@/components/GlowStrip";
 import KeepFresh from "@/components/KeepFresh";
 import { Answers, MyLeaveTime, OwnerTools, ShareLink } from "@/components/PlanParts";
 import Sky from "@/components/Sky";
+import GoingOut from "@/components/GoingOut";
+import { findSpot } from "@/lib/allSpots";
 import WhereFrom from "@/components/WhereFrom";
 import { readHome, readHomeLabel, readPace } from "@/lib/home";
 import { rateSpot } from "@/lib/next";
@@ -49,6 +51,8 @@ export default async function PlanPage({ params, searchParams }: Params) {
       </main>
     );
   }
+  // A private spot travels with its plan, but only people who have it themselves can add to it.
+  const known = Boolean(await findSpot(plan.spotId));
   const fresh = (await searchParams).new === "1";
   const here = Boolean(jar.get("here")?.value);
   const hasHome = here || Boolean(jar.get("home"));
@@ -112,6 +116,7 @@ export default async function PlanPage({ params, searchParams }: Params) {
             <ShareLink path={`/p/${plan.id}`} text={message} label="Send the link" />
           </section>
         )}
+        {!plan.off && known && answer === "in" && <GoingOut id={plan.spotId} date={plan.date} kind={kind} quiet />}
         {!plan.off && !over && !owner && <Answers planId={plan.id} answer={answer} known={Boolean(who)} />}
 
         {!plan.off && kind === "sunset" && sunsetNow(times.ridge, times.official, now) && <GoneCard spot={spot.id.startsWith("mine-") && !owner ? undefined : spot.id} />}
@@ -145,7 +150,7 @@ export default async function PlanPage({ params, searchParams }: Params) {
         )}
         {over && !plan.off && (
           <div className="stack" style={{ gap: 10 }}>
-            {!spot.private && <Link href={`/rate/${spot.id}${q}`} className="btn">Rate it</Link>}
+            {known && <Link href={`/after/${plan.spotId}${q}`} className="btn">How was it?</Link>}
             <Link href="/" className="btn ghost">See what&rsquo;s next</Link>
           </div>
         )}

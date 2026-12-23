@@ -1,3 +1,4 @@
+import { readFacing, withFacing } from "./facing";
 import { cookies } from "next/headers";
 import { CANDIDATES } from "./candidates";
 import { dbConfigured, sql } from "./db";
@@ -69,8 +70,8 @@ export function forgetPhotos() {
 export async function publicSpots(): Promise<Spot[]> {
   const more = await approvedSpots();
   const ids = new Set(SPOTS.map((s) => s.id));
-  const photos = await pickedPhotos();
-  return withChecks([...SPOTS, ...more.filter((s) => !ids.has(s.id))].map((s) => (photos.has(s.id) ? { ...s, photo: photos.get(s.id) } : s)));
+  const [photos, facing] = await Promise.all([pickedPhotos(), readFacing()]);
+  return withChecks([...SPOTS, ...more.filter((s) => !ids.has(s.id))].map((s) => withFacing(photos.has(s.id) ? { ...s, photo: photos.get(s.id) } : s, facing)));
 }
 
 export async function findPublicSpot(id: string): Promise<Spot | undefined> {
