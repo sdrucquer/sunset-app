@@ -981,6 +981,238 @@
  },
  {
   "spot": {
+   "id": "stratham-hill",
+   "name": "Stratham Hill",
+   "town": "Stratham, NH",
+   "tag": "",
+   "blurb": "A short walk up to a fire tower with views in every direction, out to Great Bay.",
+   "park": {
+    "lat": 43.04162,
+    "lon": -70.89306
+   },
+   "view": {
+    "lat": 43.0395,
+    "lon": -70.89007
+   },
+   "coordSource": "Main lot and fire tower read off OpenStreetMap. Not checked on the ground.",
+   "parkAt": "the main lot on Portsmouth Avenue",
+   "walkWord": "walk",
+   "fallbackHikeMin": 9,
+   "fallbackEarlyMin": 5,
+   "trees": {
+    "heightM": 10,
+    "clearM": 130
+   },
+   "settleMin": 20,
+   "trail": {
+    "metres": 505,
+    "climb": 27
+   },
+   "sunrise": {
+    "ok": false,
+    "note": "Opens at 7, after most sunrises"
+   },
+   "access": "Open 7 am to 9 pm",
+   "accessOk": true,
+   "accessSource": "Town of Stratham website, checked Dec 2026",
+   "facts": [
+    "The park closes at 9 pm, so head down soon after a June sunset",
+    "The best view is from the fire tower, which means climbing stairs",
+    "Keep dogs on a leash near the lot and fields"
+   ],
+   "mapsQuery": "43.04162,-70.89306"
+  },
+  "verdict": "strong",
+  "why": "Short walk, town hours that cover every sunset, and a tower above the trees. Check that the tower is open to climb: from the ground, trees may hide the horizon.",
+  "sources": [
+   {
+    "label": "Town hours",
+    "url": "https://www.strathamnh.gov/node/777"
+   },
+   {
+    "label": "Trail guide",
+    "url": "https://trailspotting.com/2022/12/stratham-hill-park-town-forest-nh.html"
+   },
+   {
+    "label": "Walk up the tower road",
+    "url": "https://www.trailforks.com/trails/firetower-road/"
+   }
+  ]
+ },
+ {
+  "spot": {
+   "id": "pawtuckaway-south",
+   "name": "South Mountain, Pawtuckaway",
+   "town": "Nottingham, NH",
+   "tag": "",
+   "blurb": "A woodsy climb to open rock and a fire tower, high above the state park.",
+   "park": {
+    "lat": 43.10009,
+    "lon": -71.1934
+   },
+   "view": {
+    "lat": 43.10199,
+    "lon": -71.18097
+   },
+   "coordSource": "Road junction and summit read off OpenStreetMap. Not checked on the ground.",
+   "parkAt": "the roadside where Reservation Road meets Tower Road",
+   "walkWord": "hike",
+   "fallbackHikeMin": 31,
+   "fallbackEarlyMin": 5,
+   "trees": {
+    "heightM": 20,
+    "clearM": 100
+   },
+   "settleMin": 20,
+   "trail": {
+    "metres": 1290,
+    "climb": 135
+   },
+   "sunrise": {
+    "ok": false,
+    "note": "Nobody has confirmed the road and trail are fine that early"
+   },
+   "access": "Open for recreation unless posted. Gates may be shut in the off-season",
+   "accessOk": false,
+   "accessSource": "NH State Parks website, checked Dec 2026",
+   "facts": [
+    "State park day fee: $5 for adults when we looked",
+    "Reservation Road is dirt, so take care in winter and mud season",
+    "The walk down is through woods, in the dark"
+   ],
+   "mapsQuery": "43.10009,-71.1934"
+  },
+  "verdict": "maybe",
+  "why": "Hikers rate the sunset here. Before approving: check that Reservation Road is open and that parking at the junction is allowed after sunset. The climb is our estimate from map contours.",
+  "sources": [
+   {
+    "label": "State park page",
+    "url": "https://www.nhstateparks.org/find-parks-trails/pawtuckaway-state-park"
+   },
+   {
+    "label": "Route and parking",
+    "url": "https://www.weareoutgrown.org/places/south-mountain-fire-tower"
+   },
+   {
+    "label": "Sunset views",
+    "url": "https://Summitpost.org/south-pawtuckaway/618104"
+   }
+  ]
+ },
+ {
+  "spot": {
+   "id": "blue-job",
+   "name": "Blue Job Mountain",
+   "town": "Farmington, NH",
+   "tag": "",
+   "blurb": "A short, steady climb to a fire tower with a lot of sky.",
+   "park": {
+    "lat": 43.3287,
+    "lon": -71.12301
+   },
+   "view": {
+    "lat": 43.33146,
+    "lon": -71.1161
+   },
+   "coordSource": "Trailhead lot and fire tower read off OpenStreetMap. Not checked on the ground.",
+   "parkAt": "the lot on First Crown Point Road",
+   "walkWord": "hike",
+   "fallbackHikeMin": 21,
+   "fallbackEarlyMin": 5,
+   "trees": {
+    "heightM": 10,
+    "clearM": 60
+   },
+   "settleMin": 20,
+   "trail": {
+    "metres": 770,
+    "climb": 107
+   },
+   "sunrise": {
+    "ok": false,
+    "note": "Nobody has confirmed the hours or the view that way"
+   },
+   "access": "Hours not confirmed. One guide says it closes at 8 pm",
+   "accessOk": false,
+   "accessSource": "SeacoastNH.com guide. No official hours found, checked Dec 2026",
+   "facts": [
+    "If it does close at 8 pm, that rules out sunsets from about mid-May to mid-August",
+    "You can climb to the deck under the tower cabin even when the cabin is shut",
+    "The south trail is the steeper way up"
+   ],
+   "mapsQuery": "43.3287,-71.12301"
+  },
+  "verdict": "maybe",
+  "why": "Good tower view for a 20 minute climb. Before approving: ask NH Forests and Lands about closing time. If it is 8 pm, the app would send people there after closing all summer.",
+  "sources": [
+   {
+    "label": "Hours, unofficial",
+    "url": "https://www.seacoastnh.com/blue-job-state-forest/"
+   },
+   {
+    "label": "Trail guide",
+    "url": "https://www.trailspotting.com/2025/09/blue-job-mountains-farmington-nh.html"
+   }
+  ]
+ },
+ {
+  "spot": {
+   "id": "wagon-hill-farm",
+   "name": "Wagon Hill Farm",
+   "town": "Durham, NH",
+   "tag": "",
+   "blurb": "An old wooden wagon on top of an open hill, with fields running down toward the water.",
+   "park": {
+    "lat": 43.12948,
+    "lon": -70.87243
+   },
+   "view": {
+    "lat": 43.12919,
+    "lon": -70.87125
+   },
+   "coordSource": "Lot and wagon read off OpenStreetMap. Not checked on the ground.",
+   "parkAt": "the farm lot off Route 4",
+   "walkWord": "walk",
+   "fallbackHikeMin": 3,
+   "fallbackEarlyMin": 10,
+   "trees": {
+    "heightM": 20,
+    "clearM": 280
+   },
+   "settleMin": 20,
+   "trail": {
+    "metres": 130,
+    "climb": 5
+   },
+   "sunrise": {
+    "ok": false,
+    "note": "Nobody has checked the view that way yet"
+   },
+   "access": "Open dawn to dusk",
+   "accessOk": true,
+   "accessSource": "Town of Durham website, checked Dec 2026",
+   "facts": [
+    "Closes at dusk, so don't linger long after the sun goes",
+    "The lot is small, about 12 cars",
+    "Dogs on a leash after 10 am"
+   ],
+   "mapsQuery": "43.12948,-70.87243"
+  },
+  "verdict": "maybe",
+  "why": "About as easy as it gets. Still to check: how open it is to the west. The lot and farm buildings are on that side, with trees beyond the fields.",
+  "sources": [
+   {
+    "label": "Town page",
+    "url": "https://www.ci.durham.nh.us/boc_conservation/wagon-hill-farm"
+   },
+   {
+    "label": "Parking",
+    "url": "https://birdinghotspots.org/hotspot/L3543157"
+   }
+  ]
+ },
+ {
+  "spot": {
    "id": "fire-tower",
    "name": "William Penn Fire Tower",
    "town": "Reading",
