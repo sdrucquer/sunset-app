@@ -31,7 +31,7 @@ Two ratings that must not be mixed up:
 - Spots people send in, approved the same way.
 - Private spots: on that phone only (`mine-…`), or in a shared list (`list-…`) for its members.
 
-`lib/allSpots.ts` puts these together. `lib/picks.ts` chooses the three on the home screen: best close by, closest, biggest view.
+`lib/allSpots.ts` puts these together, and `lib/areas.ts` keeps the ones within about 100 miles. `lib/picks.ts` chooses the three on the home screen: best close by, closest, biggest view.
 
 ## Screens
 
