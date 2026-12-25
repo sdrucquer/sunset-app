@@ -1122,5 +1122,183 @@
   "verdict": "skip",
   "why": "I couldn't confirm a clear view or where to park.",
   "sources": []
+ },
+ {
+  "spot": {
+   "id": "west-rattlesnake",
+   "name": "West Rattlesnake",
+   "town": "Holderness, NH",
+   "tag": "",
+   "blurb": "Open rock ledges above Squam Lake and its islands, looking south and west.",
+   "park": {
+    "lat": 43.78894,
+    "lon": -71.54861
+   },
+   "view": {
+    "lat": 43.77937,
+    "lon": -71.54128
+   },
+   "coordSource": "Parking lot and viewpoint read off OpenStreetMap. Not checked on the ground.",
+   "parkAt": "the Old Bridle Path lot on Route 113",
+   "walkWord": "hike",
+   "fallbackHikeMin": 35,
+   "fallbackEarlyMin": 10,
+   "trees": {
+    "heightM": 20,
+    "clearM": 300
+   },
+   "settleMin": 20,
+   "trail": {
+    "metres": 1500,
+    "climb": 135
+   },
+   "sunrise": {
+    "ok": false,
+    "note": "The ledges look south and west"
+   },
+   "access": "Hours not confirmed yet. Trails close in mud season",
+   "accessOk": false,
+   "accessSource": "Squam Lakes Association and University of New Hampshire pages, checked Dec 2026. Neither lists hours",
+   "facts": [
+    "Trails close in mud season, so check with the Squam Lakes Association first",
+    "The lot is plowed in winter, but the trail can be icy",
+    "Stay on the rock: rare plants grow at the edge of the ledges",
+    "The walk down is through woods, in the dark"
+   ],
+   "mapsQuery": "43.78894,-71.54861"
+  },
+  "verdict": "maybe",
+  "why": "Great view for a short hike. Before approving: the Squam Lakes Association's trail page listed this trail as closed when we looked in Dec 2026, which may be left over from mud season. Call them. Tree guess is unchecked.",
+  "sources": [
+   {
+    "label": "Squam Lakes Association trails",
+    "url": "https://squamlakes.org/hiking-trails"
+   },
+   {
+    "label": "University of New Hampshire, Squam Lake",
+    "url": "https://colsa.unh.edu/squamLake"
+   },
+   {
+    "label": "Trail guide",
+    "url": "https://hikenewengland.com/RattlesnakeWest080831.php"
+   }
+  ]
+ },
+ {
+  "spot": {
+   "id": "foss-mountain",
+   "name": "Foss Mountain",
+   "town": "Eaton, NH",
+   "tag": "",
+   "blurb": "A short climb past blueberry fields to a bare top with mountains all around.",
+   "park": {
+    "lat": 43.88513,
+    "lon": -71.03794
+   },
+   "view": {
+    "lat": 43.88257,
+    "lon": -71.04116
+   },
+   "coordSource": "Parking lot and the open north summit read off OpenStreetMap. The map's peak marker is a wooded high point further along the ridge, so we didn't use it. Not checked on the ground.",
+   "parkAt": "the upper lot on Foss Mountain Road",
+   "walkWord": "hike",
+   "fallbackHikeMin": 18,
+   "fallbackEarlyMin": 5,
+   "trees": {
+    "heightM": 20,
+    "clearM": 150
+   },
+   "settleMin": 20,
+   "trail": {
+    "metres": 740,
+    "climb": 81
+   },
+   "sunrise": {
+    "ok": false,
+    "note": "There are views all around, but nobody has confirmed you can get in that early"
+   },
+   "access": "Hours not confirmed yet. The road to the lot closes in winter",
+   "accessOk": false,
+   "accessSource": "Trail pages, checked Dec 2026. No hours found from the Town of Eaton",
+   "facts": [
+    "The road closes in winter, which makes it a much longer walk",
+    "The road up is rough and steep, so a car with high clearance is best",
+    "Some of the blueberry fields are a working farm. Pick only where signs say you can"
+   ],
+   "mapsQuery": "43.88513,-71.03794"
+  },
+  "verdict": "maybe",
+  "why": "Short walk and a wide open top that hikers use for sunsets. Don't approve until the road reopens in spring: the times assume you can drive to the upper lot. Ask the Eaton Conservation Commission about hours.",
+  "sources": [
+   {
+    "label": "Trail and winter closure",
+    "url": "https://www.hikingproject.com/trail/7030835/foss-mountain-trail"
+   },
+   {
+    "label": "Road and who runs it",
+    "url": "https://birdinghotspots.org/hotspot/L5869056"
+   },
+   {
+    "label": "Distance, climb and which summit",
+    "url": "https://www.franklinsites.com/hikephotos/NewHampshire/fossmtn-2014-1116.php"
+   }
+  ]
+ },
+ {
+  "spot": {
+   "id": "chocorua-lake",
+   "name": "Chocorua Lake",
+   "town": "Tamworth, NH",
+   "tag": "",
+   "blurb": "A quiet shoreline looking west across the water, with Mount Chocorua to the north.",
+   "park": {
+    "lat": 43.90556,
+    "lon": -71.23307
+   },
+   "view": {
+    "lat": 43.90367,
+    "lon": -71.23445
+   },
+   "coordSource": "Parking and the shoreline path read off OpenStreetMap. We picked the point that sticks out furthest west. Not checked on the ground.",
+   "parkAt": "the public lot at the Island, off Route 16",
+   "walkWord": "walk",
+   "fallbackHikeMin": 4,
+   "fallbackEarlyMin": 15,
+   "trees": {
+    "heightM": 20,
+    "clearM": 550
+   },
+   "settleMin": 20,
+   "trail": {
+    "metres": 250,
+    "climb": 0
+   },
+   "sunrise": {
+    "ok": false,
+    "note": "Looks west across the lake"
+   },
+   "access": "Hours not confirmed yet. No overnight parking",
+   "accessOk": false,
+   "accessSource": "Chocorua Lake Conservancy, checked Dec 2026. No hours listed",
+   "facts": [
+    "Park only in the public lot. The lot further north is for Tamworth residents",
+    "No fires or grills",
+    "If the lot is full, come back another time",
+    "Nobody has confirmed the lot is plowed in winter"
+   ],
+   "mapsQuery": "43.90556,-71.23307"
+  },
+  "verdict": "maybe",
+  "why": "Almost no walk and open water to the west. Still to check: hours, winter parking, and whether shoreline trees or the hills behind the lake cut the sunset short.",
+  "sources": [
+   {
+    "label": "Lake access rules",
+    "url": "https://www.chocorualake.org/lake-access"
+   },
+   {
+    "label": "Access update, July 2025",
+    "url": "https://www.chocorualake.org/news/2025/07/31/public-access-update"
+   }
+  ]
  }
 ]
