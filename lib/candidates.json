@@ -1532,5 +1532,242 @@
     "url": "https://www.chocorualake.org/news/2025/07/31/public-access-update"
    }
   ]
+ },
+ {
+  "spot": {
+   "id": "pemigewasset-overlook",
+   "name": "Pemigewasset Overlook",
+   "town": "Kancamagus Highway, NH",
+   "tag": "",
+   "blurb": "A roadside pavilion high on the Kancamagus, looking west over ridge after ridge.",
+   "park": {
+    "lat": 44.02621,
+    "lon": -71.49496
+   },
+   "view": {
+    "lat": 44.02647,
+    "lon": -71.49552
+   },
+   "coordSource": "Overlook pavilion and lot from OpenStreetMap. Not checked on the ground.",
+   "parkAt": "the overlook lot",
+   "walkWord": "walk",
+   "fallbackHikeMin": 2,
+   "fallbackEarlyMin": 10,
+   "trees": {
+    "heightM": 20,
+    "clearM": 100
+   },
+   "settleMin": 20,
+   "trail": {
+    "metres": 80,
+    "climb": 0
+   },
+   "sunrise": {
+    "ok": false,
+    "note": "Looks west"
+   },
+   "access": "Hours not confirmed yet. Not every overlook is plowed in winter",
+   "accessOk": false,
+   "accessSource": "Travel guides, checked Dec 2026. No posted hours found from the Forest Service",
+   "facts": [
+    "National forest parking pass: $5 a day when we looked",
+    "Very busy on fall weekends",
+    "Dark mountain road afterwards, with little or no phone signal"
+   ],
+   "mapsQuery": "44.02621,-71.49496"
+  },
+  "verdict": "strong",
+  "why": "Drive up, faces west to northwest, and several guides pick it for sunset. Still to check: whether the lot is plowed in winter.",
+  "sources": [
+   {
+    "label": "Direction and parking",
+    "url": "https://syr-area.com/kancamagus-highway-guide.html"
+   },
+   {
+    "label": "Sunset views",
+    "url": "https://newengland.com/travel/new-hampshire/kancamagus-highway-fall-foliage-drive/"
+   },
+   {
+    "label": "Winter plowing",
+    "url": "https://newengland.com/travel/new-hampshire/kancamagus-highway-winter/"
+   }
+  ]
+ },
+ {
+  "spot": {
+   "id": "hancock-overlook",
+   "name": "Hancock Overlook",
+   "town": "Kancamagus Highway, NH",
+   "tag": "",
+   "blurb": "A small pavilion inside the big hairpin turn, with mountains to the west.",
+   "park": {
+    "lat": 44.04087,
+    "lon": -71.52344
+   },
+   "view": {
+    "lat": 44.04086,
+    "lon": -71.52359
+   },
+   "coordSource": "Lot and pavilion read off OpenStreetMap. Not checked on the ground.",
+   "parkAt": "the lot inside the hairpin turn",
+   "walkWord": "walk",
+   "fallbackHikeMin": 2,
+   "fallbackEarlyMin": 15,
+   "trees": {
+    "heightM": 20,
+    "clearM": 60
+   },
+   "settleMin": 20,
+   "trail": {
+    "metres": 30,
+    "climb": 0
+   },
+   "sunrise": {
+    "ok": false,
+    "note": "Looks west"
+   },
+   "access": "Hours not confirmed yet",
+   "accessOk": false,
+   "accessSource": "Travel guides, checked Dec 2026. No posted hours found from the Forest Service",
+   "facts": [
+    "National forest parking pass: $5 a day when we looked",
+    "The lot fills up on fall weekends",
+    "Dark mountain road afterwards, with little or no phone signal"
+   ],
+   "mapsQuery": "44.04087,-71.52344"
+  },
+  "verdict": "strong",
+  "why": "Drive up and faces west. A good backup to Pemigewasset Overlook a couple of miles away. Trees below the lot may cut the view, so check that.",
+  "sources": [
+   {
+    "label": "Faces west",
+    "url": "https://www.lostwithlydia.com/destinations/usa/nh/Kancamagus-Highway/"
+   },
+   {
+    "label": "Direction and parking",
+    "url": "https://syr-area.com/kancamagus-highway-guide.html"
+   }
+  ]
+ },
+ {
+  "spot": {
+   "id": "bald-mountain-franconia",
+   "name": "Bald Mountain",
+   "town": "Franconia, NH",
+   "tag": "",
+   "blurb": "A short, steep scramble to open rock above Franconia Notch.",
+   "park": {
+    "lat": 44.17989,
+    "lon": -71.70193
+   },
+   "view": {
+    "lat": 44.18296,
+    "lon": -71.70378
+   },
+   "coordSource": "Trailhead and sunset ledge from a hiker's published GPS points, close to the summit on OpenStreetMap. We haven't checked them on the ground.",
+   "parkAt": "the dirt lot across from Cannon Mountain's Peabody base",
+   "walkWord": "hike",
+   "fallbackHikeMin": 15,
+   "fallbackEarlyMin": 10,
+   "trees": {
+    "heightM": 20,
+    "clearM": 80
+   },
+   "settleMin": 20,
+   "trail": {
+    "metres": 523,
+    "climb": 78
+   },
+   "sunrise": {
+    "ok": false,
+    "note": "Nobody has confirmed the view that way"
+   },
+   "access": "Hours not confirmed yet. Gates may be shut in the off-season",
+   "accessOk": false,
+   "accessSource": "NH State Parks and Cannon Mountain websites, checked Dec 2026",
+   "facts": [
+    "You'll use your hands on rock near the top, so take it slowly coming down in the dark",
+    "Parking is free but fills up in fall",
+    "The trail can be one-way in peak fall season",
+    "Icy in winter"
+   ],
+   "mapsQuery": "44.17989,-71.70193"
+  },
+  "verdict": "maybe",
+  "why": "Big view for 15 minutes of climbing, and hikers go up for sunset. The scramble down in the dark is the worry: decide if you're comfortable sending people. Mountains to the west may take the sun early.",
+  "sources": [
+   {
+    "label": "Sunset hike with GPS points",
+    "url": "https://deer-marlin-dn4k.squarespace.com/elsewhere/8zd3gq1n1aj1ldsjis44uiep359h3j"
+   },
+   {
+    "label": "Trail and parking",
+    "url": "https://www.cannonmt.com/the-notch/hiker-parking"
+   },
+   {
+    "label": "State park page",
+    "url": "https://www.nhstateparks.org/find-parks-trails/franconia-notch-state-park"
+   }
+  ]
+ },
+ {
+  "spot": {
+   "id": "middle-sugarloaf",
+   "name": "Middle Sugarloaf",
+   "town": "Bethlehem, NH",
+   "tag": "",
+   "blurb": "A steady hike to wide open ledges with big mountains on almost every side.",
+   "park": {
+    "lat": 44.2548,
+    "lon": -71.50404
+   },
+   "view": {
+    "lat": 44.2511,
+    "lon": -71.5175
+   },
+   "coordSource": "Lot and open ledges read off OpenStreetMap. Not checked on the ground.",
+   "parkAt": "the Sugarloaf lot on Zealand Road, just before the bridge",
+   "walkWord": "hike",
+   "fallbackHikeMin": 58,
+   "fallbackEarlyMin": 10,
+   "trees": {
+    "heightM": 20,
+    "clearM": 100
+   },
+   "settleMin": 20,
+   "trail": {
+    "metres": 2250,
+    "climb": 279
+   },
+   "sunrise": {
+    "ok": false,
+    "note": "Hikers like it for sunrise too, but it's an hour's climb in the dark and nobody has checked it"
+   },
+   "access": "Hours not confirmed yet. Zealand Road closes in winter",
+   "accessOk": false,
+   "accessSource": "Trail pages, checked Dec 2026",
+   "facts": [
+    "Zealand Road closes in winter and mud season, which adds about a mile each way",
+    "About an hour back down in the dark, steep near the top",
+    "The lot is small"
+   ],
+   "mapsQuery": "44.2548,-71.50404"
+  },
+  "verdict": "maybe",
+  "why": "Wide open top with views to the west, but an hour each way. Don't approve until Zealand Road reopens in spring: the times assume you can drive to the lot.",
+  "sources": [
+   {
+    "label": "Views and sunset",
+    "url": "https://earlybirdonthetrail.com/best-short-hikes-new-hampshire-sunrise/"
+   },
+   {
+    "label": "Distance and climb",
+    "url": "https://www.franklinsites.com/hikephotos/NewHampshire/middlesugarloaf-2015-0401.php"
+   },
+   {
+    "label": "Road closure",
+    "url": "https://sectionhiker.com/great-hikes-north-and-middle-sugarloaf/"
+   }
+  ]
  }
 ]
