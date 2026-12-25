@@ -10,7 +10,7 @@ Read this first, then the guide for the job:
 ## Working together
 
 - Two people work on this, Shanin and his dad, each with their own Claude. The other one may have changed things since you last looked, so pull `main` before starting.
-- **Never push to `main`.** It is the live app. Work on a branch and open a pull request. Merging is a person's decision.
+- **Never push to `main`.** It is the live app. Work on a branch and open a pull request. Either of them can decide to merge; you don't merge unless one of them says so.
 - One thing per branch. Don't undo or rewrite the other person's work to settle a conflict. Never force-push `main`.
 - Neither of them is a programmer. Explain in plain words, and ask before anything that can't be undone.
 - Say what you couldn't check. Never make up a spot's pin, hours, walk or direction: people follow these times onto trails in the dark.
