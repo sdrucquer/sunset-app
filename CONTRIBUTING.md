@@ -34,15 +34,16 @@ There are two of us, each with our own Claude. The one rule that keeps us out of
    ```
 5. **Open the pull request** on GitHub, against `main`. Say what changed, how you checked it, and what you're unsure about. Add screenshots at phone width if a screen changed.
 6. **Look at the checks.** GitHub runs the tests and the build on each pull request. A red cross means it isn't ready.
-7. **The other person looks, then it's merged.** Use "Squash and merge", then delete the branch.
+7. **Merge it when you're happy.** Either of you can. Asking the other to look first is a good habit, not a requirement. Use "Squash and merge", then delete the branch.
 8. **Look at the live app** a couple of minutes later.
 
 Telling your Claude "add these spots and open a pull request, don't push to main" covers steps 1 to 6.
 
 ## Who does what
 
-- **Shanin** owns the repo, the Vercel project and the database, and has the final say on what goes live.
-- **Either of us** can open a pull request and look over the other's.
+- **Shanin and his dad both decide what goes live.** Either one can merge a pull request, their own or the other's, and either one can approve spots on the review page.
+- For anything big, or anything that changes the other person's work, talk first.
+- The GitHub, Vercel and database accounts are Shanin's, so a few steps that need those logins go through him.
 - Spot facts go to whoever has stood there. If you've been and the app is wrong, you're right.
 
 ## Getting access
