@@ -1,4 +1,6 @@
-# Plan
+# Plan and decisions
+
+A running record, oldest first, so early sections describe early plans. For how things work today see [HOW_IT_WORKS.md](HOW_IT_WORKS.md).
 
 ## The idea
 
@@ -96,3 +98,9 @@ Decided against: messages and group chats in the app. Everything stays free for 
 - **`/after/[id]`**: sky (Dud to Magic), a photo, sunset/sunrise/both, and the place. Everything can be skipped. Replaces `/rate`, which forwards here.
 - **Said against saw**: what we called it when they set out is stored next to what they saw. `/review` lists the last 30.
 - **Sunset or sunrise, from people** (`facing_votes`): three or more answers with three quarters agreeing can take a public spot off one end of the day. Adding one always waits for `/review`, because a gate may be shut at that hour.
+
+## Added Dec 25: two people, and new areas
+
+- Shanin and his dad both work on this now, each with their own Claude. Changes go through pull requests (`CONTRIBUTING.md`). GitHub runs the tests and build on each one.
+- First area outside Pennsylvania: New Hampshire. How to add it is in `docs/ADDING_SPOTS.md`.
+- `npm test` checks every entry in `lib/candidates.json`.
