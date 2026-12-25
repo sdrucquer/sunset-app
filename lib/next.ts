@@ -3,6 +3,7 @@ import { getForecast, hintFor, levelFor, type Forecast } from "./forecast";
 import { readHome, readPace } from "./home";
 import { planFor, type Plan } from "./plan";
 import { findSpot, mySpots, publicSpots } from "./allSpots";
+import { around } from "./areas";
 import { choosePicks } from "./picks";
 import { primeDrives } from "./travel";
 import { addDays, daysBetween, isYmd, parseKind, sunDay, todayYmd, type Home, type Kind, type SunDay } from "./sun";
@@ -14,12 +15,12 @@ export async function readKind(k?: string): Promise<Kind> {
   return parseKind(k) ?? parseKind((await cookies()).get("kind")?.value) ?? "sunset";
 }
 
-/** Spots worth offering: for sunrise, only ones that can be reached that early. */
-export const spotsFor = async (kind: Kind) => (await publicSpots()).filter((s) => (kind === "sunset" ? s.sunset !== false : s.sunrise.ok));
+/** Spots worth offering from here: for sunrise, only ones that can be reached that early. */
+export const spotsFor = async (kind: Kind, home: Home) => around(home, await publicSpots()).filter((s) => (kind === "sunset" ? s.sunset !== false : s.sunrise.ok));
 
 /** Plans for every public spot, plus this phone's private ones when asked. */
 export async function plansFor(day: SunDay, home: Home, pace = 1, withMine = false): Promise<Plan[]> {
-  const spots = await spotsFor(day.kind);
+  const spots = await spotsFor(day.kind, home);
   await primeDrives(home, spots.map((s) => s.park));
   return Promise.all([...spots, ...(withMine ? (await mySpots()).filter((s) => (day.kind === "sunset" ? s.sunset !== false : s.sunrise.ok)) : [])].map((s) => planFor(s, day, home, pace)));
 }
@@ -31,10 +32,11 @@ export async function plansFor(day: SunDay, home: Home, pace = 1, withMine = fal
 export async function nextReachable(kind: Kind, home: Home, pace: number, now: Date, withMine = false) {
   const today = sunDay(home, kind, todayYmd(now));
   const plans = await plansFor(today, home, pace, withMine);
-  if (plans.some((p) => p.last.getTime() >= now.getTime())) return { day: today, plans, missed: null };
+  // An area may have nothing for sunrise yet. Then the day turns over with the sun itself.
+  if (plans.length ? plans.some((p) => p.last.getTime() >= now.getTime()) : now < today.time) return { day: today, plans, missed: null };
   const day = sunDay(home, kind, addDays(today.date, 1));
   // Until it is over, someone may already be on their way to today's.
-  const over = kind === "sunset" ? today.twilight.getTime() : Math.max(...plans.map((p) => p.ridge.getTime())) + 30 * 60000;
+  const over = kind === "sunset" ? today.twilight.getTime() : Math.max(today.time.getTime(), ...plans.map((p) => p.ridge.getTime())) + 30 * 60000;
   return { day, plans: await plansFor(day, home, pace, withMine), missed: now.getTime() <= over ? today : null };
 }
 

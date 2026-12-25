@@ -102,7 +102,7 @@ In the app: Add a spot, then **Just me**. It can go in a shared list for family 
 
 Everything the app relies on covers New Hampshire: elevation, weather, roads and the Eastern time zone. Things to know before the first spots go in:
 
-- **Add at least three within about an hour of each other.** With fewer, the home screen fills its three picks from wherever else we have spots.
+- **Add at least three within about an hour of each other,** because the home screen offers three. People only see spots within about 100 miles of them (`lib/areas.ts`), so New Hampshire and Pennsylvania don't mix.
 - **Set the home area to a town there** to see what people there will see. Type the state too, and check that the app found the right town.
 - **Drive times on the review page are from Pottstown, PA,** so they'll look huge. That's expected.
 - **Real hills matter more.** A ridge to the west can take the sun 20 minutes or more early. Always read the hill check before approving.

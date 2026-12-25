@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { namesAnotherState } from "@/lib/areas";
 import { DAY, getJson } from "@/lib/net";
 
 export const dynamic = "force-dynamic";
@@ -6,12 +7,13 @@ export const dynamic = "force-dynamic";
 type Hit = { lat: string; lon: string; display_name: string; address?: Record<string, string> };
 
 // Turns an address, town or ZIP into a rough home area. Only a rounded position is returned and kept.
-// Results inside the test area (south-east Pennsylvania) are preferred, because many street names repeat across the country.
+// Results inside the test area (south-east Pennsylvania) are preferred, because many street names repeat across the country,
+// unless another state is named.
 export async function GET(req: Request) {
   const q = (new URL(req.url).searchParams.get("q") ?? "").trim().slice(0, 100);
   if (q.length < 3) return NextResponse.json({ error: "Type an address, town or ZIP code." }, { status: 400 });
   const base = `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=us&addressdetails=1&q=${encodeURIComponent(q)}`;
-  const local = await getJson<Hit[]>(`${base}&viewbox=-77.6,41.3,-74.4,39.3&bounded=1`, 30 * DAY);
+  const local = namesAnotherState(q) ? null : await getJson<Hit[]>(`${base}&viewbox=-77.6,41.3,-74.4,39.3&bounded=1`, 30 * DAY);
   const hit = local?.[0] ?? (await getJson<Hit[]>(base, 30 * DAY))?.[0];
   if (!hit) return NextResponse.json({ error: "Couldn't find that place. Try a town and state, or a ZIP code." }, { status: 404 });
   const a = hit.address ?? {};

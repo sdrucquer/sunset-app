@@ -38,7 +38,8 @@ export async function GET(req: Request) {
     // The same first pick the app would show on this phone.
     const plans = await plansFor(sun, home);
     const ratings = Object.fromEntries(await Promise.all(plans.map(async (p) => [p.spot.id, await rateSpot(p, sun, now)] as const)));
-    const plan = choosePicks(plans, ratings, now)[0].plan;
+    const plan = choosePicks(plans, ratings, now)[0]?.plan;
+    if (!plan) return null;
     if (forecast) {
       await q`insert into forecast_log (sunset_date, home_lat, home_lon, score, level, factors)
         values (${sun.date}, ${home.lat}, ${home.lon}, ${forecast.score}, ${forecast.level}, ${JSON.stringify({ ours: forecast.ours, sunsethue: forecast.sunsethue, factors: forecast.factors })})

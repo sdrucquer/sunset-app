@@ -52,7 +52,7 @@ export default async function ReviewPage() {
       {asked.length === 0 && <p className="note">Nothing waiting.</p>}
       {asked.map((a) => <SuggestionCard key={a.s.id} s={a.s} west={a.west} />)}
       <h2 className="h2" style={{ marginTop: 8 }}>Found for you ({cards.length})</h2>
-      <p className="note">Drive times are from Pottstown.</p>
+      <p className="note">Drive times are from Pottstown, so spots in other areas look far away.</p>
       {cards.map((x) => <CandidateCard key={x.c.spot.id} {...x} />)}
       <h2 className="h2" style={{ marginTop: 8 }}>Added so far ({live.length})</h2>
       {live.map((s) => <LiveRow key={s.id} id={s.id} name={s.name} />)}

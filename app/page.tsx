@@ -124,6 +124,13 @@ async function NextScreen({ when }: { when: When }) {
             <Link href="/setup" className="btn small">Fix my home area</Link>
           </div>
         )}
+        {picks.length === 0 && (
+          <div className="card stack" style={{ gap: 8 }}>
+            <strong style={{ fontSize: 15 }}>No {kind} spots near you yet.</strong>
+            <span className="note">Know a good one? Add it, and once it&rsquo;s checked everyone nearby gets it.</span>
+            <Link href="/suggest" className="btn small ghost">Add a spot</Link>
+          </div>
+        )}
         {top && (() => {
           const { plan, tag } = top;
           const { spot } = plan;
