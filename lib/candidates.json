@@ -1020,7 +1020,12 @@
     "The best view is from the fire tower, which means climbing stairs",
     "Keep dogs on a leash near the lot and fields"
    ],
-   "mapsQuery": "43.04162,-70.89306"
+   "mapsQuery": "43.04162,-70.89306",
+   "photo": {
+    "src": "https://live.staticflickr.com/5718/21609458064_78bb28f650_b.jpg",
+    "credit": "Photo: Town of Stratham",
+    "link": "https://www.flickr.com/photos/91142091@N00/21609458064/"
+   }
   },
   "verdict": "strong",
   "why": "Short walk, town hours that cover every sunset, and a tower above the trees. Check that the tower is open to climb: from the ground, trees may hide the horizon.",
@@ -1080,7 +1085,16 @@
     "Reservation Road is dirt, so take care in winter and mud season",
     "The walk down is through woods, in the dark"
    ],
-   "mapsQuery": "43.10009,-71.1934"
+   "mapsQuery": "43.10009,-71.1934",
+   "photo": {
+    "src": "https://live.staticflickr.com/65535/49899956747_40db878ff1_b.jpg",
+    "credit": "Photo: Ian Hammer",
+    "link": "https://www.flickr.com/photos/ihamr/49899956747/",
+    "licence": {
+     "name": "CC BY 2.0",
+     "url": "https://creativecommons.org/licenses/by/2.0"
+    }
+   }
   },
   "verdict": "maybe",
   "why": "Hikers rate the sunset here. Before approving: check that Reservation Road is open and that parking at the junction is allowed after sunset. The climb is our estimate from map contours.",
@@ -1196,7 +1210,16 @@
     "The lot is small, about 12 cars",
     "Dogs on a leash after 10 am"
    ],
-   "mapsQuery": "43.12948,-70.87243"
+   "mapsQuery": "43.12948,-70.87243",
+   "photo": {
+    "src": "https://live.staticflickr.com/1975/45351465021_71d9376f3f_b.jpg",
+    "credit": "Photo: Jamie Tarallo",
+    "link": "https://www.flickr.com/photos/118744179@N03/45351465021/",
+    "licence": {
+     "name": "CC BY-SA 2.0",
+     "url": "https://creativecommons.org/licenses/by-sa/2.0"
+    }
+   }
   },
   "verdict": "maybe",
   "why": "About as easy as it gets. Still to check: how open it is to the west. The lot and farm buildings are on that side, with trees beyond the fields.",
@@ -1397,7 +1420,16 @@
     "Stay on the rock: rare plants grow at the edge of the ledges",
     "The walk down is through woods, in the dark"
    ],
-   "mapsQuery": "43.78894,-71.54861"
+   "mapsQuery": "43.78894,-71.54861",
+   "photo": {
+    "src": "https://live.staticflickr.com/65535/52942239630_58b2185ed1_b.jpg",
+    "credit": "Photo: Chris Rycroft",
+    "link": "https://www.flickr.com/photos/193316968@N06/52942239630/",
+    "licence": {
+     "name": "CC BY 2.0",
+     "url": "https://creativecommons.org/licenses/by/2.0"
+    }
+   }
   },
   "verdict": "maybe",
   "why": "Great view for a short hike. Before approving: the Squam Lakes Association's trail page listed this trail as closed when we looked in Dec 2026, which may be left over from mud season. Call them. Tree guess is unchecked.",
@@ -1518,7 +1550,16 @@
     "If the lot is full, come back another time",
     "Nobody has confirmed the lot is plowed in winter"
    ],
-   "mapsQuery": "43.90556,-71.23307"
+   "mapsQuery": "43.90556,-71.23307",
+   "photo": {
+    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a7/Chocorua_Lake_mount_Chocorua_New_Hampshire_Sunset.jpg/1280px-Chocorua_Lake_mount_Chocorua_New_Hampshire_Sunset.jpg",
+    "credit": "Photo: EgorovaSvetlana",
+    "link": "https://commons.wikimedia.org/wiki/File:Chocorua_Lake_mount_Chocorua_New_Hampshire_Sunset.jpg",
+    "licence": {
+     "name": "CC BY-SA 4.0",
+     "url": "https://creativecommons.org/licenses/by-sa/4.0"
+    }
+   }
   },
   "verdict": "maybe",
   "why": "Almost no walk and open water to the west. Still to check: hours, winter parking, and whether shoreline trees or the hills behind the lake cut the sunset short.",
@@ -1574,7 +1615,12 @@
     "Very busy on fall weekends",
     "Dark mountain road afterwards, with little or no phone signal"
    ],
-   "mapsQuery": "44.02621,-71.49496"
+   "mapsQuery": "44.02621,-71.49496",
+   "photo": {
+    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9d/10_2024_Kancamagus_View_from_Pemi_Overlook_Kristen_Coates_%2854053447792%29.jpg/1280px-10_2024_Kancamagus_View_from_Pemi_Overlook_Kristen_Coates_%2854053447792%29.jpg",
+    "credit": "Photo: Kristen Coates, USDA Forest Service",
+    "link": "https://commons.wikimedia.org/wiki/File:10_2024_Kancamagus_View_from_Pemi_Overlook_Kristen_Coates_%2854053447792%29.jpg"
+   }
   },
   "verdict": "strong",
   "why": "Drive up, faces west to northwest, and several guides pick it for sunset. Still to check: whether the lot is plowed in winter.",
@@ -1634,7 +1680,16 @@
     "The lot fills up on fall weekends",
     "Dark mountain road afterwards, with little or no phone signal"
    ],
-   "mapsQuery": "44.04087,-71.52344"
+   "mapsQuery": "44.04087,-71.52344",
+   "photo": {
+    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e1/Kancamagus_Highway_October_2021_HDR.jpg/1280px-Kancamagus_Highway_October_2021_HDR.jpg",
+    "credit": "Photo: King of Hearts",
+    "link": "https://commons.wikimedia.org/wiki/File:Kancamagus_Highway_October_2021_HDR.jpg",
+    "licence": {
+     "name": "CC BY-SA 4.0",
+     "url": "https://creativecommons.org/licenses/by-sa/4.0"
+    }
+   }
   },
   "verdict": "strong",
   "why": "Drive up and faces west. A good backup to Pemigewasset Overlook a couple of miles away. Trees below the lot may cut the view, so check that.",
@@ -1691,7 +1746,16 @@
     "The trail can be one-way in peak fall season",
     "Icy in winter"
    ],
-   "mapsQuery": "44.17989,-71.70193"
+   "mapsQuery": "44.17989,-71.70193",
+   "photo": {
+    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ef/View_from_Bald_Mountain%2C_Franconia_%28494073%29_%2811893722896%29.jpg/1280px-View_from_Bald_Mountain%2C_Franconia_%28494073%29_%2811893722896%29.jpg",
+    "credit": "Photo: Robert Linsdell",
+    "link": "https://commons.wikimedia.org/wiki/File:View_from_Bald_Mountain%2C_Franconia_%28494073%29_%2811893722896%29.jpg",
+    "licence": {
+     "name": "CC BY 2.0",
+     "url": "https://creativecommons.org/licenses/by/2.0"
+    }
+   }
   },
   "verdict": "maybe",
   "why": "Big view for 15 minutes of climbing, and hikers go up for sunset. The scramble down in the dark is the worry: decide if you're comfortable sending people. Mountains to the west may take the sun early.",
