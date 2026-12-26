@@ -105,4 +105,5 @@ Decided against: messages and group chats in the app. Everything stays free for 
 - First area outside Pennsylvania: New Hampshire. How to add it is in `docs/ADDING_SPOTS.md`. Three groups are on the review list: North Sandwich, Epping and the White Mountains. None has been checked on the ground yet.
 - Massachusetts: four spots near Salem and Boston are on the review list. They're within 100 miles of Epping, so people there see both states' spots together.
 - Connecticut: Gulf Beach in Milford and Wickham Park in Manchester are on the review list. Wickham is closed November through March, and the app can't hide a spot by season yet.
+- Maine to Florida: one spot in each of the 13 other Eastern states along the way is on the review list (ME, VT, RI, NY, NJ, DE, MD, VA, WV, NC, SC, GA, FL). It's a start, not full coverage: the home screen likes three within an hour. Blue Hill Overlook in Maine is shut to cars from December to mid-April.
 - `npm test` checks every entry in `lib/candidates.json`.
