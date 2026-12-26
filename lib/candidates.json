@@ -2111,5 +2111,127 @@
     "url": "https://arboretum.harvard.edu/stories/get-ready-for-second-sundays"
    }
   ]
+ },
+ {
+  "spot": {
+   "id": "gulf-beach-milford",
+   "name": "Gulf Beach",
+   "town": "Milford, CT",
+   "tag": "",
+   "blurb": "A small beach with a fishing pier, looking out over the water toward Charles Island.",
+   "park": {
+    "lat": 41.2087,
+    "lon": -73.04422
+   },
+   "view": {
+    "lat": 41.20812,
+    "lon": -73.04462
+   },
+   "coordSource": "Lot and end of the pier read off OpenStreetMap. Not checked on the ground.",
+   "parkAt": "the beach lot on Gulf Street",
+   "walkWord": "walk",
+   "fallbackHikeMin": 2,
+   "fallbackEarlyMin": 10,
+   "trees": {
+    "heightM": 15,
+    "clearM": 500
+   },
+   "settleMin": 20,
+   "trail": {
+    "metres": 90,
+    "climb": 0
+   },
+   "sunrise": {
+    "ok": false,
+    "note": "Faces the wrong way"
+   },
+   "access": "Beach hours are sunrise to 10 pm. Off-season hours not confirmed",
+   "accessOk": false,
+   "accessSource": "City of Milford beach parking page for 2026, checked Dec 2026",
+   "facts": [
+    "From May through September, parking is $40 a day without a town sticker",
+    "The city lists no parking fee outside those months, but read the signs",
+    "It's windy out on the pier"
+   ],
+   "mapsQuery": "41.2087,-73.04422",
+   "photo": {
+    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b9/Trumbull_and_Gulf_Beaches.jpg/1280px-Trumbull_and_Gulf_Beaches.jpg",
+    "credit": "Photo: Fadein",
+    "link": "https://commons.wikimedia.org/wiki/File:Trumbull_and_Gulf_Beaches.jpg"
+   }
+  },
+  "verdict": "strong",
+  "why": "The state tourism site picks it for sunset, and the map shows open water to the southwest, so it should be good in winter. In summer the sun sets nearer the houses across the bay. The photo shows the bay, not the sunset view.",
+  "sources": [
+   {
+    "label": "State sunset picks",
+    "url": "https://www.ctvisit.com/articles/all-set-sunset"
+   },
+   {
+    "label": "Parking rules",
+    "url": "https://milfordct.myrec.com/forms/7151_beach_parking_faqs_2026.pdf"
+   }
+  ]
+ },
+ {
+  "spot": {
+   "id": "wickham-park",
+   "name": "Wickham Park",
+   "town": "Manchester, CT",
+   "tag": "",
+   "blurb": "A hilltop garden beside a log cabin, looking across to the Hartford skyline.",
+   "park": {
+    "lat": 41.78671,
+    "lon": -72.57895
+   },
+   "view": {
+    "lat": 41.78593,
+    "lon": -72.57892
+   },
+   "coordSource": "Cabin lot and the west edge of the Cabin Garden read off OpenStreetMap, close to a viewpoint pin on Komoot. Not checked on the ground.",
+   "parkAt": "the Cabin lot at the top of the hill",
+   "walkWord": "walk",
+   "fallbackHikeMin": 3,
+   "fallbackEarlyMin": 10,
+   "trees": {
+    "heightM": 15,
+    "clearM": 150
+   },
+   "settleMin": 20,
+   "trail": {
+    "metres": 110,
+    "climb": 2
+   },
+   "sunrise": {
+    "ok": false,
+    "note": "Opens at 9:30, too late for sunrise"
+   },
+   "access": "Open April through October, 9:30 am to sunset. Closed in winter",
+   "accessOk": false,
+   "accessSource": "Wickham Park website, checked Dec 2026",
+   "facts": [
+    "Closed from November through March",
+    "$7 a car on weekdays, $10 on weekends and holidays. Cash or check only",
+    "The cabin is rented for weddings, so call ahead on weekends",
+    "Closes at sunset, so head down as soon as the sun goes"
+   ],
+   "mapsQuery": "41.78671,-72.57895"
+  },
+  "verdict": "maybe",
+  "why": "Great skyline view just off I-84, but it's shut all winter and the app can't hide a spot by season. Don't approve it until April. Woods on the slope below may hide the last of the sun.",
+  "sources": [
+   {
+    "label": "Hours and fees",
+    "url": "https://wickhampark.org/?p=543"
+   },
+   {
+    "label": "The view",
+    "url": "https://www.ctmq.org/wickham-park/"
+   },
+   {
+    "label": "Viewpoint pin",
+    "url": "https://www.komoot.com/highlight/5696428"
+   }
+  ]
  }
 ]
