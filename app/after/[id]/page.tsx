@@ -1,3 +1,4 @@
+import { zoneFor } from "@/lib/zone";
 import type { Metadata } from "next";
 import Link from "next/link";
 import AfterForm from "@/components/AfterForm";
@@ -15,8 +16,9 @@ export default async function AfterPage({ params, searchParams }: { params: Prom
   const spot = await findSpot(id);
   const kind = parseKind(k) ?? "sunset";
   // Never about one that hasn't happened.
-  const date = isYmd(d) && d <= todayYmd() ? d : todayYmd();
-  const today = date === todayYmd();
+  const now = todayYmd(new Date(), spot && zoneFor(spot.view));
+  const date = isYmd(d) && d <= now ? d : now;
+  const today = date === now;
   const when = today ? (kind === "sunset" ? "Tonight" : "This morning") : `${dayWord(date)}’s ${kind}`;
   return (
     <main className="body" style={{ paddingTop: "calc(72px + env(safe-area-inset-top))" }}>

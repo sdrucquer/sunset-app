@@ -1,3 +1,4 @@
+import { zoneFor } from "@/lib/zone";
 import type { Metadata } from "next";
 import Link from "next/link";
 import BackLink from "@/components/BackLink";
@@ -30,7 +31,7 @@ export default async function ListPage({ params }: { params: Promise<{ id: strin
       </main>
     );
   }
-  const today = sunDay(home, "sunset", todayYmd(now));
+  const today = sunDay(home, "sunset", todayYmd(now, zoneFor(home)));
   const todays = await Promise.all(list.spots.map((s) => planFor(s.spot, today, home, pace)));
   const day = !todays.length || todays.some((p) => p.last > now) ? today : sunDay(home, "sunset", addDays(today.date, 1));
   const plans = day === today ? todays : await Promise.all(list.spots.map((s) => planFor(s.spot, day, home, pace)));
@@ -52,7 +53,7 @@ export default async function ListPage({ params }: { params: Promise<{ id: strin
       </div>
 
       <section className="stack" style={{ gap: 10 }}>
-        <h2 className="h2">{list.spots.length ? `${dayWord(day.date, "long", now)}'s sunset` : "No spots yet"}</h2>
+        <h2 className="h2">{list.spots.length ? `${dayWord(day.date, "long", now, day.tz)}'s sunset` : "No spots yet"}</h2>
         {!list.spots.length && <p className="sub">Add the first one. A backyard, a field, a rooftop. Only people in this list will see it.</p>}
         {plans.map((p, i) => (
           <Link key={p.spot.id} href={`/spot/${p.spot.id}${whenQuery(day)}`} className="card pick" style={{ padding: 12 }}>
@@ -64,7 +65,7 @@ export default async function ListPage({ params }: { params: Promise<{ id: strin
             </span>
             <span className="pick-time">
               <span className="label" style={{ fontSize: 10 }}>{p.last < now ? "Too late" : p.leave < now ? "Leave now" : p.driveMin === 0 ? "Head out by" : "Leave by"}</span>
-              <strong>{p.leaveStr} <small>{ampm(p.leave)}</small></strong>
+              <strong>{p.leaveStr} <small>{ampm(p.leave, p.tz)}</small></strong>
             </span>
           </Link>
         ))}

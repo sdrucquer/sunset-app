@@ -33,7 +33,7 @@ export async function inviteCard({ plan, spot, day }: { plan: Plan; spot: Spot; 
           <div style={{ display: "flex", alignItems: "baseline", marginTop: 22 }}>
             <div style={{ display: "flex", fontSize: 44, color: "#FFF4E6", marginRight: 22 }}>Be there by</div>
             <div style={{ display: "flex", fontSize: 128, fontFamily: "Display", fontWeight: 800, color: "#FFC56B" }}>{plan.parkStr}</div>
-            <div style={{ display: "flex", fontSize: 44, marginLeft: 16 }}>{ampm(plan.park)}</div>
+            <div style={{ display: "flex", fontSize: 44, marginLeft: 16 }}>{ampm(plan.park, plan.tz)}</div>
           </div>
           <div style={{ display: "flex", fontSize: 32, marginTop: 6, padding: "10px 20px", borderRadius: 40, background: "#17111F", alignSelf: "flex-start" }}>{`${plan.hikeMin} min ${spot.walkWord} · ${sunset ? `sun goes at ${plan.ridgeStr}` : `first color ${plan.atViewStr}`}`}</div>
         </div>

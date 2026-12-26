@@ -7,6 +7,7 @@ import { around } from "./areas";
 import { choosePicks } from "./picks";
 import { kindFor } from "./spots";
 import { primeDrives } from "./travel";
+import { zoneFor } from "./zone";
 import { addDays, daysBetween, isYmd, parseKind, sunDay, todayYmd, type Home, type Kind, type SunDay } from "./sun";
 
 export type When = { k?: string; d?: string };
@@ -31,7 +32,7 @@ export async function plansFor(day: SunDay, home: Home, pace = 1, withMine = fal
  * time to leave for at least one spot, otherwise tomorrow's.
  */
 export async function nextReachable(kind: Kind, home: Home, pace: number, now: Date, withMine = false) {
-  const today = sunDay(home, kind, todayYmd(now));
+  const today = sunDay(home, kind, todayYmd(now, zoneFor(home)));
   const plans = await plansFor(today, home, pace, withMine);
   // An area may have nothing for sunrise yet. Then the day turns over with the sun itself.
   if (plans.length ? plans.some((p) => p.last.getTime() >= now.getTime()) : now < today.time) return { day: today, plans, missed: null };
@@ -61,7 +62,7 @@ export async function rateSpot(plan: Plan, day: SunDay, now: Date): Promise<Spot
 export async function loadNext({ k, d }: When = {}, now: Date = new Date()) {
   const [kind, home, pace] = await Promise.all([readKind(k), readHome(), readPace()]);
   const next = await nextReachable(kind, home, pace, now, true);
-  const today = todayYmd(now);
+  const today = todayYmd(now, next.day.tz);
   const asked = isYmd(d) && d !== next.day.date && daysBetween(today, d) >= 0 && daysBetween(today, d) <= 7;
   const day = asked ? sunDay(home, kind, d) : next.day;
   const row = [0, 1, 2].map((n) => addDays(next.day.date, n));
@@ -84,7 +85,7 @@ export async function loadSpotPlan(id: string, { k, d }: When = {}, now: Date = 
     const plan = await planFor(spot, day, home, pace);
     return { home, day, spot, plan };
   }
-  const today = sunDay(home, kind, todayYmd(now));
+  const today = sunDay(home, kind, todayYmd(now, zoneFor(home)));
   const plan = await planFor(spot, today, home, pace);
   if (now <= (kind === "sunset" ? today.twilight : plan.ridge)) return { home, day: today, spot, plan };
   const day = sunDay(home, kind, addDays(today.date, 1));

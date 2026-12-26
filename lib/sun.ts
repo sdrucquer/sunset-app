@@ -1,5 +1,6 @@
 import { getTimes } from "suncalc";
 import { DEFAULT_HOME, TZ } from "./constants";
+import { zoneFor } from "./zone";
 
 export { DEFAULT_HOME, TZ };
 
@@ -8,7 +9,9 @@ export type Kind = "sunset" | "sunrise";
 
 export type SunDay = {
   kind: Kind;
-  /** YYYY-MM-DD in the app time zone. */
+  /** The time zone of the place, for showing its times. */
+  tz: string;
+  /** YYYY-MM-DD in that time zone. */
   date: string;
   /** The official sunset or sunrise. */
   time: Date;
@@ -24,8 +27,8 @@ export function isYmd(value: string | undefined | null): value is string {
   return !!value && /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(value);
 }
 
-export function todayYmd(now: Date = new Date()): string {
-  const parts = new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(now);
+export function todayYmd(now: Date = new Date(), tz: string = TZ): string {
+  const parts = new Intl.DateTimeFormat("en-CA", { timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(now);
   const get = (t: string) => parts.find((p) => p.type === t)?.value ?? "";
   return `${get("year")}-${get("month")}-${get("day")}`;
 }
@@ -41,31 +44,32 @@ export function daysBetween(from: string, to: string): number {
 /** Sunset or sunrise at a place on a given date. */
 export function sunDay(at: Home, kind: Kind, date: string): SunDay {
   const [y, m, d] = date.split("-").map(Number);
-  // 17:00 UTC is around midday in the eastern US, so SunCalc returns that calendar day's times.
-  const noon = new Date(Date.UTC(y, m - 1, d, 17, 0, 0));
+  // Midday at that place, so SunCalc returns that calendar day's times: about 17:00 UTC in the eastern US, 12:00 in Spain.
+  const noon = new Date(Date.UTC(y, m - 1, d, 12) - (at.lon / 15) * 3600000);
+  const tz = zoneFor(at);
   const pick = (p: Home) => {
     const t = getTimes(noon, p.lat, p.lon);
     return kind === "sunset" ? { time: t.sunset, twilight: t.dusk } : { time: t.sunrise, twilight: t.dawn };
   };
   const t = pick(at);
-  if (t.time && t.twilight) return { kind, date, time: t.time, twilight: t.twilight };
+  if (t.time && t.twilight) return { kind, tz, date, time: t.time, twilight: t.twilight };
   // Far north or south there can be no sunset at all. Fall back to the default home area.
   const f = pick(DEFAULT_HOME);
-  return { kind, date, time: f.time as Date, twilight: f.twilight as Date };
+  return { kind, tz, date, time: f.time as Date, twilight: f.twilight as Date };
 }
 
 /** Clock time with AM/PM, for example "4:40 PM". */
-export function clockAp(d: Date): string {
-  return new Intl.DateTimeFormat("en-US", { timeZone: TZ, hour: "numeric", minute: "2-digit" }).format(d).replace(/\u202f/g, " ");
+export function clockAp(d: Date, tz: string = TZ): string {
+  return new Intl.DateTimeFormat("en-US", { timeZone: tz, hour: "numeric", minute: "2-digit" }).format(d).replace(/\u202f/g, " ");
 }
 
 /** Clock time on its own, for example "4:40". */
-export function clock(d: Date): string {
-  return clockAp(d).replace(/\s?[AP]M$/i, "");
+export function clock(d: Date, tz?: string): string {
+  return clockAp(d, tz).replace(/\s?[AP]M$/i, "");
 }
 
-export function ampm(d: Date): string {
-  return clockAp(d).slice(-2);
+export function ampm(d: Date, tz?: string): string {
+  return clockAp(d, tz).slice(-2);
 }
 
 export function dayLabel(date: string): string {
@@ -73,8 +77,8 @@ export function dayLabel(date: string): string {
 }
 
 /** "Today", "Tomorrow", or the weekday. */
-export function dayWord(date: string, style: "short" | "long" = "long", now: Date = new Date()): string {
-  const n = daysBetween(todayYmd(now), date);
+export function dayWord(date: string, style: "short" | "long" = "long", now: Date = new Date(), tz?: string): string {
+  const n = daysBetween(todayYmd(now, tz), date);
   if (n === 0) return "Today";
   if (n === 1 && style === "long") return "Tomorrow";
   return new Intl.DateTimeFormat("en-US", { timeZone: "UTC", weekday: style }).format(new Date(`${date}T12:00:00Z`));

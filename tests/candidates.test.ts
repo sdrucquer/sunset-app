@@ -19,10 +19,11 @@ for (const c of CANDIDATES) {
     assert.match(s.id, /^(?!mine-|list-)[a-z0-9]+(-[a-z0-9]+)*$/, "id should be lowercase words with hyphens");
     for (const k of ["name", "blurb", "coordSource", "parkAt", "access", "accessSource", "mapsQuery"] as const) words(s[k], k);
     assert.ok(s.walkWord === "hike" || s.walkWord === "walk", 'walkWord should be "hike" or "walk"');
-    // The lower 48 states: swapped or mistyped pins usually land outside this.
+    // The lower 48 states and Spain: swapped or mistyped pins usually land outside both.
     for (const k of ["park", "view"] as const) {
-      number(s[k]?.lat, `${k}.lat`, 24, 50);
-      number(s[k]?.lon, `${k}.lon`, -125, -66);
+      const spain = s[k]?.lon > -30;
+      number(s[k]?.lat, `${k}.lat`, spain ? 36 : 24, spain ? 44 : 50);
+      number(s[k]?.lon, `${k}.lon`, spain ? -9.5 : -125, spain ? 4.5 : -66);
     }
     assert.ok(distance(s.park, s.view) < 12000, "parking and the view are more than 12 km apart");
     number(s.fallbackHikeMin, "fallbackHikeMin", 0, 180);

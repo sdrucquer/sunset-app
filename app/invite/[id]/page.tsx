@@ -18,7 +18,7 @@ export async function generateMetadata({ params, searchParams }: { params: Promi
   const data = await loadSpotPlan(id, { d, k: parseKind(k) ?? "sunset" });
   if (!data) return {};
   const title = `${name ? `${name}: ` : ""}${data.plan.kind === "sunset" ? "Sunset" : "Sunrise"} at ${data.spot.name}, ${dayLabel(data.day.date)}`;
-  const description = `Come watch the ${data.plan.kind} with me. Be at the trailhead by ${clockAp(data.plan.park)}.`;
+  const description = `Come watch the ${data.plan.kind} with me. Be at the trailhead by ${clockAp(data.plan.park, data.plan.tz)}.`;
   const image = `/invite/${id}/card${whenQuery(data.day)}`;
   return { title, description, openGraph: { title, description, images: [{ url: image, width: 1200, height: 630 }] }, twitter: { card: "summary_large_image", title, description, images: [image] } };
 }
@@ -48,7 +48,7 @@ export default async function InvitePage({ params, searchParams }: { params: Pro
 
         <div className="card lead stack" style={{ gap: 2, marginTop: 16 }}>
           <span className="label" style={{ fontSize: 11 }}>Be at the trailhead by</span>
-          <span className="display gold" style={{ fontWeight: 800, fontSize: 52, lineHeight: "54px" }}>{clockAp(plan.park)}</span>
+          <span className="display gold" style={{ fontWeight: 800, fontSize: 52, lineHeight: "54px" }}>{clockAp(plan.park, plan.tz)}</span>
           <span className="note">
             {spot.parkAt.replace(/^the /, "The ")}, {spot.town}
           </span>

@@ -2,7 +2,8 @@ import { NextResponse } from "next/server";
 import { dbConfigured, ensureSchema, sql } from "@/lib/db";
 import { getForecast, type Level } from "@/lib/forecast";
 import { sendPush } from "@/lib/push";
-import { addDays, clockAp, parseHome, sunDay, todayYmd, TZ } from "@/lib/sun";
+import { addDays, clockAp, parseHome, sunDay, todayYmd } from "@/lib/sun";
+import { zoneFor } from "@/lib/zone";
 import { plansFor, rateSpot } from "@/lib/next";
 import { choosePicks } from "@/lib/picks";
 import { afterAlerts } from "@/lib/afterAlerts";
@@ -32,7 +33,7 @@ export async function GET(req: Request) {
 
   async function work(homeKey: string) {
     const home = parseHome(homeKey);
-    const sun = sunDay(home, "sunset", todayYmd(now));
+    const sun = sunDay(home, "sunset", todayYmd(now, zoneFor(home)));
     if (now > sun.time) return null;
     const forecast = await getForecast(home, sun, now);
     // The same first pick the app would show on this phone.
@@ -50,10 +51,11 @@ export async function GET(req: Request) {
 
   const plans = await planAlerts(now).catch((e) => (console.error("plan alerts", e), { sent: 0, busy: new Set<string>() }));
   let sent = plans.sent + (await afterAlerts(now).catch((e) => (console.error("after alerts", e), 0)));
-  const hour = Number(new Intl.DateTimeFormat("en-US", { timeZone: TZ, hour: "numeric", hourCycle: "h23" }).format(now));
+  const homeOf = (s: (typeof subs)[number]) => (s.home_lat != null && s.home_lon != null ? `${s.home_lat},${s.home_lon}` : "");
+  const hourAt = (s: (typeof subs)[number]) => Number(new Intl.DateTimeFormat("en-US", { timeZone: zoneFor(parseHome(homeOf(s))), hour: "numeric", hourCycle: "h23" }).format(now));
   // Everyday sunset alerts only matter from midday. Anyone with a plan tonight gets that plan's alert instead.
-  for (const s of hour >= 12 ? subs.filter((x) => !plans.busy.has(x.endpoint as string)) : []) {
-    const homeKey = s.home_lat != null && s.home_lon != null ? `${s.home_lat},${s.home_lon}` : "";
+  for (const s of subs.filter((x) => hourAt(x) >= 12 && !plans.busy.has(x.endpoint as string))) {
+    const homeKey = homeOf(s);
     if (!byHome.has(homeKey)) byHome.set(homeKey, await work(homeKey));
     const t = byHome.get(homeKey);
     if (!t || !t.forecast) continue;
@@ -70,10 +72,10 @@ export async function GET(req: Request) {
   }
 
   // Sunrises, for people who asked: one message around eight the evening before.
-  if (hour === 20) {
-    for (const s of subs.filter((x) => x.sunrise)) {
-      const home = parseHome(s.home_lat != null && s.home_lon != null ? `${s.home_lat},${s.home_lon}` : "");
-      const day = sunDay(home, "sunrise", addDays(todayYmd(now), 1));
+  {
+    for (const s of subs.filter((x) => x.sunrise && hourAt(x) === 20)) {
+      const home = parseHome(homeOf(s));
+      const day = sunDay(home, "sunrise", addDays(todayYmd(now, zoneFor(home)), 1));
       const forecast = await getForecast(home, day, now);
       if (!forecast || RANK[forecast.level] < (NEEDED[s.min_quality as string] ?? 1)) continue;
       const claimed = await q`insert into sunrise_alerts_sent (endpoint, sunrise_date) values (${s.endpoint}, ${day.date}) on conflict do nothing returning endpoint`;
@@ -82,7 +84,7 @@ export async function GET(req: Request) {
       if (!plan) continue;
       const ok = await sendPush(
         { endpoint: s.endpoint as string, p256dh: s.p256dh as string, auth: s.auth as string },
-        { title: `Sunrise tomorrow: ${forecast.word}`, body: `${forecast.sentence} Leave by ${clockAp(plan.leave)} for ${plan.spot.name}.`, url: `/?k=sunrise&d=${day.date}` },
+        { title: `Sunrise tomorrow: ${forecast.word}`, body: `${forecast.sentence} Leave by ${clockAp(plan.leave, plan.tz)} for ${plan.spot.name}.`, url: `/?k=sunrise&d=${day.date}` },
       ).catch(() => false);
       if (ok) sent++;
     }
