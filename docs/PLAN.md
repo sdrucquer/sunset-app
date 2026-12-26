@@ -72,6 +72,8 @@ Decided against: messages and group chats in the app. Everything stays free for 
 - Spots and trails: OpenStreetMap viewpoints and paths, public-land boundaries, state park trail data.
 - Drive times: a routing API, with navigation handed off to the phone's maps app.
 
+- **Madrid (Dec 26).** The app was tied to Eastern time and US maps. Now each place keeps its own clock, ground heights and satellite pictures, and alerts go by each phone's home area. Seven Madrid spots are on the review list. Silla de Felipe II is there for the view of the monastery: the mountains take its sun early.
+
 ## Known limits of a web app
 
 - iPhone only delivers push to an app added to the Home Screen and opened from its icon.
