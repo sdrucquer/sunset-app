@@ -41,6 +41,7 @@ What makes it different from other sunset apps: it combines the forecast, the ti
 - Sunrise alerts are opt-in and go out around 8 pm the evening before.
 - Free public services in use: Open-Meteo (weather, air quality), Open Topo Data (elevation), OSRM demo router (driving), FOSSGIS foot router, Nominatim. Fine for a beta; need paid or self-hosted replacements before a public launch.
 - Private spots ("Just me" when adding a spot): the list lives on the person's phone (cookie plus browser copy). The server works out times and forgets the location. The kept hills carry no coordinates. "Send to family" makes a link; the person gets their own copy, which can't be taken back.
+- **Hills measure themselves (Dec 26).** Most of the New England and East Coast spots went live without a hill check, so their times used a flat guess. `/api/cron/hills` now measures one missing spot every half hour, live ones first, both sides where a spot does sunrise too.
 - Review page (`/review`, linked from You): first visitor sets the passcode. Shows spots people sent in and the screened candidates in `lib/candidates.json`. Approved spots go live without a deploy (`approved_spots` table). Delete the "review" row in `app_config` to reset the passcode.
 - Reviews from Google or AllTrails are never copied in. Spots link out to them.
 - Still not built: tree height data, trail maps, a spots map.
@@ -71,8 +72,6 @@ Decided against: messages and group chats in the app. Everything stays free for 
 - Sun position and skyline: sun path from standard solar maths; skyline from elevation data (USGS 3DEP, AWS Terrain Tiles), with tree height from canopy data. Trees matter as much as ridges.
 - Spots and trails: OpenStreetMap viewpoints and paths, public-land boundaries, state park trail data.
 - Drive times: a routing API, with navigation handed off to the phone's maps app.
-
-- **Hills measure themselves (Dec 26).** Most of the New England and East Coast spots went live without a hill check, so their times used a flat guess. `/api/cron/hills` now measures one missing spot every half hour, live ones first, both sides where a spot does sunrise too.
 
 ## Known limits of a web app
 
