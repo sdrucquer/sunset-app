@@ -72,8 +72,6 @@ Decided against: messages and group chats in the app. Everything stays free for 
 - Spots and trails: OpenStreetMap viewpoints and paths, public-land boundaries, state park trail data.
 - Drive times: a routing API, with navigation handed off to the phone's maps app.
 
-- **Seven more Pennsylvania spots proposed (Dec 26):** Struble Lake, Breezyview, Chickies Rock and Belmont Plateau (the first sunrise-only one) for Pottstown; Mount Nittany, Jo Hays Vista and Colyer Lake for State College. None are live until someone approves them on the review page. Left out: Stroud Preserve and ChesLen (they close at sunset and shut one day a week, and we couldn't tell which hill faces west) and Bald Eagle State Park (its lake overlook faces south-east).
-
 ## Known limits of a web app
 
 - iPhone only delivers push to an app added to the Home Screen and opened from its icon.
@@ -108,4 +106,5 @@ Decided against: messages and group chats in the app. Everything stays free for 
 - Massachusetts: four spots near Salem and Boston are on the review list. They're within 100 miles of Epping, so people there see both states' spots together.
 - Connecticut: Gulf Beach in Milford and Wickham Park in Manchester are on the review list. Wickham is closed November through March, and the app can't hide a spot by season yet.
 - Maine to Florida: one spot in each of the 13 other Eastern states along the way is on the review list (ME, VT, RI, NY, NJ, DE, MD, VA, WV, NC, SC, GA, FL). It's a start, not full coverage: the home screen likes three within an hour. Blue Hill Overlook in Maine is shut to cars from December to mid-April.
+- **Seven more Pennsylvania spots proposed (Dec 26):** Struble Lake, Breezyview, Chickies Rock and Belmont Plateau (the first sunrise-only one) for Pottstown; Mount Nittany, Jo Hays Vista and Colyer Lake for State College. None are live until someone approves them on the review page. Left out: Stroud Preserve and ChesLen (they close at sunset and shut one day a week, and we couldn't tell which hill faces west) and Bald Eagle State Park (its lake overlook faces south-east).
 - `npm test` checks every entry in `lib/candidates.json`.
