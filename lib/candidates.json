@@ -2233,5 +2233,839 @@
     "url": "https://www.komoot.com/highlight/5696428"
    }
   ]
+ },
+ {
+  "spot": {
+   "id": "blue-hill-overlook",
+   "name": "Blue Hill Overlook",
+   "town": "Bar Harbor, ME",
+   "tag": "",
+   "blurb": "An overlook just below the top of Cadillac Mountain, looking west over ponds, islands and layers of hills.",
+   "park": {
+    "lat": 44.35011,
+    "lon": -68.22958
+   },
+   "view": {
+    "lat": 44.35025,
+    "lon": -68.22999
+   },
+   "coordSource": "Overlook lot and the point marked 'Sunset view' read off OpenStreetMap. Not checked on the ground.",
+   "parkAt": "the overlook lot, just before the summit",
+   "walkWord": "walk",
+   "fallbackHikeMin": 2,
+   "fallbackEarlyMin": 10,
+   "trees": {
+    "heightM": 5,
+    "clearM": 1500
+   },
+   "settleMin": 20,
+   "trail": {
+    "metres": 40,
+    "climb": 0
+   },
+   "sunrise": {
+    "ok": false,
+    "note": "Faces west"
+   },
+   "access": "Summit road is open to cars from about April 15 to the end of November, until 9 pm",
+   "accessOk": false,
+   "accessSource": "National Park Service and Recreation.gov, checked Dec 2026",
+   "facts": [
+    "The road is closed to cars from December 1 to April 14",
+    "From late May to late October you need a $6 car reservation as well as a park pass. The 2026 dates were May 20 to October 25",
+    "Buy the reservation online before you go. They aren't sold at the park",
+    "It's windy and much colder than the coast"
+   ],
+   "mapsQuery": "44.35011,-68.22958",
+   "photo": {
+    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c2/Sunset_from_Cadillac_Mountain_Acadia_National_Park_%286234465381%29.jpg/1280px-Sunset_from_Cadillac_Mountain_Acadia_National_Park_%286234465381%29.jpg",
+    "credit": "Photo: Tony Hisgett",
+    "link": "https://commons.wikimedia.org/wiki/File:Sunset_from_Cadillac_Mountain_Acadia_National_Park_(6234465381).jpg",
+    "licence": {
+     "name": "CC BY 2.0",
+     "url": "https://creativecommons.org/licenses/by/2.0"
+    }
+   }
+  },
+  "verdict": "maybe",
+  "why": "The classic Acadia sunset, but the road is closed until mid-April and the app can't hide a spot by season. Don't approve it until then, and check the 2027 reservation dates first.",
+  "sources": [
+   {
+    "label": "Road reservations",
+    "url": "https://www.nps.gov/acad/planyourvisit/vehicle_reservations.htm"
+   },
+   {
+    "label": "Booking and closing time",
+    "url": "https://recreation.gov/timed-entry/400000"
+   }
+  ]
+ },
+ {
+  "spot": {
+   "id": "overlook-park-burlington",
+   "name": "Overlook Park",
+   "town": "South Burlington, VT",
+   "tag": "",
+   "blurb": "A small hillside park looking over Lake Champlain to the Adirondacks.",
+   "park": {
+    "lat": 44.43158,
+    "lon": -73.19327
+   },
+   "view": {
+    "lat": 44.43149,
+    "lon": -73.19347
+   },
+   "coordSource": "Lot and marked viewpoint read off OpenStreetMap. Not checked on the ground.",
+   "parkAt": "the park lot on Spear Street",
+   "walkWord": "walk",
+   "fallbackHikeMin": 1,
+   "fallbackEarlyMin": 10,
+   "trees": {
+    "heightM": 12,
+    "clearM": 300
+   },
+   "settleMin": 20,
+   "trail": {
+    "metres": 40,
+    "climb": 0
+   },
+   "sunrise": {
+    "ok": false,
+    "note": "Faces west"
+   },
+   "access": "Open dawn to dusk",
+   "accessOk": true,
+   "accessSource": "City of South Burlington park page, checked Dec 2026",
+   "facts": [
+    "The park closes at dusk, so don't linger long after the sun goes",
+    "There are picnic tables"
+   ],
+   "mapsQuery": "44.43158,-73.19327"
+  },
+  "verdict": "strong",
+  "why": "The city itself calls it a great spot for sunset. It's a very short walk. We couldn't tell how tall the trees below the park are. No free photo found.",
+  "sources": [
+   {
+    "label": "City park page",
+    "url": "https://southburlingtonvt.gov/parks_and_facilities/city_parks/overlookpark.php"
+   }
+  ]
+ },
+ {
+  "spot": {
+   "id": "beavertail-west",
+   "name": "Beavertail State Park",
+   "town": "Jamestown, RI",
+   "tag": "",
+   "blurb": "Rocky shore by a lighthouse, open to the water on the west side.",
+   "park": {
+    "lat": 41.45157,
+    "lon": -71.3995
+   },
+   "view": {
+    "lat": 41.4513,
+    "lon": -71.40004
+   },
+   "coordSource": "West-side lot and the grass above the rocks read off OpenStreetMap. Not checked on the ground.",
+   "parkAt": "the lot on the west side, before the lighthouse",
+   "walkWord": "walk",
+   "fallbackHikeMin": 2,
+   "fallbackEarlyMin": 10,
+   "trees": {
+    "heightM": 0,
+    "clearM": 3000
+   },
+   "settleMin": 20,
+   "trail": {
+    "metres": 70,
+    "climb": 0
+   },
+   "sunrise": {
+    "ok": false,
+    "note": "Park opens at sunrise"
+   },
+   "access": "State park rules say sunrise to sunset",
+   "accessOk": false,
+   "accessSource": "Rhode Island state park regulations, checked Dec 2026",
+   "facts": [
+    "State park rules say to be out by sunset, so ask or read the signs before you stay for the color",
+    "The rocks are slippery and the waves can surprise you. Stay up on the grass",
+    "The lot fills on summer weekends"
+   ],
+   "mapsQuery": "41.45157,-71.3995",
+   "photo": {
+    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d5/Beavertail_State_Park_-_Jamestown_RI_-_panoramio_%2828%29.jpg/1280px-Beavertail_State_Park_-_Jamestown_RI_-_panoramio_%2828%29.jpg",
+    "credit": "Photo: Leonardo Dasilva",
+    "link": "https://commons.wikimedia.org/wiki/File:Beavertail_State_Park_-_Jamestown_RI_-_panoramio_(28).jpg",
+    "licence": {
+     "name": "CC BY 3.0",
+     "url": "https://creativecommons.org/licenses/by/3.0"
+    }
+   }
+  },
+  "verdict": "maybe",
+  "why": "Visitors love this side for sunset, but the state's rule closes parks at sunset. Call the park about that before approving. The photo shows the shore in daytime.",
+  "sources": [
+   {
+    "label": "Park page",
+    "url": "https://riparks.ri.gov/parks/beavertail-state-park"
+   },
+   {
+    "label": "Hours rule",
+    "url": "https://rules.sos.ri.gov/Regulations/part/250-100-00-8"
+   },
+   {
+    "label": "Visitor notes",
+    "url": "https://wanderlog.com/place/details/746862"
+   }
+  ]
+ },
+ {
+  "spot": {
+   "id": "pier-45-hudson",
+   "name": "Pier 45, Hudson River Park",
+   "town": "New York, NY",
+   "tag": "",
+   "blurb": "A long grassy pier in the West Village that reaches out into the Hudson.",
+   "park": {
+    "lat": 40.73239,
+    "lon": -74.01011
+   },
+   "view": {
+    "lat": 40.7332,
+    "lon": -74.01391
+   },
+   "coordSource": "Street crossing and end of the pier read off OpenStreetMap. Not checked on the ground.",
+   "parkAt": "the crossing at Christopher and West Streets",
+   "walkWord": "walk",
+   "fallbackHikeMin": 5,
+   "fallbackEarlyMin": 10,
+   "trees": {
+    "heightM": 0,
+    "clearM": 1000
+   },
+   "settleMin": 20,
+   "trail": {
+    "metres": 370,
+    "climb": 0
+   },
+   "sunrise": {
+    "ok": false,
+    "note": "Faces west"
+   },
+   "access": "Open 6 am to 1 am unless signs say otherwise",
+   "accessOk": true,
+   "accessSource": "Hudson River Park rules, checked Dec 2026",
+   "facts": [
+    "There's no parking lot. Come by subway or on foot, or use a paid garage nearby",
+    "It gets packed on warm evenings",
+    "The sun sets behind the buildings across the river"
+   ],
+   "mapsQuery": "40.73239,-74.01011"
+  },
+  "verdict": "strong",
+  "why": "Easy, open late, and points straight across the river. The New Jersey skyline takes the last bit of sun, and the app's hill check doesn't see buildings. No good free photo found.",
+  "sources": [
+   {
+    "label": "Park rules and hours",
+    "url": "https://hudsonriverpark.org/?p=6941"
+   },
+   {
+    "label": "Pier 45",
+    "url": "https://hudsonriverpark.org/explore-the-park/locations/pier-45"
+   }
+  ]
+ },
+ {
+  "spot": {
+   "id": "sunset-beach-cape-may",
+   "name": "Sunset Beach",
+   "town": "Lower Township, NJ",
+   "tag": "",
+   "blurb": "A bay beach near Cape May with the wreck of a concrete ship just offshore.",
+   "park": {
+    "lat": 38.94429,
+    "lon": -74.96977
+   },
+   "view": {
+    "lat": 38.9446,
+    "lon": -74.97046
+   },
+   "coordSource": "Lot and beach read off OpenStreetMap. Not checked on the ground.",
+   "parkAt": "the lot at the end of Sunset Boulevard",
+   "walkWord": "walk",
+   "fallbackHikeMin": 2,
+   "fallbackEarlyMin": 10,
+   "trees": {
+    "heightM": 0,
+    "clearM": 3000
+   },
+   "settleMin": 20,
+   "trail": {
+    "metres": 75,
+    "climb": 0
+   },
+   "sunrise": {
+    "ok": false,
+    "note": "Faces west"
+   },
+   "access": "Free to visit all year. No closing time found",
+   "accessOk": false,
+   "accessSource": "Cape May visitor site, checked Dec 2026",
+   "facts": [
+    "The lot gets crowded in summer",
+    "In season there's a flag ceremony in the evening",
+    "People hunt here for Cape May diamonds, which are clear quartz pebbles"
+   ],
+   "mapsQuery": "38.94429,-74.96977",
+   "photo": {
+    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/af/SS_Atlantus_Sunset_Beach.jpg/1280px-SS_Atlantus_Sunset_Beach.jpg",
+    "credit": "Photo: AlexanderJonesi",
+    "link": "https://commons.wikimedia.org/wiki/File:SS_Atlantus_Sunset_Beach.jpg",
+    "licence": {
+     "name": "CC BY-SA 2.0",
+     "url": "https://creativecommons.org/licenses/by-sa/2.0"
+    }
+   }
+  },
+  "verdict": "strong",
+  "why": "Open water to the west and a two-minute walk. We didn't find posted hours. The photo is from 2007, so the wreck may look different now.",
+  "sources": [
+   {
+    "label": "Visitor page",
+    "url": "https://www.capemay.com/play/sunset-beach-and-the-ss-atlantus"
+   }
+  ]
+ },
+ {
+  "spot": {
+   "id": "cape-henlopen-pier",
+   "name": "Cape Henlopen Fishing Pier",
+   "town": "Lewes, DE",
+   "tag": "",
+   "blurb": "The beach and start of the old fishing pier, looking out over Delaware Bay.",
+   "park": {
+    "lat": 38.78565,
+    "lon": -75.10171
+   },
+   "view": {
+    "lat": 38.78679,
+    "lon": -75.10179
+   },
+   "coordSource": "Lot and the foot of the pier read off OpenStreetMap. Not checked on the ground.",
+   "parkAt": "the fishing pier lot",
+   "walkWord": "walk",
+   "fallbackHikeMin": 3,
+   "fallbackEarlyMin": 10,
+   "trees": {
+    "heightM": 0,
+    "clearM": 1500
+   },
+   "settleMin": 20,
+   "trail": {
+    "metres": 140,
+    "climb": 0
+   },
+   "sunrise": {
+    "ok": false,
+    "note": "Faces west"
+   },
+   "access": "The pier area is open 24 hours. The rest of the park closes at sunset",
+   "accessOk": true,
+   "accessSource": "Southern Delaware tourism listing, checked Dec 2026",
+   "facts": [
+    "Parts of the pier are fenced off because of damaged supports. Stay out of the closed sections",
+    "There's an entrance fee from March through November"
+   ],
+   "mapsQuery": "38.78565,-75.10171",
+   "photo": {
+    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/55/Fishing_Pier%2C_Cape_Henlopen_State_Park_-_panoramio.jpg/1280px-Fishing_Pier%2C_Cape_Henlopen_State_Park_-_panoramio.jpg",
+    "credit": "Photo: Art Anderson",
+    "link": "https://commons.wikimedia.org/wiki/File:Fishing_Pier,_Cape_Henlopen_State_Park_-_panoramio.jpg",
+    "licence": {
+     "name": "CC BY-SA 3.0",
+     "url": "https://creativecommons.org/licenses/by-sa/3.0"
+    }
+   }
+  },
+  "verdict": "maybe",
+  "why": "Best from spring to fall, when the sun sets over the bay. In winter it sets farther left, near the houses along the shore. The pier may be repaired or replaced, so check for a closure before approving. The photo is from 2013.",
+  "sources": [
+   {
+    "label": "Hours",
+    "url": "https://visitsoutherndelaware.com/listing/cape-henlopen-state-park"
+   },
+   {
+    "label": "Pier closures, April 2026",
+    "url": "https://www.coasttv.com/news/update-cape-henlopen-pier-concerns-expand-as-state-weighs-options/article_3181c98a-38b0-4fd9-a97a-70a6ad208d6b.html"
+   },
+   {
+    "label": "Entrance fees",
+    "url": "https://destateparks.com/PassesTagsFees"
+   }
+  ]
+ },
+ {
+  "spot": {
+   "id": "matapeake-beach",
+   "name": "Matapeake Beach",
+   "town": "Stevensville, MD",
+   "tag": "",
+   "blurb": "A small Chesapeake beach on Kent Island with a view of the Bay Bridge.",
+   "park": {
+    "lat": 38.95581,
+    "lon": -76.35311
+   },
+   "view": {
+    "lat": 38.95737,
+    "lon": -76.3538
+   },
+   "coordSource": "Beach read off OpenStreetMap. The parking pin is our best reading of the map, so check it. Not checked on the ground.",
+   "parkAt": "the lot by the clubhouse",
+   "walkWord": "walk",
+   "fallbackHikeMin": 5,
+   "fallbackEarlyMin": 10,
+   "trees": {
+    "heightM": 8,
+    "clearM": 3000
+   },
+   "settleMin": 20,
+   "trail": {
+    "metres": 200,
+    "climb": 0
+   },
+   "sunrise": {
+    "ok": false,
+    "note": "Faces west"
+   },
+   "access": "Open sunrise to sunset",
+   "accessOk": false,
+   "accessSource": "Queen Anne's County page, checked Dec 2026",
+   "facts": [
+    "The grounds close at sunset, so head back as soon as the sun goes",
+    "There's a path through the woods and a separate dog beach"
+   ],
+   "mapsQuery": "38.95581,-76.35311",
+   "photo": {
+    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/95/Matapeake_State_Park.jpg/1280px-Matapeake_State_Park.jpg",
+    "credit": "Photo: Adam Moss",
+    "link": "https://commons.wikimedia.org/wiki/File:Matapeake_State_Park.jpg",
+    "licence": {
+     "name": "CC BY-SA 2.0",
+     "url": "https://creativecommons.org/licenses/by-sa/2.0"
+    }
+   }
+  },
+  "verdict": "maybe",
+  "why": "Good open view west across the bay, but it closes right at sunset and the parking pin needs checking. The county's fishing pier next door may be open later. The photo shows the bay in daytime.",
+  "sources": [
+   {
+    "label": "County page",
+    "url": "https://md-queenannescounty.civicplus.com/1021/Matapeake-Clubhouse-Beach"
+   },
+   {
+    "label": "About the park",
+    "url": "https://birdersguidemddc.org/?p=14820"
+   }
+  ]
+ },
+ {
+  "spot": {
+   "id": "the-point-overlook",
+   "name": "The Point Overlook",
+   "town": "Shenandoah National Park, VA",
+   "tag": "",
+   "blurb": "A pull-off on Skyline Drive with ridge after ridge to the west.",
+   "park": {
+    "lat": 38.46277,
+    "lon": -78.46062
+   },
+   "view": {
+    "lat": 38.46267,
+    "lon": -78.46082
+   },
+   "coordSource": "Overlook and pull-off read off OpenStreetMap. Not checked on the ground.",
+   "parkAt": "the pull-off at mile 55.5 on Skyline Drive",
+   "walkWord": "walk",
+   "fallbackHikeMin": 1,
+   "fallbackEarlyMin": 10,
+   "trees": {
+    "heightM": 8,
+    "clearM": 800
+   },
+   "settleMin": 20,
+   "trail": {
+    "metres": 25,
+    "climb": 0
+   },
+   "sunrise": {
+    "ok": false,
+    "note": "Faces west"
+   },
+   "access": "Open 24 hours, unless Skyline Drive is closed for weather",
+   "accessOk": true,
+   "accessSource": "National Park Service, checked Dec 2026",
+   "facts": [
+    "Skyline Drive can close for days after snow or ice. Check before you leave",
+    "There's a park entrance fee, and it's cards only",
+    "Watch for deer on the drive out",
+    "A short rough path leads to a ledge. Stay at the pull-off if it's getting dark"
+   ],
+   "mapsQuery": "38.46277,-78.46062",
+   "photo": {
+    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7b/The_Point_Overlook_looking_southwest_Shenandoah_National_Park_VA_2022-06-19_10-19-08_1.jpg/1280px-The_Point_Overlook_looking_southwest_Shenandoah_National_Park_VA_2022-06-19_10-19-08_1.jpg",
+    "credit": "Photo: G. Edward Johnson",
+    "link": "https://commons.wikimedia.org/wiki/File:The_Point_Overlook_looking_southwest_Shenandoah_National_Park_VA_2022-06-19_10-19-08_1.jpg",
+    "licence": {
+     "name": "CC BY 4.0",
+     "url": "https://creativecommons.org/licenses/by/4.0"
+    }
+   }
+  },
+  "verdict": "strong",
+  "why": "The Park Service says it looks west-northwest, and visitors rate it for sunset. You watch from beside the car. A few trees to the southwest may get in the way in winter.",
+  "sources": [
+   {
+    "label": "Park Service page",
+    "url": "https://www.nps.gov/places/000/the-point-overlook.htm"
+   },
+   {
+    "label": "Hours",
+    "url": "https://www.nps.gov/shen/faqs.htm"
+   },
+   {
+    "label": "Winter driving",
+    "url": "https://www.nps.gov/shen/planyourvisit/winter.htm"
+   }
+  ]
+ },
+ {
+  "spot": {
+   "id": "lindy-point",
+   "name": "Lindy Point",
+   "town": "Davis, WV",
+   "tag": "",
+   "blurb": "A rocky overlook on the rim of Blackwater Canyon.",
+   "park": {
+    "lat": 39.10001,
+    "lon": -79.52512
+   },
+   "view": {
+    "lat": 39.1002,
+    "lon": -79.53159
+   },
+   "coordSource": "Trailhead and overlook read off OpenStreetMap. Not checked on the ground.",
+   "parkAt": "the small lot on Canaan Loop Road",
+   "walkWord": "walk",
+   "fallbackHikeMin": 12,
+   "fallbackEarlyMin": 10,
+   "trees": {
+    "heightM": 15,
+    "clearM": 2000
+   },
+   "settleMin": 20,
+   "trail": {
+    "metres": 610,
+    "climb": 0
+   },
+   "sunrise": {
+    "ok": false,
+    "note": "Faces west"
+   },
+   "access": "Park is open 6 am to 10 pm",
+   "accessOk": true,
+   "accessSource": "West Virginia State Parks, checked Dec 2026",
+   "facts": [
+    "The road to the trail is sometimes closed in winter for skiing",
+    "The walk out is gently downhill, so it's uphill coming back in the dark. Bring a light",
+    "There are cliffs at the overlook. Keep kids and dogs close",
+    "The lot only holds a few cars"
+   ],
+   "mapsQuery": "39.10001,-79.52512",
+   "photo": {
+    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6e/Lindy_Point_Blackwater_State_Park_WV_8333.jpg/1280px-Lindy_Point_Blackwater_State_Park_WV_8333.jpg",
+    "credit": "Photo: bobistraveling",
+    "link": "https://commons.wikimedia.org/wiki/File:Lindy_Point_Blackwater_State_Park_WV_8333.jpg",
+    "licence": {
+     "name": "CC BY 2.0",
+     "url": "https://creativecommons.org/licenses/by/2.0"
+    }
+   }
+  },
+  "verdict": "strong",
+  "why": "The state tourism office picks it for sunset. Call the park in winter to see if the road is open. The canyon walls may take the sun early, so read the hill check. The photo is from the afternoon.",
+  "sources": [
+   {
+    "label": "Park hours",
+    "url": "https://wvstateparks.com/parks/blackwater-falls-state-park/"
+   },
+   {
+    "label": "Winter road note",
+    "url": "https://wvstateparks.com/?p=17123"
+   },
+   {
+    "label": "State sunset picks",
+    "url": "https://wvtourism.com/5-jaw-dropping-autumn-sunset-spots/"
+   },
+   {
+    "label": "Trail length",
+    "url": "https://www.onxmaps.com/hiking/7861kpy7dzlm/lindy-point-overlook-trail"
+   }
+  ]
+ },
+ {
+  "spot": {
+   "id": "jockeys-ridge",
+   "name": "Jockey's Ridge",
+   "town": "Nags Head, NC",
+   "tag": "",
+   "blurb": "Huge sand dunes with the sun going down over Roanoke Sound.",
+   "park": {
+    "lat": 35.96376,
+    "lon": -75.63288
+   },
+   "view": {
+    "lat": 35.9592,
+    "lon": -75.63329
+   },
+   "coordSource": "Lot and a high point on the sand trail read off OpenStreetMap, with the height from federal map data. The dunes move, so the best spot will shift. Not checked on the ground.",
+   "parkAt": "the main lot on Carolista Drive",
+   "walkWord": "walk",
+   "fallbackHikeMin": 15,
+   "fallbackEarlyMin": 10,
+   "trees": {
+    "heightM": 0,
+    "clearM": 800
+   },
+   "settleMin": 20,
+   "trail": {
+    "metres": 560,
+    "climb": 20
+   },
+   "sunrise": {
+    "ok": false,
+    "note": "Faces west"
+   },
+   "access": "Closes at 6 pm November to February, 7 in October, 8 in March and April, 9 May to September",
+   "accessOk": true,
+   "accessSource": "NC State Parks, checked Dec 2026",
+   "facts": [
+    "Walking in deep sand is slow, so allow extra time",
+    "There's no marked path on the dunes. Note where the lot is before it gets dark",
+    "Get off the dunes right away if there's lightning",
+    "Free to visit. Closed on Christmas Day"
+   ],
+   "mapsQuery": "35.96376,-75.63288",
+   "photo": {
+    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c0/Sunset_at_Jockey%27s_Ridge.jpg/1280px-Sunset_at_Jockey%27s_Ridge.jpg",
+    "credit": "Photo: chucka_nc",
+    "link": "https://commons.wikimedia.org/wiki/File:Sunset_at_Jockey's_Ridge.jpg",
+    "licence": {
+     "name": "CC BY-SA 2.0",
+     "url": "https://creativecommons.org/licenses/by-sa/2.0"
+    }
+   }
+  },
+  "verdict": "strong",
+  "why": "The state says it's an ideal place to watch the sunset. Late in February, late in April and early in October the park closes soon after the sun goes. A boardwalk project was announced, so check it's finished.",
+  "sources": [
+   {
+    "label": "Hours",
+    "url": "https://ncparks.gov/jockeys-ridge-state-park"
+   },
+   {
+    "label": "Park news",
+    "url": "https://www.ncparks.gov/state-parks/jockeys-ridge-state-park/plan-your-visit"
+   }
+  ]
+ },
+ {
+  "spot": {
+   "id": "pitt-street-bridge",
+   "name": "Pitt Street Bridge",
+   "town": "Mount Pleasant, SC",
+   "tag": "",
+   "blurb": "An old causeway turned park, looking across the harbor toward Charleston.",
+   "park": {
+    "lat": 32.77374,
+    "lon": -79.86294
+   },
+   "view": {
+    "lat": 32.77262,
+    "lon": -79.86286
+   },
+   "coordSource": "End of the road and a pull-out on the west side of the causeway read off OpenStreetMap. Not checked on the ground.",
+   "parkAt": "the end of Pitt Street",
+   "walkWord": "walk",
+   "fallbackHikeMin": 2,
+   "fallbackEarlyMin": 10,
+   "trees": {
+    "heightM": 0,
+    "clearM": 3000
+   },
+   "settleMin": 20,
+   "trail": {
+    "metres": 130,
+    "climb": 0
+   },
+   "sunrise": {
+    "ok": false,
+    "note": "Faces west"
+   },
+   "access": "Hours not confirmed. Listings disagree",
+   "accessOk": false,
+   "accessSource": "Town website and news reports, checked Dec 2026",
+   "facts": [
+    "Parking is along the road, and it's limited",
+    "The town is planning repairs, so parts may close at times",
+    "Bring bug spray in the warm months"
+   ],
+   "mapsQuery": "32.77374,-79.86294",
+   "photo": {
+    "src": "https://upload.wikimedia.org/wikipedia/commons/1/1f/Pitt_street_bridge_in_old_village.jpg",
+    "credit": "Photo: Lee Keadle",
+    "link": "https://commons.wikimedia.org/wiki/File:Pitt_street_bridge_in_old_village.jpg",
+    "licence": {
+     "name": "CC BY 1.0",
+     "url": "https://creativecommons.org/licenses/by/1.0"
+    }
+   }
+  },
+  "verdict": "maybe",
+  "why": "Lovely open view and a flat walk. Some listings say 10 pm and one says dusk, so ask the town before approving. The photo looks toward the big bridge, not the sunset.",
+  "sources": [
+   {
+    "label": "Repairs and closures, Nov 2026",
+    "url": "https://www.live5news.com/2026/11/24/pitt-street-bridge-park-temporarily-close-during-day-ground-testing/"
+   },
+   {
+    "label": "Town page",
+    "url": "https://www.tompsc.com/Facilities/Facility/Details/Mount-Pleasant-Memorial-Waterfront-Park-24"
+   }
+  ]
+ },
+ {
+  "spot": {
+   "id": "st-andrews-beach-jekyll",
+   "name": "St. Andrews Beach",
+   "town": "Jekyll Island, GA",
+   "tag": "",
+   "blurb": "A quiet beach on the island's south end, facing the sunset instead of the ocean.",
+   "park": {
+    "lat": 31.02104,
+    "lon": -81.43364
+   },
+   "view": {
+    "lat": 31.02157,
+    "lon": -81.43495
+   },
+   "coordSource": "Picnic area lot and beach read off OpenStreetMap. Not checked on the ground.",
+   "parkAt": "the St. Andrews picnic area",
+   "walkWord": "walk",
+   "fallbackHikeMin": 3,
+   "fallbackEarlyMin": 10,
+   "trees": {
+    "heightM": 0,
+    "clearM": 2000
+   },
+   "settleMin": 20,
+   "trail": {
+    "metres": 150,
+    "climb": 0
+   },
+   "sunrise": {
+    "ok": false,
+    "note": "Faces west"
+   },
+   "access": "Island beaches are open all day and night",
+   "accessOk": true,
+   "accessSource": "Explore Georgia, checked Dec 2026",
+   "facts": [
+    "Every car pays $10 a day to get onto the island, and $5 more on some event days",
+    "There are picnic tables, restrooms and a wildlife viewing tower"
+   ],
+   "mapsQuery": "31.02104,-81.43364"
+  },
+  "verdict": "strong",
+  "why": "A local hotel says it's the only beach on the island with a sunset view, and the map agrees. No free photo found.",
+  "sources": [
+   {
+    "label": "Hours",
+    "url": "https://exploregeorgia.org/node/94036"
+   },
+   {
+    "label": "Parking fee",
+    "url": "https://www.jekyllisland.com/visiting/parking"
+   },
+   {
+    "label": "Sunset view",
+    "url": "https://www.jekyllclub.com/?p=5956"
+   }
+  ]
+ },
+ {
+  "spot": {
+   "id": "pier-60-clearwater",
+   "name": "Clearwater Beach at Pier 60",
+   "town": "Clearwater Beach, FL",
+   "tag": "",
+   "blurb": "Wide white sand facing the Gulf, with a street fair by the pier every evening.",
+   "park": {
+    "lat": 27.97662,
+    "lon": -82.82852
+   },
+   "view": {
+    "lat": 27.97691,
+    "lon": -82.83018
+   },
+   "coordSource": "Beach lot and the sand beside the pier read off OpenStreetMap. Not checked on the ground.",
+   "parkAt": "the Pier 60 lot",
+   "walkWord": "walk",
+   "fallbackHikeMin": 4,
+   "fallbackEarlyMin": 10,
+   "trees": {
+    "heightM": 0,
+    "clearM": 3000
+   },
+   "settleMin": 20,
+   "trail": {
+    "metres": 190,
+    "climb": 0
+   },
+   "sunrise": {
+    "ok": false,
+    "note": "Faces west"
+   },
+   "access": "The beach is open 24 hours",
+   "accessOk": true,
+   "accessSource": "St. Pete-Clearwater tourism site, checked Dec 2026",
+   "facts": [
+    "The evening fair runs from two hours before sunset to two hours after, if the weather is good",
+    "Parking is paid and fills up before sunset",
+    "You don't need to pay for the pier. The sand has the same view"
+   ],
+   "mapsQuery": "27.97662,-82.82852",
+   "photo": {
+    "src": "https://upload.wikimedia.org/wikipedia/commons/c/c8/Clearwater_Beach_sunset.jpg",
+    "credit": "Photo: Slapp9",
+    "link": "https://commons.wikimedia.org/wiki/File:Clearwater_Beach_sunset.jpg",
+    "licence": {
+     "name": "CC BY-SA 4.0",
+     "url": "https://creativecommons.org/licenses/by-sa/4.0"
+    }
+   }
+  },
+  "verdict": "strong",
+  "why": "Open water straight to the west, all year. The tourism site also lists 6 am to 9 pm for the park next to the pier, which still covers every sunset.",
+  "sources": [
+   {
+    "label": "Pier 60",
+    "url": "https://www.visitstpeteclearwater.com/attractions/pier-60-clearwater-beach"
+   },
+   {
+    "label": "Nightly sunset fair",
+    "url": "https://www.visitstpeteclearwater.com/profile/sunsets-at-pier-60/138382"
+   }
+  ]
  }
 ]
