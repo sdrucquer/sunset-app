@@ -103,4 +103,5 @@ Decided against: messages and group chats in the app. Everything stays free for 
 
 - Shanin and his dad both work on this now, each with their own Claude. Changes go through pull requests (`CONTRIBUTING.md`). GitHub runs the tests and build on each one.
 - First area outside Pennsylvania: New Hampshire. How to add it is in `docs/ADDING_SPOTS.md`. Three groups are on the review list: North Sandwich, Epping and the White Mountains. None has been checked on the ground yet.
+- Massachusetts: four spots near Salem and Boston are on the review list. They're within 100 miles of Epping, so people there see both states' spots together.
 - `npm test` checks every entry in `lib/candidates.json`.
