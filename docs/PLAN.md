@@ -35,6 +35,7 @@ What makes it different from other sunset apps: it combines the forecast, the ti
 - Three tabs: Spots, Next (opens first), You. Next shows the soonest sunset or sunrise that can still be reached, and rolls over once it is too late to leave for every spot. The Sunrise / Sunset choice is remembered on the phone.
 - A week forecast (`/forecast`) and a day view (`/forecast/[date]`). Up to three days out gets a full rating (our score averaged with Sunsethue). Later days are an "early look" from our score alone.
 - Each spot has its own rating: the sky over it, less up to 15 points when hills take the sun early.
+- **Spots that aren't for sunrise stay visible (Dec 26).** Every card says why there's no sunrise time, and the Sunrise view lists them at the bottom under "Sunset only for now". The reason is each spot's `sunrise.note`, so write those as something a visitor would understand.
 - Land around each spot is surveyed once from USGS 10 m data and kept in `lib/terrain.json`. If a pin moves, open `/api/terrain?spot=ID&side=west` and `side=east`, then copy the results in. Drive times are kept in the database per rounded home area.
 - Photos and reviews on each spot. Posts show right away; one report hides a post (it stays in the database).
 - Sharing: the app itself (`/share`) or an invite to a spot, with an editable message and a picture.
@@ -71,8 +72,6 @@ Decided against: messages and group chats in the app. Everything stays free for 
 - Sun position and skyline: sun path from standard solar maths; skyline from elevation data (USGS 3DEP, AWS Terrain Tiles), with tree height from canopy data. Trees matter as much as ridges.
 - Spots and trails: OpenStreetMap viewpoints and paths, public-land boundaries, state park trail data.
 - Drive times: a routing API, with navigation handed off to the phone's maps app.
-
-- **Spots that aren't for sunrise stay visible (Dec 26).** Every card says why there's no sunrise time, and the Sunrise view lists them at the bottom under "Sunset only for now". The reason is each spot's `sunrise.note`, so write those as something a visitor would understand.
 
 ## Known limits of a web app
 
