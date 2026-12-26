@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { namesSpain } from "@/lib/areas";
 import { DAY, getJson } from "@/lib/net";
 import { pinFrom } from "@/lib/pins";
 
@@ -25,8 +26,8 @@ export async function GET(req: Request) {
     return NextResponse.json({ error: "That link doesn't say where it is. Search for the name instead, then move the map." }, { status: 404 });
   }
 
-  const base = `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&countrycodes=us&q=${encodeURIComponent(q)}`;
-  const near = await getJson<Hit[]>(`${base}&viewbox=-77.6,41.3,-74.4,39.3&bounded=1`, DAY);
+  const base = `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&countrycodes=us,es&q=${encodeURIComponent(q)}`;
+  const near = namesSpain(q) ? null : await getJson<Hit[]>(`${base}&viewbox=-77.6,41.3,-74.4,39.3&bounded=1`, DAY);
   const hits = near?.length ? near : await getJson<Hit[]>(base, DAY);
   if (!hits?.length) return NextResponse.json({ error: "Couldn't find that. Try a nearby town, then move the map." }, { status: 404 });
   return NextResponse.json({

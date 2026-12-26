@@ -33,7 +33,7 @@ export default async function DayPage({ params, searchParams }: { params: Promis
     <main className="body" style={{ paddingTop: "calc(72px + env(safe-area-inset-top))", gap: 14 }}>
       <BackLink href={`/forecast?k=${kind}`} label="Back to the week" />
       <span className="label">
-        {dayWord(date)}&rsquo;s {kind} · {dayLabel(date).replace(/^\w+, /, "")} · {clockAp(day.time)}
+        {dayWord(date, "long", new Date(), day.tz)}&rsquo;s {kind} · {dayLabel(date).replace(/^\w+, /, "")} · {clockAp(day.time, day.tz)}
       </span>
       {!f ? (
         <>
@@ -51,7 +51,7 @@ export default async function DayPage({ params, searchParams }: { params: Promis
             <p className="sub">{f.sentence}{f.early && " This is an early look. It can change a lot before the day."}</p>
           </div>
 
-          <SunHours moments={f.moments} official={day.time} kind={kind} />
+          <SunHours moments={f.moments} official={day.time} kind={kind} tz={day.tz} />
 
           {w && (
             <section className="card stack" style={{ gap: 10, borderColor: "transparent" }}>
@@ -73,7 +73,7 @@ export default async function DayPage({ params, searchParams }: { params: Promis
         {near.map((p) => (
           <Link key={p.spot.id} href={`/spot/${p.spot.id}${whenQuery(day)}`} className="card row" style={{ justifyContent: "space-between", gap: 12, minHeight: 56, padding: "10px 16px", color: "#FFF4E6", textDecoration: "none", borderColor: "transparent" }}>
             <span className="stack" style={{ gap: 1 }}><strong style={{ fontSize: 15 }}>{p.spot.name}</strong><span className="note">{p.driveMin} min drive · {p.hikeMin} min {p.spot.walkWord}</span></span>
-            <span className="pick-time"><strong style={{ fontSize: 22, lineHeight: "26px" }}>{p.leaveStr} <small>{ampm(p.leave)}</small></strong></span>
+            <span className="pick-time"><strong style={{ fontSize: 22, lineHeight: "26px" }}>{p.leaveStr} <small>{ampm(p.leave, p.tz)}</small></strong></span>
           </Link>
         ))}
       </section>

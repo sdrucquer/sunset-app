@@ -65,7 +65,7 @@ async function SpotList({ query: { f = "", s } }: { query: Query }) {
     const q = new URLSearchParams(Object.entries({ s, f, ...next }).filter((x): x is [string, string] => Boolean(x[1])));
     return `/spots${q.size ? `?${q}` : ""}`;
   };
-  const names = both.map(({ day }) => `${dayWord(day.date, "long", now).replace(/^T/, "t")}\u2019s`);
+  const names = both.map(({ day }) => `${dayWord(day.date, "long", now, day.tz).replace(/^T/, "t")}\u2019s`);
   const said = names[0] === names[1] ? `${names[0]} ${both.map((x) => x.day.kind).join(" and ")}` : both.map((x, i) => `${names[i]} ${x.day.kind}`).join(" and ");
 
   return (
@@ -107,7 +107,7 @@ async function SpotList({ query: { f = "", s } }: { query: Query }) {
                 <Link key={plan.kind} href={`/spot/${spot.id}${whenQuery(day)}`} className="when">
                   <span>{plan.kind === "sunset" ? "Sunset" : "Sunrise"}</span>
                   <span className="sky">{rating && <><strong>{rating.word}</strong><GlowStrip score={rating.score} faded={rating.early} /></>}</span>
-                  <span className="go">{plan.driveMin === 0 ? "Out by" : "Leave"} <strong>{clockAp(plan.leave)}</strong></span>
+                  <span className="go">{plan.driveMin === 0 ? "Out by" : "Leave"} <strong>{clockAp(plan.leave, plan.tz)}</strong></span>
                 </Link>
               ))}
             </article>

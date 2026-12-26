@@ -79,13 +79,13 @@ export default async function SpotPage({ params, searchParams }: { params: Promi
           <div className="row" style={{ gap: 10 }}>
             {rating && <strong className={rating.score >= 65 ? "gold" : undefined} style={{ fontSize: 16 }}>{rating.word}</strong>}
             {rating && <span style={{ width: 96 }}><GlowStrip score={rating.score} faded={rating.early} /></span>}
-            <span className="note" style={{ fontSize: 14 }}>{dayWord(day.date)}{w ? ` · ${w.tempF}° ${w.label.toLowerCase()}` : ` · ${dayLabel(day.date).replace(/^\w+, /, "")}`}</span>
+            <span className="note" style={{ fontSize: 14 }}>{dayWord(day.date, "long", now, day.tz)}{w ? ` · ${w.tempF}° ${w.label.toLowerCase()}` : ` · ${dayLabel(day.date).replace(/^\w+, /, "")}`}</span>
           </div>
         </div>
 
         <section className="leaveby" aria-label="When to leave">
           <span className="label">{over ? "That one's over" : left === "now" ? "Leave now" : left !== "time" ? "You needed to leave by" : plan.driveMin === 0 ? "Head out by" : "Leave by"}</span>
-          <span className="figure">{plan.leaveStr}<small>{ampm(plan.leave)}</small></span>
+          <span className="figure">{plan.leaveStr}<small>{ampm(plan.leave, plan.tz)}</small></span>
           {!over && <span className="sub">{left === "time" ? <InTime iso={plan.leave.toISOString()} startMin={Math.round((plan.leave.getTime() - now.getTime()) / 60000)} /> : left === "now" ? `${behind} min behind, but you'd still see all of it.` : left === "glow" ? "The sun would be gone when you got there, but you'd catch the color after." : "Too late for this one."}</span>}
         </section>
 
@@ -170,7 +170,7 @@ export default async function SpotPage({ params, searchParams }: { params: Promi
               <div className="kv"><span>{sunset ? "Settle-in time" : "First color"}</span><span>{sunset ? `${plan.settleMin} min before the sun goes` : "25 min before the official sunrise"}</span></div>
               {rating && <div className="kv"><span>Rating</span><span>{rating.forecast.score} for the sky here{rating.score !== rating.forecast.score ? `, ${rating.score} after the hills` : ""}. <Link href={`/forecast/${day.date}?k=${plan.kind}`}>See the forecast</Link></span></div>}
               <div className="kv"><span>Hours</span><span>{spot.accessSource}</span></div>
-              <p className="note">{spot.coordSource} Official {plan.kind}: {clockAp(plan.official)}.</p>
+              <p className="note">{spot.coordSource} Official {plan.kind}: {clockAp(plan.official, plan.tz)}.</p>
             </div>
           </details>
         </div>
