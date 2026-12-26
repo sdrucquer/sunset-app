@@ -72,6 +72,8 @@ Decided against: messages and group chats in the app. Everything stays free for 
 - Spots and trails: OpenStreetMap viewpoints and paths, public-land boundaries, state park trail data.
 - Drive times: a routing API, with navigation handed off to the phone's maps app.
 
+- **Spots that aren't for sunrise stay visible (Dec 26).** Every card says why there's no sunrise time, and the Sunrise view lists them at the bottom under "Sunset only for now". The reason is each spot's `sunrise.note`, so write those as something a visitor would understand.
+
 ## Known limits of a web app
 
 - iPhone only delivers push to an app added to the Home Screen and opened from its icon.

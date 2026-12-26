@@ -5,8 +5,8 @@ import { planFor, type Plan } from "./plan";
 import { findSpot, mySpots, publicSpots } from "./allSpots";
 import { around } from "./areas";
 import { choosePicks } from "./picks";
-import { kindFor } from "./spots";
-import { primeDrives } from "./travel";
+import { kindFor, type Spot } from "./spots";
+import { driveMinutes, primeDrives } from "./travel";
 import { addDays, daysBetween, isYmd, parseKind, sunDay, todayYmd, type Home, type Kind, type SunDay } from "./sun";
 
 export type When = { k?: string; d?: string };
@@ -18,6 +18,15 @@ export async function readKind(k?: string): Promise<Kind> {
 
 /** Spots worth offering from here: for sunrise, only ones that can be reached that early. */
 export const spotsFor = async (kind: Kind, home: Home) => around(home, await publicSpots()).filter((s) => (kind === "sunset" ? s.sunset !== false : s.sunrise.ok));
+
+/** Spots nearby that aren't offered for this end of the day, nearest first, so the list can say why instead of hiding them. */
+export async function notFor(kind: Kind, home: Home): Promise<{ spot: Spot; driveMin: number }[]> {
+  const all = [...around(home, await publicSpots()), ...(await mySpots())];
+  const left = all.filter((s) => (kind === "sunset" ? s.sunset === false : !s.sunrise.ok));
+  await primeDrives(home, left.filter((s) => !s.private).map((s) => s.park));
+  const out = await Promise.all(left.map(async (spot) => ({ spot, driveMin: (await driveMinutes(home, spot.park, spot.private)).minutes })));
+  return out.sort((a, b) => a.driveMin - b.driveMin);
+}
 
 /** Plans for every public spot, plus this phone's private ones when asked. */
 export async function plansFor(day: SunDay, home: Home, pace = 1, withMine = false): Promise<Plan[]> {
