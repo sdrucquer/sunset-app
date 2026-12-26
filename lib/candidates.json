@@ -3067,5 +3067,438 @@
     "url": "https://www.visitstpeteclearwater.com/profile/sunsets-at-pier-60/138382"
    }
   ]
+ },
+ {
+  "spot": {
+   "id": "struble-lake",
+   "name": "Struble Lake",
+   "town": "Honey Brook",
+   "tag": "",
+   "blurb": "A wide, quiet lake in farm country. Sit by the water at the boat launch and look across to the west.",
+   "park": {
+    "lat": 40.11523,
+    "lon": -75.85885
+   },
+   "view": {
+    "lat": 40.11457,
+    "lon": -75.85918
+   },
+   "coordSource": "Launch lot and shoreline read off OpenStreetMap; the launch matches a public boat-ramp listing. Not checked on the ground.",
+   "parkAt": "the Fish and Boat Commission launch on Morgantown Road",
+   "walkWord": "walk",
+   "fallbackHikeMin": 2,
+   "fallbackEarlyMin": 10,
+   "trees": {
+    "heightM": 20,
+    "clearM": 900
+   },
+   "settleMin": 20,
+   "trail": {
+    "metres": 80,
+    "climb": 2
+   },
+   "sunrise": {
+    "ok": false,
+    "note": "Looks west across the lake"
+   },
+   "access": "State boating and fishing lake. Hours aren't posted online",
+   "accessOk": false,
+   "accessSource": "No hours on the Fish and Boat Commission's page, checked Dec 26, 2026",
+   "facts": [
+    "386 acres, with farmland and a few homes around it",
+    "Right by the car, so it's an easy one",
+    "Launching a boat or kayak needs a permit. Sitting on the shore doesn't use the launch"
+   ],
+   "mapsQuery": "Struble Lake Boat Launch, 301 Morgantown Road, Honey Brook, PA"
+  },
+  "verdict": "strong",
+  "why": "The closest new one: about 40 minutes from Pottstown, almost no walk, and a wide view over water. Rough hill check looks good all year. Hours aren't posted, so look for a sign at the lot.",
+  "sources": [
+   {
+    "label": "Fish and Boat Commission: Struble Lake",
+    "url": "https://www.pa.gov/agencies/fishandboat/about-us/pfbc-lakes/struble-lake.html"
+   },
+   {
+    "label": "Launch location",
+    "url": "https://snoflo.org/boat-launches/pennsylvania/25615"
+   }
+  ]
+ },
+ {
+  "spot": {
+   "id": "breezyview",
+   "name": "Breezyview Overlook",
+   "town": "Columbia",
+   "tag": "",
+   "blurb": "A gazebo and a big, open view over the Susquehanna, a few steps from the car.",
+   "park": {
+    "lat": 40.04236,
+    "lon": -76.51591
+   },
+   "view": {
+    "lat": 40.04215,
+    "lon": -76.51673
+   },
+   "coordSource": "Lot and overlook from OpenStreetMap. Not checked on the ground.",
+   "parkAt": "the lot at the end of Breezyview Drive",
+   "walkWord": "walk",
+   "fallbackHikeMin": 2,
+   "fallbackEarlyMin": 10,
+   "trees": {
+    "heightM": 15,
+    "clearM": 1000
+   },
+   "settleMin": 20,
+   "trail": {
+    "metres": 90,
+    "climb": 0
+   },
+   "sunrise": {
+    "ok": false,
+    "note": "Looks west over the river"
+   },
+   "access": "County park: open sunrise to sunset",
+   "accessOk": true,
+   "accessSource": "Lancaster County park rules, checked Dec 26, 2026",
+   "facts": [
+    "Room for about a dozen cars",
+    "Flat, short path",
+    "Chickies Rock is a few minutes up the road if you'd rather walk to a view"
+   ],
+   "mapsQuery": "Breezyview Overlook, Breezyview Drive, Columbia, PA"
+  },
+  "verdict": "strong",
+  "why": "Huge river view with no hike, looking north and west. About 95 minutes from Pottstown. The county closes its parks at sunset, so expect to head out soon after.",
+  "sources": [
+   {
+    "label": "Susquehanna Greenway: Breezyview",
+    "url": "https://susquehannagreenway.org/parks/breezyview-overlook/"
+   },
+   {
+    "label": "Lancaster County park rules: open sunrise to sunset",
+    "url": "https://co.lancaster.pa.us/DocumentCenter/View/365"
+   },
+   {
+    "label": "Lancaster County rangers: parks open sunrise to sunset all year",
+    "url": "https://co.lancaster.pa.us/323/Park-Rangers"
+   }
+  ]
+ },
+ {
+  "spot": {
+   "id": "chickies-rock",
+   "name": "Chickies Rock",
+   "town": "Columbia",
+   "tag": "",
+   "blurb": "A cliff about 100 feet above the Susquehanna, with the river bending away to the west.",
+   "park": {
+    "lat": 40.05093,
+    "lon": -76.51689
+   },
+   "view": {
+    "lat": 40.05221,
+    "lon": -76.52475
+   },
+   "coordSource": "Lot, trail and overlook from OpenStreetMap. Not checked on the ground.",
+   "parkAt": "the Chickies Rock lot on Route 441",
+   "walkWord": "hike",
+   "fallbackHikeMin": 14,
+   "fallbackEarlyMin": 10,
+   "trees": {
+    "heightM": 10,
+    "clearM": 1500
+   },
+   "settleMin": 20,
+   "trail": {
+    "metres": 821,
+    "climb": 20
+   },
+   "sunrise": {
+    "ok": false,
+    "note": "Looks west over the river"
+   },
+   "access": "County park: open sunrise to sunset",
+   "accessOk": true,
+   "accessSource": "Lancaster County park rules, checked Dec 26, 2026",
+   "facts": [
+    "About half a mile each way, steep at the very start",
+    "The edge is a real cliff. Keep back from it and keep kids close",
+    "Bring a light for the walk back"
+   ],
+   "mapsQuery": "Chickies Rock Overlook parking, Chickies Hill Road, Columbia, PA",
+   "photo": {
+    "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Chickies_Rock_overlook.jpg?width=960",
+    "credit": "Photo: JNolt",
+    "link": "https://commons.wikimedia.org/wiki/File:Chickies_Rock_overlook.jpg",
+    "licence": {
+     "name": "CC BY-SA 4.0",
+     "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+    }
+   }
+  },
+  "verdict": "strong",
+  "why": "One of the best-known sunset views on the river, and visitors rave about it at that hour. About 95 minutes from Pottstown. Two cautions: a sheer edge, and the county closes its parks at sunset.",
+  "sources": [
+   {
+    "label": "Lancaster County: Chickies Rock",
+    "url": "https://lancastercountypa.gov/262/Chickies-Rock-County-Park"
+   },
+   {
+    "label": "Trail guide",
+    "url": "https://uncoveringpa.com/chickies-rock-in-lancaster-county-pa"
+   },
+   {
+    "label": "Lancaster County park rules: open sunrise to sunset",
+    "url": "https://co.lancaster.pa.us/DocumentCenter/View/365"
+   }
+  ]
+ },
+ {
+  "spot": {
+   "id": "belmont-plateau",
+   "name": "Belmont Plateau",
+   "town": "Philadelphia",
+   "tag": "",
+   "blurb": "A big open hillside with the whole Philadelphia skyline across the way. One for the morning.",
+   "park": {
+    "lat": 39.99059,
+    "lon": -75.2126
+   },
+   "view": {
+    "lat": 39.99006,
+    "lon": -75.21252
+   },
+   "coordSource": "Lot and hillside read off OpenStreetMap. Not checked on the ground.",
+   "parkAt": "the long lot on Belmont Mansion Drive",
+   "walkWord": "walk",
+   "fallbackHikeMin": 2,
+   "fallbackEarlyMin": 5,
+   "trees": {
+    "heightM": 15,
+    "clearM": 400
+   },
+   "settleMin": 20,
+   "trail": {
+    "metres": 70,
+    "climb": 0
+   },
+   "sunset": false,
+   "sunrise": {
+    "ok": true,
+    "note": "Parks close overnight and the reopening time isn't posted. In past winters this one stayed shut until 6"
+   },
+   "access": "City park: closed overnight from 1 am, and earlier on winter nights",
+   "accessOk": false,
+   "accessSource": "Philadelphia park rules and winter closing notice, checked Dec 26, 2026",
+   "facts": [
+    "The skyline is to the south-east, so the winter sun comes up beside it",
+    "Grass, so expect wet shoes in the morning",
+    "Low hills to the east, so the sun shows close to the official time"
+   ],
+   "mapsQuery": "Belmont Plateau, 2000 Belmont Mansion Drive, Philadelphia, PA",
+   "photo": {
+    "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Belmont_Plateau.jpg?width=960",
+    "credit": "Photo: Frederikto",
+    "link": "https://commons.wikimedia.org/wiki/File:Belmont_Plateau.jpg",
+    "licence": {
+     "name": "CC BY-SA 3.0",
+     "url": "https://creativecommons.org/licenses/by-sa/3.0/"
+    }
+   }
+  },
+  "verdict": "maybe",
+  "why": "Our sunrise list is short and this one faces the right way, about an hour from Pottstown. It's marked sunrise only. The question is how early you can get in: the city lists a 1 am closing but no opening time, and closed West Fairmount Park from 8 pm to 6 am last winter. Fine for winter sunrises, unproven for summer ones around 5:30.",
+  "sources": [
+   {
+    "label": "City park rules",
+    "url": "https://www.phila.gov/media/20240228151106/Parks-and-Recreation-regulations-update-202308.pdf"
+   },
+   {
+    "label": "City notice on winter hours",
+    "url": "https://phila.gov/departments/philadelphia-parks-recreation/"
+   }
+  ]
+ },
+ {
+  "spot": {
+   "id": "mike-lynch-overlook",
+   "name": "Mount Nittany, Mike Lynch Overlook",
+   "town": "Lemont",
+   "tag": "",
+   "blurb": "The classic Penn State view: Beaver Stadium, campus and the whole valley, from the top of Mount Nittany.",
+   "park": {
+    "lat": 40.80892,
+    "lon": -77.80816
+   },
+   "view": {
+    "lat": 40.8082,
+    "lon": -77.80241
+   },
+   "coordSource": "Overlook from the Mount Nittany Conservancy's own coordinates, which match OpenStreetMap. Lot from OpenStreetMap. Not checked on the ground.",
+   "parkAt": "the Mount Nittany lot, 421 Mount Nittany Road",
+   "walkWord": "hike",
+   "fallbackHikeMin": 40,
+   "fallbackEarlyMin": 5,
+   "trees": {
+    "heightM": 15,
+    "clearM": 1500
+   },
+   "settleMin": 20,
+   "trail": {
+    "metres": 1412,
+    "climb": 188
+   },
+   "sunrise": {
+    "ok": false,
+    "note": "Looks west, over campus"
+   },
+   "access": "Trails open dawn to dusk, every day",
+   "accessOk": true,
+   "accessSource": "Mount Nittany Conservancy, checked Dec 26, 2026",
+   "facts": [
+    "Short but very steep: nearly 600 feet up in 0.7 miles, over loose rock",
+    "The way down is in fading light, so bring a real flashlight and start back soon",
+    "Hunting is allowed in season, so wear something bright",
+    "Room for about 60 cars"
+   ],
+   "mapsQuery": "Mount Nittany Trailhead Parking, 421 Mount Nittany Road, Lemont, PA 16851"
+  },
+  "verdict": "strong",
+  "why": "The one everybody at Penn State knows, and it faces the sunset with nothing in the way all year. The climb is the catch: steep, rocky, and downhill in the dark.",
+  "sources": [
+   {
+    "label": "Mount Nittany Conservancy: hiking",
+    "url": "https://nittany.org/hike/"
+   },
+   {
+    "label": "Conservancy trail maps and coordinates",
+    "url": "https://nittany.org/trails/"
+   },
+   {
+    "label": "Distance and climb",
+    "url": "https://blog.komoot.nl/smarttour/e2813555093/mount-nittany-white-trail-to-mike-lynch-overlook"
+   }
+  ]
+ },
+ {
+  "spot": {
+   "id": "jo-hays-vista",
+   "name": "Jo Hays Vista",
+   "town": "Pine Grove Mills",
+   "tag": "",
+   "blurb": "Pull over at the top of Tussey Mountain and the whole State College valley is spread out below.",
+   "park": {
+    "lat": 40.71664,
+    "lon": -77.89412
+   },
+   "view": {
+    "lat": 40.71693,
+    "lon": -77.89404
+   },
+   "coordSource": "Lot and viewpoint from OpenStreetMap. Not checked on the ground.",
+   "parkAt": "the pull-off at the top of Route 26",
+   "walkWord": "walk",
+   "fallbackHikeMin": 2,
+   "fallbackEarlyMin": 15,
+   "trees": {
+    "heightM": 12,
+    "clearM": 60
+   },
+   "settleMin": 20,
+   "trail": {
+    "metres": 40,
+    "climb": 0
+   },
+   "sunrise": {
+    "ok": false,
+    "note": "Nobody has checked the view that way yet"
+   },
+   "access": "Roadside pull-off in Rothrock State Forest. No closing time posted that we found",
+   "accessOk": false,
+   "accessSource": "State forest page, checked Dec 26, 2026",
+   "facts": [
+    "Best from about March to September. In winter the sun goes down behind the ridge you're standing on",
+    "About 20 parking spaces",
+    "Route 26 is steep and gets snow and ice"
+   ],
+   "mapsQuery": "Jo Hays Vista, Route 26, Pine Grove Mills, PA",
+   "photo": {
+    "src": "https://commons.wikimedia.org/wiki/Special:FilePath/2024-09-04_15_26_38_View_towards_State_College_from_Jo_Hays_Vista_along_Pennsylvania_State_Route_26_on_Tussey_Mountain_in_Ferguson_Township%2C_Centre_County%2C_Pennsylvania.jpg?width=960",
+    "credit": "Photo: Famartin",
+    "link": "https://commons.wikimedia.org/wiki/File:2024-09-04_15_26_38_View_towards_State_College_from_Jo_Hays_Vista_along_Pennsylvania_State_Route_26_on_Tussey_Mountain_in_Ferguson_Township%2C_Centre_County%2C_Pennsylvania.jpg",
+    "licence": {
+     "name": "CC BY-SA 4.0",
+     "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+    }
+   }
+  },
+  "verdict": "strong",
+  "why": "The easy one near campus: about 20 minutes from State College and you barely leave the car. It looks north over the valley, so it's a spring and summer spot. My rough hill check shows the ridge hiding the December sun well before sunset, so read the full hill check closely.",
+  "sources": [
+   {
+    "label": "Rothrock State Forest: sightseeing",
+    "url": "https://dcnr.pa.gov/StateForests/FindAForest/Rothrock/Pages/Sightseeing.aspx"
+   },
+   {
+    "label": "Site details",
+    "url": "https://www.waymarking.com/waymarks/WM2AED_Jo_Hays_Vista"
+   }
+  ]
+ },
+ {
+  "spot": {
+   "id": "colyer-lake",
+   "name": "Colyer Lake",
+   "town": "Colyer",
+   "tag": "",
+   "blurb": "A small lake in the hills east of State College. A calm place to watch the light go.",
+   "park": {
+    "lat": 40.77501,
+    "lon": -77.67778
+   },
+   "view": {
+    "lat": 40.77576,
+    "lon": -77.67857
+   },
+   "coordSource": "Lot, trail and shoreline read off OpenStreetMap. Not checked on the ground.",
+   "parkAt": "the east lot on Lake Road",
+   "walkWord": "walk",
+   "fallbackHikeMin": 4,
+   "fallbackEarlyMin": 25,
+   "trees": {
+    "heightM": 20,
+    "clearM": 450
+   },
+   "settleMin": 20,
+   "trail": {
+    "metres": 194,
+    "climb": 2
+   },
+   "sunrise": {
+    "ok": false,
+    "note": "Looks west across the lake"
+   },
+   "access": "Public lake. Hours not confirmed",
+   "accessOk": false,
+   "accessSource": "No official hours found, checked Dec 26, 2026",
+   "facts": [
+    "The hills across the lake take the sun early, so go for the glow and the reflections",
+    "A 2.6 mile loop trail runs around the water",
+    "About 30 minutes from State College"
+   ],
+   "mapsQuery": "40.77501,-77.67778"
+  },
+  "verdict": "maybe",
+  "why": "Pretty and easy, but the hills to the west hide the sun early, likely 15 minutes or more. Worth having as the third State College choice, not as the star.",
+  "sources": [
+   {
+    "label": "Colyer Lake trail guide",
+    "url": "https://pabucketlist.com/?p=6838"
+   },
+   {
+    "label": "Map",
+    "url": "https://www.openstreetmap.org/way/54222684"
+   }
+  ]
  }
 ]
