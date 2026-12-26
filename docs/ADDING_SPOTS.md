@@ -21,7 +21,7 @@ This is the easiest way, and pins placed while standing there beat anything foun
 3. Open a pull request ([CONTRIBUTING.md](../CONTRIBUTING.md)). List your sources and what you couldn't confirm.
 4. After it's merged, the spots show up on `/review` under "Found for you". **They are not live yet.**
 5. On each one press **Check the hills** (about 20 seconds), read the result, then **Approve** or pass.
-6. If the spot is offered for sunrise, survey the east side too: open `https://sunset-app-nu.vercel.app/api/terrain?spot=THE-ID&side=east` once and wait for numbers. The button only does the west.
+6. If the spot is offered for sunrise, survey the east side too: open `https://sunset-app-nu.vercel.app/api/terrain?spot=THE-ID&side=east` once and wait for numbers. The button only does the west. (Spots still missing a side are measured on their own too, one every half hour, so this only saves waiting. Read the result before approving either way.)
 7. Open the spot in the app and check that its times make sense.
 
 Don't add to `lib/spots.ts`. Those three are the original spots, and they go live without review.
