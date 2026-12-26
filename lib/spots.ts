@@ -47,6 +47,13 @@ export type Spot = {
   photo?: { src: string; credit: string; link?: string; licence?: { name: string; url: string } };
 };
 
+/** What to plan at a spot: what was asked for, unless the place only works for the other end of the day. */
+export function kindFor(spot: Pick<Spot, "sunset" | "sunrise">, asked: "sunset" | "sunrise"): "sunset" | "sunrise" {
+  if (asked === "sunrise" && !spot.sunrise.ok && spot.sunset !== false) return "sunset";
+  if (asked === "sunset" && spot.sunset === false && spot.sunrise.ok) return "sunrise";
+  return asked;
+}
+
 export const SETTLE_MIN = 10;
 /** The best sunrise color comes before the sun does, so aim to be at the view this long before the official time. */
 export const FIRST_COLOR_MIN = 25;
