@@ -72,8 +72,6 @@ Decided against: messages and group chats in the app. Everything stays free for 
 - Spots and trails: OpenStreetMap viewpoints and paths, public-land boundaries, state park trail data.
 - Drive times: a routing API, with navigation handed off to the phone's maps app.
 
-- **Madrid (Dec 26).** The app was tied to Eastern time and US maps. Now each place keeps its own clock, ground heights and satellite pictures, and alerts go by each phone's home area. Seven Madrid spots are on the review list. Silla de Felipe II is there for the view of the monastery: the mountains take its sun early.
-
 ## Known limits of a web app
 
 - iPhone only delivers push to an app added to the Home Screen and opened from its icon.
@@ -97,6 +95,7 @@ Decided against: messages and group chats in the app. Everything stays free for 
 ## Added Dec 23: how was it?
 
 - **Trips** (`outings`, cookie `out`): "I'm going", "Sun's gone" and "I'm in" on a plan remember the trip. Home asks from 20 minutes after until a day and a half later. Phones with alerts on get one message after the walk and drive home, 9:30 pm at the latest. The server keeps the spot's id and never its location, for 14 days.
+- **Madrid (Dec 26).** The app was tied to Eastern time and US maps. Now each place keeps its own clock, ground heights and satellite pictures, and alerts go by each phone's home area. Seven Madrid spots are on the review list. Silla de Felipe II is there for the view of the monastery: the mountains take its sun early.
 - **`/after/[id]`**: sky (Dud to Magic), a photo, sunset/sunrise/both, and the place. Everything can be skipped. Replaces `/rate`, which forwards here.
 - **Said against saw**: what we called it when they set out is stored next to what they saw. `/review` lists the last 30.
 - **Sunset or sunrise, from people** (`facing_votes`): three or more answers with three quarters agreeing can take a public spot off one end of the day. Adding one always waits for `/review`, because a gate may be shut at that hour.
