@@ -72,6 +72,8 @@ Decided against: messages and group chats in the app. Everything stays free for 
 - Spots and trails: OpenStreetMap viewpoints and paths, public-land boundaries, state park trail data.
 - Drive times: a routing API, with navigation handed off to the phone's maps app.
 
+- **Hills measure themselves (Dec 26).** Most of the New England and East Coast spots went live without a hill check, so their times used a flat guess. `/api/cron/hills` now measures one missing spot every half hour, live ones first, both sides where a spot does sunrise too.
+
 ## Known limits of a web app
 
 - iPhone only delivers push to an app added to the Home Screen and opened from its icon.
