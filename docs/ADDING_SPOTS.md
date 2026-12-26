@@ -110,7 +110,13 @@ Everything the app relies on covers New Hampshire: elevation, weather, roads and
 - **Check the season:** roads and gates that shut for winter, ice, mud season, and any parking pass. Put it in `facts`.
 - **Your friend's place is private** (section C). So is their road and any pin near it.
 
-A new area outside Eastern time isn't ready yet: the time zone is fixed in `lib/constants.ts` and needs work first.
+## Outside the US: Madrid
+
+Each spot runs on its own local clock (`lib/zone.ts`), so any time zone works. Ground heights switch by place too: 10 m data in the US, 25 m in Europe, 30 m elsewhere (`datasetFor` in `lib/horizon.ts`). The coarser data smooths small hills, so trust it a little less.
+
+Typing a town and satellite pictures cover the US and Spain so far. For another country, add it to `countrycodes` in `app/api/geocode` and `app/api/places`, add satellite tiles in `components/PinMap.tsx`, and widen the pin check in `tests/candidates.test.ts`. Temperatures still show in Fahrenheit everywhere.
+
+In a city, `park` can be the park entrance people arrive at. Say which metro stop in `facts`.
 
 ### Something to paste to your Claude
 

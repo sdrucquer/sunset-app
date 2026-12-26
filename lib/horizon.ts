@@ -33,13 +33,20 @@ export type ElevationSource = (points: LatLon[]) => Promise<number[] | null>;
 
 const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-/** US Geological Survey elevation at 10 m, through Open Topo Data. Allows one request a second, 100 points each. */
-const usgs10m: ElevationSource = async (points) => {
+/**
+ * Which ground heights to use: the US Geological Survey's at 10 m for the US, Europe's at 25 m
+ * for Europe, and the 30 m world set anywhere else.
+ */
+export const datasetFor = (p: LatLon) => (p.lon < -50 ? "ned10m" : p.lat > 34 && p.lon > -32 && p.lon < 45 ? "eudem25m" : "srtm30m");
+
+/** Elevation through Open Topo Data. Allows one request a second, 100 points each, 1,000 requests a day. A survey takes 17. */
+const openTopo: ElevationSource = async (points) => {
+  const set = datasetFor(points[0]);
   const out: number[] = [];
   for (let i = 0; i < points.length; i += 100) {
     if (i) await pause(1100);
     const locations = points.slice(i, i + 100).map((p) => `${p.lat.toFixed(5)},${p.lon.toFixed(5)}`).join("|");
-    const r = await getJson<{ results: { elevation: number | null }[] }>(`https://api.opentopodata.org/v1/ned10m?locations=${encodeURIComponent(locations)}`, 30 * DAY, 15000);
+    const r = await getJson<{ results: { elevation: number | null }[] }>(`https://api.opentopodata.org/v1/${set}?locations=${encodeURIComponent(locations)}`, 30 * DAY, 15000);
     if (!r?.results) return null;
     // Open water and gaps come back empty; treat them as sea level.
     out.push(...r.results.map((x) => x.elevation ?? 0));
@@ -48,7 +55,7 @@ const usgs10m: ElevationSource = async (points) => {
 };
 
 /** Measures the ground on one side of a viewpoint. About 20 seconds, so it is done once per spot and kept. */
-export async function surveyTerrain(eye: LatLon, side: Side, source: ElevationSource = usgs10m): Promise<Terrain | null> {
+export async function surveyTerrain(eye: LatLon, side: Side, source: ElevationSource = openTopo): Promise<Terrain | null> {
   const bearings = Array.from({ length: SPAN / STEP_AZ + 1 }, (_, i) => FROM_AZ[side] + i * STEP_AZ);
   const points: LatLon[] = [eye];
   for (const az of bearings) for (const d of DISTANCES) points.push(destination(eye, az, d));

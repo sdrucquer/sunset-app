@@ -55,7 +55,7 @@ export async function GET() {
             <div style={{ display: "flex", fontSize: 16, color: "#C9B8CF", marginTop: 16 }}>Leave by</div>
             <div style={{ display: "flex", alignItems: "baseline", color: "#FFC56B" }}>
               <div style={{ display: "flex", fontSize: 66, fontFamily: "Display", fontWeight: 800, lineHeight: 1.05 }}>{p.leaveStr}</div>
-              <div style={{ display: "flex", fontSize: 24, marginLeft: 8 }}>{ampm(p.leave)}</div>
+              <div style={{ display: "flex", fontSize: 24, marginLeft: 8 }}>{ampm(p.leave, p.tz)}</div>
             </div>
           </div>
           <div style={{ display: "flex", margin: "2px 16px", height: 90, borderRadius: 22, background: "#221A2E" }} />

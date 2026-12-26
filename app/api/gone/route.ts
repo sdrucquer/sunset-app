@@ -4,6 +4,7 @@ import { MAX_OFF } from "@/lib/checks";
 import { dbConfigured, ensureSchema, sql } from "@/lib/db";
 import { readHome, readPace } from "@/lib/home";
 import { planFor } from "@/lib/plan";
+import { zoneFor } from "@/lib/zone";
 import { clockAp, sunDay, todayYmd } from "@/lib/sun";
 
 export const dynamic = "force-dynamic";
@@ -17,7 +18,7 @@ export async function POST(req: Request) {
   if (Number.isNaN(at.getTime()) || Math.abs(Date.now() - at.getTime()) > 24 * 3600000) return no("That time didn't come through. Try again.");
   const spot = typeof b.spot === "string" ? await findSpot(b.spot) : undefined;
   if (!spot) return no("Pick the spot you're at.");
-  const date = todayYmd(at);
+  const date = todayYmd(at, zoneFor(spot.view));
   const day = sunDay(spot.view, "sunset", date);
   const lost = Math.round(((day.time.getTime() - at.getTime()) / 60000) * 10) / 10;
   if (lost > 120 || lost < -20) return no("That's a long way from today's sunset. Tap it as the sun goes.");
@@ -36,5 +37,5 @@ export async function POST(req: Request) {
       return no("Couldn't save that. Try again in a minute.", 500);
     }
   }
-  return NextResponse.json({ ok: true, date, lost, off, said: clockAp(before.ridge), saw: clockAp(at), used: Math.abs(off) <= MAX_OFF });
+  return NextResponse.json({ ok: true, date, lost, off, said: clockAp(before.ridge, day.tz), saw: clockAp(at, day.tz), used: Math.abs(off) <= MAX_OFF });
 }

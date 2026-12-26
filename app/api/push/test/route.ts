@@ -28,7 +28,7 @@ export async function POST(req: Request) {
       { endpoint: row.endpoint as string, p256dh: row.p256dh as string, auth: row.auth as string },
       {
         title: "Test alert: it works",
-        body: plan ? `Real alerts will read like this: leave by ${clockAp(plan.leave)} for ${plan.spot.name}. Two more picks inside.` : "Real alerts will tell you when to leave, and for where.",
+        body: plan ? `Real alerts will read like this: leave by ${clockAp(plan.leave, plan.tz)} for ${plan.spot.name}. Two more picks inside.` : "Real alerts will tell you when to leave, and for where.",
         url: "/",
       },
     );

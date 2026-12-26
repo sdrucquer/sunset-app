@@ -1,3 +1,4 @@
+import { zoneFor } from "@/lib/zone";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
@@ -57,7 +58,7 @@ export default async function NewPlanPage({ searchParams }: { searchParams: Prom
   if (!spot) notFound();
   const kind = asked === "sunrise" && !spot.sunrise.ok ? "sunset" : asked;
   // Today's counts only while there's still time to get there.
-  const today = todayYmd(now);
+  const today = todayYmd(now, zoneFor(spot.view));
   const todays = await planFor(spot, sunDay(home, kind, today), home, pace);
   const first = todays.park > now ? 0 : 1;
   const [friends, days] = await Promise.all([
@@ -67,7 +68,7 @@ export default async function NewPlanPage({ searchParams }: { searchParams: Prom
       const day = sunDay(home, kind, date);
       const times = await planFor(spot, day, home, pace);
       const r = await rateSpot(times, day, now);
-      return { date, word: dayWord(date, i + first < 2 ? "long" : "short", now), rating: r?.word ?? null, score: r?.score ?? 0, early: r?.early ?? false, time: clockAp(times.official) };
+      return { date, word: dayWord(date, i + first < 2 ? "long" : "short", now, day.tz), rating: r?.word ?? null, score: r?.score ?? 0, early: r?.early ?? false, time: clockAp(times.official, times.tz) };
     })),
   ]);
   const want = isYmd(q.d) ? q.d : plan?.date;

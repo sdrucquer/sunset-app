@@ -8,7 +8,7 @@ import { goingOut } from "@/lib/outPhone";
 import { deviceId } from "@/lib/photoPhone";
 
 type Reply = { error?: string; date: string; lost: number; off: number; said: string; saw: string; used: boolean };
-const show = (t: number) => new Date(t).toLocaleTimeString("en-US", { timeZone: "America/New_York", hour: "numeric", minute: "2-digit", second: "2-digit" });
+const show = (t: number) => new Date(t).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", second: "2-digit" });
 
 /** The tap is what matters, so it comes first. Which spot can wait. */
 export default function SunGone({ spots, start }: { spots: { id: string; name: string }[]; start?: string }) {

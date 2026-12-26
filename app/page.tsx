@@ -58,7 +58,7 @@ async function lastTrip(home: Home, now: Date) {
 async function NextScreen({ when }: { when: When }) {
   const [{ now, kind, home, day, plans, picks, mine, ratings, days, forecast, missed }, homeLabel, crew, here, stars] = await Promise.all([loadNext(when), readHomeLabel(), myPlans(), isHere(), readStars()]);
   const tooFar = picks.length > 0 && picks.every(({ plan: p }) => p.driveReal && p.driveMin > 120);
-  const word = dayWord(day.date, "long", now);
+  const word = dayWord(day.date, "long", now, day.tz);
   const shown = [...picks, ...mine.map((plan) => ({ plan, tag: plan.spot.tag }))];
   // The one to go for, and the rest below it. Nothing leads once every one of them is out of reach.
   const top = shown.find(({ plan }) => plan.last >= now);
@@ -68,7 +68,7 @@ async function NextScreen({ when }: { when: When }) {
   const minsTo = (t: Date) => Math.round((t.getTime() - now.getTime()) / 60000);
   const away = (p: Plan) => `${p.driveMin === 0 ? "Right at home" : `${p.driveMin} min drive`}${p.hikeMin > 0 ? ` · ${p.hikeMin} min ${p.spot.walkWord}` : ""}`;
   const hours = (p: Plan) => p.spot.private ? null : kind === "sunrise" ? "Check hours first" : p.spot.accessOk ? null : "Check closing time first";
-  const official = sunDay(home, "sunset", todayYmd(now)).time.getTime();
+  const official = sunDay(home, "sunset", todayYmd(now, day.tz)).time.getTime();
   const trip = await lastTrip(home, now);
   const watching = now.getTime() > official - 45 * 60000 && now.getTime() < official + 20 * 60000;
 
@@ -85,7 +85,7 @@ async function NextScreen({ when }: { when: When }) {
             </Link>
           </div>
           <span className="label" style={{ color: "#E2D2E8", marginTop: 6 }}>
-            {word}&rsquo;s {kind} · {clockAp(day.time)}
+            {word}&rsquo;s {kind} · {clockAp(day.time, day.tz)}
           </span>
           <h1 className="display" style={{ fontSize: 31, lineHeight: "34px", maxWidth: 282 }}>{forecast ? forecast.headline : "Here's when to leave."}</h1>
           {forecast ? (
@@ -106,7 +106,7 @@ async function NextScreen({ when }: { when: When }) {
         <nav className="days" aria-label="Pick a day">
           {days.map((d) => (
             <Link key={d.date} href={`/?k=${kind}&d=${d.date}`} replace scroll={false} aria-current={d.date === day.date ? "true" : undefined}>
-              <span className="d">{dayWord(d.date, "short", now)}</span>
+              <span className="d">{dayWord(d.date, "short", now, day.tz)}</span>
               <span className="w">{d.forecast?.word ?? "–"}</span>
               <GlowStrip score={d.forecast?.score ?? 0} faded={d.forecast?.early} />
             </Link>
@@ -153,7 +153,7 @@ async function NextScreen({ when }: { when: When }) {
                     <span style={{ width: 96 }}><GlowStrip score={rating.score} faded={rating.early} /></span>
                   </span>
                 )}
-                <LeaveIn leaveIso={plan.leave.toISOString()} lastIso={plan.last.toISOString()} time={clockAp(plan.leave)} startMin={minsTo(plan.leave)} lastMin={minsTo(plan.last)} home={plan.driveMin === 0} />
+                <LeaveIn leaveIso={plan.leave.toISOString()} lastIso={plan.last.toISOString()} time={clockAp(plan.leave, plan.tz)} startMin={minsTo(plan.leave)} lastMin={minsTo(plan.last)} home={plan.driveMin === 0} />
                 <span className="sub" style={{ fontSize: 15 }}>{away(plan)}</span>
                 {hours(plan) && <span className="note" style={{ color: "#FFC56B" }}>{hours(plan)}</span>}
               </span>
@@ -179,7 +179,7 @@ async function NextScreen({ when }: { when: When }) {
               </span>
               <span className="pick-time">
                 <span className="note" style={{ fontSize: 12 }}>{gone ? "Too late" : plan.leave < now ? "Leave now" : plan.driveMin === 0 ? "Head out by" : "Leave by"}</span>
-                <strong style={{ fontSize: 24, lineHeight: "28px" }}>{plan.leaveStr} <small>{ampm(plan.leave)}</small></strong>
+                <strong style={{ fontSize: 24, lineHeight: "28px" }}>{plan.leaveStr} <small>{ampm(plan.leave, plan.tz)}</small></strong>
               </span>
             </Link>
           );

@@ -10,6 +10,7 @@ type Place = Pin & { name: string; where: string };
 export type Pins = { view: Pin | null; park: Pin | null };
 
 const STREETS = { url: "https://tile.openstreetmap.org/{z}/{x}/{y}.png", options: { maxZoom: 19, attribution: "© OpenStreetMap" } };
+const SPAIN = { url: "https://www.ign.es/wmts/pnoa-ma?service=WMTS&request=GetTile&version=1.0.0&layer=OI.OrthoimageCoverage&style=default&tilematrixset=GoogleMapsCompatible&tilematrix={z}&tilerow={y}&tilecol={x}&format=image/jpeg", options: { maxNativeZoom: 19, maxZoom: 19, attribution: "PNOA © IGN, CC BY 4.0" } };
 const SATELLITE = { url: "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/tile/{z}/{y}/{x}", options: { maxNativeZoom: 16, maxZoom: 19, attribution: "USGS" } };
 
 // Move the map until the marker in the middle is right, then set that as the place to stand or to park.
@@ -50,7 +51,7 @@ export default function PinMap({ pins, onChange, onNamed }: { pins: Pins; onChan
   useEffect(() => {
     if (!ready || !map.current || !L.current) return;
     tiles.current?.remove();
-    const t = satellite ? SATELLITE : STREETS;
+    const t = satellite ? (map.current.getCenter().lng > -30 ? SPAIN : SATELLITE) : STREETS;
     tiles.current = L.current.tileLayer(t.url, t.options).addTo(map.current);
   }, [ready, satellite]);
 

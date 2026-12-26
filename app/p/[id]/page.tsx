@@ -70,7 +70,7 @@ export default async function PlanPage({ params, searchParams }: Params) {
   const maybe = group("maybe");
   const asked = group("asked");
   const out = group("out");
-  const word = dayWord(plan.date, "long", now);
+  const word = dayWord(plan.date, "long", now, times.tz);
   const when = word === "Today" ? (kind === "sunset" ? "Tonight" : "This morning") : word === "Tomorrow" ? "Tomorrow" : dayLabel(plan.date);
   const left = chance(times, now);
   const message = `${kind === "sunset" ? "Sunset" : "Sunrise"} at ${plan.spotName} ${whenWords(plan.date, kind)}. You in?`;
@@ -124,7 +124,7 @@ export default async function PlanPage({ params, searchParams }: Params) {
           <section className="stack" style={{ gap: 14 }}>
             <div className="leaveby">
               <span className="label">{!hasHome ? "Be there by" : left === "now" ? "Leave now, planned for" : left !== "time" ? "You needed to leave by" : times.driveMin === 0 ? "Head out by" : "You leave by"}</span>
-              <span className="figure">{hasHome ? times.leaveStr : times.parkStr}<small>{ampm(hasHome ? times.leave : times.park)}</small></span>
+              <span className="figure">{hasHome ? times.leaveStr : times.parkStr}<small>{ampm(hasHome ? times.leave : times.park, times.tz)}</small></span>
             </div>
             <p className="sub" style={{ marginTop: -6 }}>
               {hasHome && times.driveMin > 0 ? `${times.driveMin} min drive, then ` : ""}{times.hikeMin > 0 ? `${times.hikeMin} min ${spot.walkWord === "hike" ? "hike" : "walk"}. ` : ""}{kind === "sunset" ? `The sun's gone at ${clockAp(times.ridge)}.` : `First color at ${clockAp(times.atView)}.`}

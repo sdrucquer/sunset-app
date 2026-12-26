@@ -1,6 +1,419 @@
 [
  {
   "spot": {
+   "id": "templo-de-debod",
+   "name": "Templo de Debod",
+   "town": "Madrid",
+   "tag": "",
+   "blurb": "A real Egyptian temple on a hill in the middle of Madrid, with a lookout behind it over the big park to the west.",
+   "park": {
+    "lat": 40.42406,
+    "lon": -3.71605
+   },
+   "view": {
+    "lat": 40.4239,
+    "lon": -3.71875
+   },
+   "coordSource": "Lookout from OpenStreetMap. The arrival pin is the park entrance on Calle de Ferraz. Not checked on the ground.",
+   "parkAt": "the park entrance on Calle de Ferraz",
+   "walkWord": "walk",
+   "fallbackHikeMin": 4,
+   "fallbackEarlyMin": 10,
+   "trees": {
+    "heightM": 10,
+    "clearM": 400
+   },
+   "settleMin": 20,
+   "trail": {
+    "metres": 294,
+    "climb": 0
+   },
+   "sunrise": {
+    "ok": false,
+    "note": "Looks west, away from the sunrise"
+   },
+   "access": "Gardens are free to walk into, with no closing time posted",
+   "accessOk": true,
+   "accessSource": "Madrid tourism lists free access, checked Dec 26, 2026",
+   "facts": [
+    "Madrid's most famous sunset, so it gets busy. Come early for the railing",
+    "Many cars can't drive into central Madrid, so take the metro",
+    "Metro: Plaza de España or Ventura Rodríguez",
+    "The temple itself closes earlier and on Mondays. The view doesn't need a ticket"
+   ],
+   "mapsQuery": "Templo de Debod, Calle de Ferraz 1, 28008 Madrid",
+   "photo": {
+    "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Templo_de_Debod_al_atardecer.JPG?width=960",
+    "credit": "Photo: Adrian Diez",
+    "link": "https://commons.wikimedia.org/wiki/File:Templo_de_Debod_al_atardecer.JPG",
+    "licence": {
+     "name": "CC BY-SA 3.0",
+     "url": "https://creativecommons.org/licenses/by-sa/3.0/"
+    }
+   }
+  },
+  "verdict": "strong",
+  "why": "The classic. Wide open to the west all year in a rough hill check, and the temple reflecting in its pool is half the show.",
+  "sources": [
+   {
+    "label": "Official Madrid tourism: temple gardens",
+    "url": "https://www.esmadrid.com/en/tourist-information/jardines-del-templo-de-debod"
+   },
+   {
+    "label": "Official Madrid tourism: best sunsets",
+    "url": "https://www.esmadrid.com/puestas-de-sol-madrid"
+   }
+  ]
+ },
+ {
+  "spot": {
+   "id": "cerro-del-tio-pio",
+   "name": "Cerro del Tío Pío",
+   "town": "Madrid",
+   "tag": "",
+   "blurb": "Grassy hills with the whole Madrid skyline in front of you. Bring a blanket and something to eat.",
+   "park": {
+    "lat": 40.39733,
+    "lon": -3.65516
+   },
+   "view": {
+    "lat": 40.39583,
+    "lon": -3.65663
+   },
+   "coordSource": "Hilltop viewpoint from OpenStreetMap. There are several; this is the one furthest west. Not checked on the ground.",
+   "parkAt": "Calle de Benjamín Palencia",
+   "walkWord": "walk",
+   "fallbackHikeMin": 6,
+   "fallbackEarlyMin": 5,
+   "trees": {
+    "heightM": 8,
+    "clearM": 300
+   },
+   "settleMin": 20,
+   "trail": {
+    "metres": 387,
+    "climb": 5
+   },
+   "sunrise": {
+    "ok": false,
+    "note": "Looks west, away from the sunrise"
+   },
+   "access": "Open park, all day and night",
+   "accessOk": true,
+   "accessSource": "Madrid guides list it as open 24 hours, checked Dec 26, 2026",
+   "facts": [
+    "Locals call it the park of the seven hills, more or less",
+    "Metro: Portazgo or Buenos Aires",
+    "Any of the hilltops works, so walk around and pick yours"
+   ],
+   "mapsQuery": "Parque del Cerro del Tío Pío, Calle de Benjamín Palencia 2, 28038 Madrid"
+  },
+  "verdict": "strong",
+  "why": "Many locals call this the best view in the city: the sun drops right behind the skyline. High, open and free, with nothing in the way all year.",
+  "sources": [
+   {
+    "label": "Time Out: Cerro del Tío Pío",
+    "url": "https://www.timeout.es/madrid/es/que-hacer/cerro-del-tio-pio"
+   },
+   {
+    "label": "Hours and address",
+    "url": "https://www.madridhappypeople.com/ocio-madrid/cerro-del-tio-pio-madrid/"
+   }
+  ]
+ },
+ {
+  "spot": {
+   "id": "las-vistillas",
+   "name": "Las Vistillas",
+   "town": "Madrid",
+   "tag": "",
+   "blurb": "A small garden on the edge of the old town, looking west past the cathedral, with terraces for a drink after.",
+   "park": {
+    "lat": 40.41209,
+    "lon": -3.71559
+   },
+   "view": {
+    "lat": 40.41302,
+    "lon": -3.71423
+   },
+   "coordSource": "Garden viewpoint and parking from OpenStreetMap. Not checked on the ground.",
+   "parkAt": "the car park by the garden",
+   "walkWord": "walk",
+   "fallbackHikeMin": 3,
+   "fallbackEarlyMin": 10,
+   "trees": {
+    "heightM": 12,
+    "clearM": 200
+   },
+   "settleMin": 20,
+   "trail": {
+    "metres": 199,
+    "climb": 0
+   },
+   "sunrise": {
+    "ok": false,
+    "note": "Looks west, away from the sunrise"
+   },
+   "access": "Garden is free to walk into. Hours not confirmed",
+   "accessOk": false,
+   "accessSource": "No official hours found, checked Dec 26, 2026",
+   "facts": [
+    "Easy to pair with dinner in La Latina",
+    "Nobody has checked how much the trees block, so move along the edge",
+    "Many cars can't drive into central Madrid, so take the metro"
+   ],
+   "mapsQuery": "Jardín de las Vistillas, 28005 Madrid"
+  },
+  "verdict": "strong",
+  "why": "The easy one if you're already in the old town. City tourism names it among Madrid's best sunsets.",
+  "sources": [
+   {
+    "label": "Official Madrid tourism: best sunsets",
+    "url": "https://www.esmadrid.com/puestas-de-sol-madrid"
+   },
+   {
+    "label": "Where to watch the sunset in Madrid",
+    "url": "https://www.riu.com/blog/donde-ver-el-atardecer-en-madrid/"
+   }
+  ]
+ },
+ {
+  "spot": {
+   "id": "dehesa-de-la-villa",
+   "name": "Dehesa de la Villa",
+   "town": "Madrid",
+   "tag": "",
+   "blurb": "A wild pine park with a lookout toward the mountains. Where locals go when Debod is packed.",
+   "park": {
+    "lat": 40.45952,
+    "lon": -3.71921
+   },
+   "view": {
+    "lat": 40.45431,
+    "lon": -3.72421
+   },
+   "coordSource": "Lookout at Cerro de los Locos and the park entrance from OpenStreetMap. Not checked on the ground.",
+   "parkAt": "the park entrance on Calle de Francos Rodríguez",
+   "walkWord": "walk",
+   "fallbackHikeMin": 13,
+   "fallbackEarlyMin": 10,
+   "trees": {
+    "heightM": 10,
+    "clearM": 250
+   },
+   "settleMin": 20,
+   "trail": {
+    "metres": 887,
+    "climb": 0
+   },
+   "sunrise": {
+    "ok": false,
+    "note": "Looks west, away from the sunrise"
+   },
+   "access": "City park. Hours not confirmed",
+   "accessOk": false,
+   "accessSource": "No official hours found, checked Dec 26, 2026",
+   "facts": [
+    "Gently downhill on an old road closed to cars, so it's uphill on the way back",
+    "Bring a light for the way back",
+    "Metro: Francos Rodríguez or Valdezarza"
+   ],
+   "mapsQuery": "Dehesa de la Villa, Calle de Francos Rodríguez, 28039 Madrid",
+   "photo": {
+    "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Dehesa_de_la_Villa%2C_Madrid.jpg?width=960",
+    "credit": "Photo: Coralma",
+    "link": "https://commons.wikimedia.org/wiki/File:Dehesa_de_la_Villa%2C_Madrid.jpg",
+    "licence": {
+     "name": "CC0",
+     "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+    }
+   }
+  },
+  "verdict": "strong",
+  "why": "Quieter than the others, with the Guadarrama mountains on the horizon. City tourism lists its lookout for sunsets.",
+  "sources": [
+   {
+    "label": "Official Madrid tourism: best sunsets",
+    "url": "https://www.esmadrid.com/puestas-de-sol-madrid"
+   },
+   {
+    "label": "Madrid tourism: viewpoints",
+    "url": "https://www.esmadrid.com/miradores-madrid"
+   }
+  ]
+ },
+ {
+  "spot": {
+   "id": "mirador-de-paracuellos",
+   "name": "Mirador de Paracuellos",
+   "town": "Paracuellos de Jarama",
+   "tag": "",
+   "blurb": "High on a bluff outside the city: planes landing below you, the Madrid towers beyond, mountains to the north.",
+   "park": {
+    "lat": 40.50719,
+    "lon": -3.53332
+   },
+   "view": {
+    "lat": 40.50771,
+    "lon": -3.53524
+   },
+   "coordSource": "Lookout and parking from OpenStreetMap. Not checked on the ground.",
+   "parkAt": "the lot beside Parque Picón del Cura",
+   "walkWord": "walk",
+   "fallbackHikeMin": 3,
+   "fallbackEarlyMin": 5,
+   "trees": {
+    "heightM": 3,
+    "clearM": 1000
+   },
+   "settleMin": 20,
+   "trail": {
+    "metres": 194,
+    "climb": 0
+   },
+   "sunrise": {
+    "ok": false,
+    "note": "Looks west, away from the sunrise"
+   },
+   "access": "Town park. Hours not confirmed",
+   "accessOk": false,
+   "accessSource": "No official hours found, checked Dec 26, 2026",
+   "facts": [
+    "Great for kids and plane spotters",
+    "It's on a windy edge, so bring a layer",
+    "About 30 minutes from the center by car"
+   ],
+   "mapsQuery": "Parque Picón del Cura, Paracuellos de Jarama, Madrid"
+  },
+  "verdict": "strong",
+  "why": "The best one by car. It sits well above everything to the west, so the sun goes right down to the horizon behind the city.",
+  "sources": [
+   {
+    "label": "Sixt: viewpoints around Madrid",
+    "url": "https://www.sixt.es/magazine/viajes/5-miradores-de-madrid-impresionantes"
+   },
+   {
+    "label": "Todo Sobre Madrid: Mirador Picón del Cura",
+    "url": "https://todosobremadrid.com/que-hacer/mirador-picon-del-cura/"
+   }
+  ]
+ },
+ {
+  "spot": {
+   "id": "silla-de-felipe-ii",
+   "name": "Silla de Felipe II",
+   "town": "San Lorenzo de El Escorial",
+   "tag": "",
+   "blurb": "Seats carved into the rock where the king is said to have watched his great monastery being built.",
+   "park": {
+    "lat": 40.56808,
+    "lon": -4.15276
+   },
+   "view": {
+    "lat": 40.56854,
+    "lon": -4.15254
+   },
+   "coordSource": "Rock and parking from OpenStreetMap. Not checked on the ground.",
+   "parkAt": "the lot at the end of Carretera de la Herrería",
+   "walkWord": "walk",
+   "fallbackHikeMin": 3,
+   "fallbackEarlyMin": 45,
+   "trees": {
+    "heightM": 8,
+    "clearM": 150
+   },
+   "settleMin": 20,
+   "trail": {
+    "metres": 88,
+    "climb": 4
+   },
+   "sunrise": {
+    "ok": false,
+    "note": "Nobody has checked the view that way yet"
+   },
+   "access": "Open hillside. Hours not confirmed",
+   "accessOk": false,
+   "accessSource": "No official hours found, checked Dec 26, 2026",
+   "facts": [
+    "The mountains take the sun a good while before sunset, so this is about the light on the monastery",
+    "About an hour from Madrid",
+    "Uneven granite, so watch your step"
+   ],
+   "mapsQuery": "Silla de Felipe II, San Lorenzo de El Escorial, Madrid",
+   "photo": {
+    "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Silla_de_Felipe_II.jpg?width=960",
+    "credit": "Photo: Esetena",
+    "link": "https://commons.wikimedia.org/wiki/File:Silla_de_Felipe_II.jpg",
+    "licence": {
+     "name": "CC BY-SA 3.0",
+     "url": "https://creativecommons.org/licenses/by-sa/3.0/"
+    }
+   }
+  },
+  "verdict": "maybe",
+  "why": "A beautiful place, and regional tourism recommends it at sunset, but the mountains to the west are high. A rough check says the sun goes well over half an hour early. Go for the view, not for the sun itself.",
+  "sources": [
+   {
+    "label": "Madrid region tourism: Silla de Felipe II",
+    "url": "https://www.visitmadrid.es/silla-felipe-ii-mirador-historico-san-lorenzo-escorial"
+   }
+  ]
+ },
+ {
+  "spot": {
+   "id": "mirador-del-valle-toledo",
+   "name": "Mirador del Valle",
+   "town": "Toledo",
+   "tag": "",
+   "blurb": "The postcard view of Toledo: the whole old city on its hill, wrapped by the river, turning gold.",
+   "park": {
+    "lat": 39.85009,
+    "lon": -4.02132
+   },
+   "view": {
+    "lat": 39.85037,
+    "lon": -4.02251
+   },
+   "coordSource": "Lookout and parking from OpenStreetMap. Not checked on the ground.",
+   "parkAt": "the small lot by the Ermita del Valle",
+   "walkWord": "walk",
+   "fallbackHikeMin": 2,
+   "fallbackEarlyMin": 15,
+   "trees": {
+    "heightM": 3,
+    "clearM": 150
+   },
+   "settleMin": 20,
+   "trail": {
+    "metres": 108,
+    "climb": 0
+   },
+   "sunrise": {
+    "ok": false,
+    "note": "Nobody has checked the view that way yet"
+   },
+   "access": "Roadside lookout. Hours not confirmed",
+   "accessOk": false,
+   "accessSource": "No official hours found, checked Dec 26, 2026",
+   "facts": [
+    "You look north at the city, so watch it change color rather than the sun",
+    "Best from spring to early fall. In winter the hillside beside you hides the sun",
+    "Watch for cars: it's right on the ring road",
+    "Over an hour from Madrid"
+   ],
+   "mapsQuery": "Mirador del Valle, Carretera de Circunvalación, Toledo"
+  },
+  "verdict": "maybe",
+  "why": "One of Spain's great views, and worth the drive on a clear evening. It's a city-turning-gold spot more than a sun-on-the-horizon spot.",
+  "sources": [
+   {
+    "label": "Lookout on OpenStreetMap",
+    "url": "https://www.openstreetmap.org/node/2092210074"
+   }
+  ]
+ },
+ {
+  "spot": {
    "id": "reading-pagoda",
    "name": "Reading Pagoda",
    "town": "Reading",

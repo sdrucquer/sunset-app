@@ -1,7 +1,6 @@
 import { destination, type LatLon } from "./geo";
 import { sunAt } from "./horizon";
 import { HOUR, getJson } from "./net";
-import { TZ } from "./constants";
 import { clock, daysBetween, todayYmd, type SunDay } from "./sun";
 
 /**
@@ -45,16 +44,16 @@ export type Forecast = {
 
 type Hourly = { time: string[]; [k: string]: (number | null)[] | string[] };
 
-function hourIndex(h: Hourly, when: Date): number {
+function hourIndex(h: Hourly, when: Date, tz: string): number {
   // Open-Meteo returns local times like 2026-12-21T16:00. Find the hour the sunset falls in.
-  const fmt = new Intl.DateTimeFormat("sv-SE", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false });
+  const fmt = new Intl.DateTimeFormat("sv-SE", { timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false });
   return h.time.indexOf(fmt.format(new Date(Math.floor(when.getTime() / 3600000) * 3600000)).replace(" ", "T"));
 }
 
 /** The value at the sunset minute, blended between the hours either side. */
-function valueAt(h: Hourly | undefined, k: string, when: Date): number | null {
+function valueAt(h: Hourly | undefined, k: string, when: Date, tz: string): number | null {
   if (!h?.time) return null;
-  const i = hourIndex(h, when);
+  const i = hourIndex(h, when, tz);
   if (i < 0) return null;
   const list = h[k] as (number | null)[] | undefined;
   const a = list?.[i];
@@ -82,10 +81,10 @@ export function levelFor(score: number): { level: Level; word: string } {
  * Sunsethue's own quality forecast, as a second opinion. Switched on by setting
  * SUNSETHUE_API_KEY in the project's environment variables.
  */
-async function sunsethueScore(at: LatLon, sunset: Date, kind: SunDay["kind"]): Promise<number | null> {
+async function sunsethueScore(at: LatLon, sunset: Date, kind: SunDay["kind"], tz: string): Promise<number | null> {
   const key = process.env.SUNSETHUE_API_KEY;
   if (!key) return null;
-  const date = new Intl.DateTimeFormat("en-CA", { timeZone: TZ }).format(sunset);
+  const date = new Intl.DateTimeFormat("en-CA", { timeZone: tz }).format(sunset);
   // The service forecasts on a 0.25 degree grid, so snapping to it gives the same answer
   // while letting everyone in the area share one lookup and stay inside the daily quota.
   const snap = (v: number) => (Math.round(v * 4) / 4).toFixed(2);
@@ -128,38 +127,38 @@ function skyIcon(code: number | null, cloud: number, rain: number): { icon: SkyI
 const FULL_DAYS = 3;
 
 export async function getForecast(at: LatLon, day: SunDay, now: Date = new Date()): Promise<Forecast | null> {
-  const { kind, time: sunset } = day;
+  const { kind, time: sunset, tz } = day;
   const word = kind;
-  const early = daysBetween(todayYmd(now), day.date) > FULL_DAYS;
+  const early = daysBetween(todayYmd(now, tz), day.date) > FULL_DAYS;
   const az = sunAt(sunset, at).azimuth;
   // The light arrives low from beyond the horizon, so cloud along the sun's path matters as
   // much as cloud overhead. Three points out toward the sun, not one.
   const path = [60, 130, 250].map((km) => destination(at, az, km * 1000));
   const vars = "cloud_cover_low,cloud_cover_mid,cloud_cover_high,visibility,relative_humidity_2m,precipitation_probability,cloud_cover,temperature_2m,apparent_temperature,wind_speed_10m,weather_code";
-  const base = (ps: LatLon[], v: string) => `https://api.open-meteo.com/v1/forecast?latitude=${ps.map((p) => p.lat.toFixed(1)).join(",")}&longitude=${ps.map((p) => p.lon.toFixed(1)).join(",")}&hourly=${v}&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=${encodeURIComponent(TZ)}&forecast_days=9`;
+  const base = (ps: LatLon[], v: string) => `https://api.open-meteo.com/v1/forecast?latitude=${ps.map((p) => p.lat.toFixed(1)).join(",")}&longitude=${ps.map((p) => p.lon.toFixed(1)).join(",")}&hourly=${v}&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=${encodeURIComponent(tz)}&forecast_days=9`;
   const [here, away, air, hue] = await Promise.all([
     getJson<{ hourly: Hourly }>(base([at], vars), HOUR),
     getJson<{ hourly: Hourly }[]>(base(path, "cloud_cover_low,cloud_cover_mid"), HOUR),
-    getJson<{ hourly: Hourly }>(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${at.lat.toFixed(1)}&longitude=${at.lon.toFixed(1)}&hourly=aerosol_optical_depth&timezone=${encodeURIComponent(TZ)}&forecast_days=5`, HOUR),
-    early ? null : sunsethueScore(at, sunset, kind),
+    getJson<{ hourly: Hourly }>(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${at.lat.toFixed(1)}&longitude=${at.lon.toFixed(1)}&hourly=aerosol_optical_depth&timezone=${encodeURIComponent(tz)}&forecast_days=5`, HOUR),
+    early ? null : sunsethueScore(at, sunset, kind, tz),
   ]);
   const h = here?.hourly;
-  if (!h?.time || hourIndex(h, sunset) < 0) return null;
-  const low = valueAt(h, "cloud_cover_low", sunset);
-  const mid = valueAt(h, "cloud_cover_mid", sunset);
-  const high = valueAt(h, "cloud_cover_high", sunset);
+  if (!h?.time || hourIndex(h, sunset, tz) < 0) return null;
+  const low = valueAt(h, "cloud_cover_low", sunset, tz);
+  const mid = valueAt(h, "cloud_cover_mid", sunset, tz);
+  const high = valueAt(h, "cloud_cover_high", sunset, tz);
   // Missing cloud data must not read as a clear sky.
   if (low == null || mid == null || high == null) return null;
-  const rain = valueAt(h, "precipitation_probability", sunset) ?? 0;
-  const humidity = valueAt(h, "relative_humidity_2m", sunset) ?? 60;
-  const visKm = (valueAt(h, "visibility", sunset) ?? 20000) / 1000;
+  const rain = valueAt(h, "precipitation_probability", sunset, tz) ?? 0;
+  const humidity = valueAt(h, "relative_humidity_2m", sunset, tz) ?? 60;
+  const visKm = (valueAt(h, "visibility", sunset, tz) ?? 20000) / 1000;
   const mean = (k: string): number | null => {
-    const v = (Array.isArray(away) ? away : []).map((p) => valueAt(p.hourly, k, sunset)).filter((n): n is number => n != null);
+    const v = (Array.isArray(away) ? away : []).map((p) => valueAt(p.hourly, k, sunset, tz)).filter((n): n is number => n != null);
     return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null;
   };
   const westLow = mean("cloud_cover_low");
   const westMid = mean("cloud_cover_mid");
-  const aod = valueAt(air?.hourly, "aerosol_optical_depth", sunset);
+  const aod = valueAt(air?.hourly, "aerosol_optical_depth", sunset, tz);
 
   const canvasCover = Math.min(100, high * 0.6 + mid * 0.8);
   // The best skies have cloud at more than one height. One layer alone, or a solid sheet of high cloud, scores lower.
@@ -230,7 +229,7 @@ export async function getForecast(at: LatLon, day: SunDay, now: Date = new Date(
     : level === "magic" ? "This one looks like magic. Go." : level === "great" ? "Looks like a great one. Go see it." : level === "good" ? `A decent ${word}. Worth it if you're free.` : "Probably a dud. Save your legs.";
 
   // The light show peaks a little after a sunset, and a little before a sunrise.
-  const peak = clock(new Date(sunset.getTime() + (kind === "sunset" ? 10 : -10) * 60000));
+  const peak = clock(new Date(sunset.getTime() + (kind === "sunset" ? 10 : -10) * 60000), tz);
   const sentence =
     rain >= 50 ? `Rain is likely around ${kind}. Color only if it breaks.`
     : gap <= 0.35 ? `Low cloud toward the ${side} will probably block the light.`
@@ -242,19 +241,19 @@ export async function getForecast(at: LatLon, day: SunDay, now: Date = new Date(
     : gap > 0.7 ? `Some cloud to catch color and a clear ${side}. Could light up around ${peak}.`
     : `Some cloud to catch color, but the ${side} isn't fully clear.`;
 
-  const cloud = valueAt(h, "cloud_cover", sunset);
-  const tempF = valueAt(h, "temperature_2m", sunset);
+  const cloud = valueAt(h, "cloud_cover", sunset, tz);
+  const tempF = valueAt(h, "temperature_2m", sunset, tz);
   const weather: Weather | null =
-    tempF == null ? null : { ...skyIcon(((h.weather_code as (number | null)[] | undefined) ?? [])[hourIndex(h, sunset)] ?? null, cloud ?? canvasCover, rain), tempF: Math.round(tempF), feelsF: Math.round(valueAt(h, "apparent_temperature", sunset) ?? tempF), windMph: Math.round(valueAt(h, "wind_speed_10m", sunset) ?? 0), rain: Math.round(rain), cloud: Math.round(cloud ?? canvasCover) };
+    tempF == null ? null : { ...skyIcon(((h.weather_code as (number | null)[] | undefined) ?? [])[hourIndex(h, sunset, tz)] ?? null, cloud ?? canvasCover, rain), tempF: Math.round(tempF), feelsF: Math.round(valueAt(h, "apparent_temperature", sunset, tz) ?? tempF), windMph: Math.round(valueAt(h, "wind_speed_10m", sunset, tz) ?? 0), rain: Math.round(rain), cloud: Math.round(cloud ?? canvasCover) };
 
   // Seven half hours: two hours of daylight side, one hour of the dark side.
   const HALF = 30 * 60000;
   const near = kind === "sunset" ? Math.floor(sunset.getTime() / HALF) * HALF : Math.ceil(sunset.getTime() / HALF) * HALF;
   const moments = Array.from({ length: 7 }, (_, n) => new Date(near + (n - (kind === "sunset" ? 4 : 2)) * HALF)).flatMap((time): Moment[] => {
-    const c = valueAt(h, "cloud_cover", time);
-    const t = valueAt(h, "temperature_2m", time);
+    const c = valueAt(h, "cloud_cover", time, tz);
+    const t = valueAt(h, "temperature_2m", time, tz);
     if (c == null || t == null) return [];
-    return [{ time, altitude: sunAt(time, at).altitude, cloud: Math.round(c), rain: Math.round(valueAt(h, "precipitation_probability", time) ?? 0), tempF: Math.round(t) }];
+    return [{ time, altitude: sunAt(time, at).altitude, cloud: Math.round(c), rain: Math.round(valueAt(h, "precipitation_probability", time, tz) ?? 0), tempF: Math.round(t) }];
   });
-  return { early, sentence, weather, moments, score, level, word: shown, headline, factors, updated: new Date().toISOString(), hourLabel: clock(sunset), ours, sunsethue: hue };
+  return { early, sentence, weather, moments, score, level, word: shown, headline, factors, updated: new Date().toISOString(), hourLabel: clock(sunset, tz), ours, sunsethue: hue };
 }

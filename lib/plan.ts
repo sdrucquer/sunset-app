@@ -1,4 +1,3 @@
-import { TZ } from "./constants";
 import { correction } from "./checks";
 import { distance } from "./geo";
 import { compass, horizonFrom, sunEdge, type Horizon } from "./horizon";
@@ -12,6 +11,8 @@ const MIN = 60 * 1000;
 export type Plan = {
   spot: Spot;
   kind: Kind;
+  /** The time zone at the spot. */
+  tz: string;
   date: string;
   driveMin: number;
   driveKm: number;
@@ -53,9 +54,9 @@ export type Plan = {
 
 export const PACES: Record<string, number> = { easy: 1.25, average: 1, quick: 0.8 };
 
-function isRushHour(when: Date): boolean {
-  const day = new Intl.DateTimeFormat("en-US", { timeZone: TZ, weekday: "short" }).format(when);
-  const hour = Number(new Intl.DateTimeFormat("en-US", { timeZone: TZ, hour: "numeric", hourCycle: "h23" }).format(when));
+function isRushHour(when: Date, tz: string): boolean {
+  const day = new Intl.DateTimeFormat("en-US", { timeZone: tz, weekday: "short" }).format(when);
+  const hour = Number(new Intl.DateTimeFormat("en-US", { timeZone: tz, hour: "numeric", hourCycle: "h23" }).format(when));
   return day !== "Sat" && day !== "Sun" && ((hour >= 15 && hour < 19) || (hour >= 7 && hour < 9));
 }
 
@@ -82,12 +83,13 @@ export async function planFor(spot: Spot, day: SunDay, home: Home, pace = 1): Pr
   const atView = kind === "sunset" ? new Date(ridge.getTime() - settleMin * MIN) : new Date(here.time.getTime() - FIRST_COLOR_MIN * MIN);
   const park = new Date(atView.getTime() - hikeMin * MIN);
   // The drive data has no live traffic, so weekday rush-hour drives get a 15% cushion.
-  const rushHour = isRushHour(park);
+  const rushHour = isRushHour(park, here.tz);
   const driveMin = rushHour ? Math.round(drive.minutes * 1.15) : drive.minutes;
   const leave = new Date(park.getTime() - driveMin * MIN);
   return {
     spot,
     kind,
+    tz: here.tz,
     date,
     driveMin,
     driveKm: drive.km,
@@ -112,12 +114,12 @@ export async function planFor(spot: Spot, day: SunDay, home: Home, pace = 1): Pr
     ridge,
     official: here.time,
     twilight: here.twilight,
-    leaveStr: clock(leave),
-    parkStr: clock(park),
-    atViewStr: clock(atView),
-    ridgeStr: clock(ridge),
-    officialStr: clock(here.time),
-    twilightStr: clock(here.twilight),
+    leaveStr: clock(leave, here.tz),
+    parkStr: clock(park, here.tz),
+    atViewStr: clock(atView, here.tz),
+    ridgeStr: clock(ridge, here.tz),
+    officialStr: clock(here.time, here.tz),
+    twilightStr: clock(here.twilight, here.tz),
   };
 }
 

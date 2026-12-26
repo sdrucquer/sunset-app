@@ -39,7 +39,7 @@ async function Week({ k }: { k?: string }) {
           <p className="sub">The weather service didn&rsquo;t answer. Leave-by times still work. Try again in a few minutes.</p>
         ) : best ? (
           <p className="sub">
-            Best of the week: <strong className="gold">{dayWord(best.day.date)}</strong>. {best.forecast!.early ? "It's still far off, so check back closer to the day." : best.forecast!.sentence}
+            Best of the week: <strong className="gold">{dayWord(best.day.date, "long", new Date(), best.day.tz)}</strong>. {best.forecast!.early ? "It's still far off, so check back closer to the day." : best.forecast!.sentence}
           </p>
         ) : (
           <p className="sub">Nothing special in sight. Cloud changes fast, so check back tomorrow.</p>
@@ -48,7 +48,7 @@ async function Week({ k }: { k?: string }) {
           {days.map(({ day, forecast: f }) => (
             <li key={day.date} className={best?.day.date === day.date ? "best" : undefined}>
               <Link href={`/forecast/${day.date}?k=${kind}`}>
-                <span className="d">{dayWord(day.date, "short")}<small>{clock(day.time)}</small></span>
+                <span className="d">{dayWord(day.date, "short", new Date(), day.tz)}<small>{clock(day.time, day.tz)}</small></span>
                 {f?.weather ? <WeatherIcon icon={f.weather.icon} label={f.weather.label} /> : <span />}
                 <span className="t">{f?.weather ? `${f.weather.tempF}°` : ""}</span>
                 {f ? <GlowStrip score={f.score} faded={f.early} /> : <span />}

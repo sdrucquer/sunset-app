@@ -2,7 +2,7 @@ import type { Moment } from "@/lib/forecast";
 import { clock, type Kind } from "@/lib/sun";
 
 /** The sky half hour by half hour around the event: the sun's height, then cloud, rain and temperature. */
-export default function SunHours({ moments, official, kind }: { moments: Moment[]; official: Date; kind: Kind }) {
+export default function SunHours({ moments, official, kind, tz }: { tz: string; moments: Moment[]; official: Date; kind: Kind }) {
   if (moments.length < 3) return null;
   const n = moments.length;
   const W = n * 48;
@@ -14,7 +14,7 @@ export default function SunHours({ moments, official, kind }: { moments: Moment[
   const near = moments.reduce((best, m, i) => (Math.abs(m.time.getTime() - official.getTime()) < Math.abs(moments[best].time.getTime() - official.getTime()) ? i : best), 0);
   return (
     <div className="hours">
-      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`The sun ${kind === "sunset" ? "going down" : "coming up"} at ${clock(official)}`}>
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`The sun ${kind === "sunset" ? "going down" : "coming up"} at ${clock(official, tz)}`}>
         {["#2A1A47", "#4A2260", "#872C62", "#C4414F", "#EC683B"].map((c, i) => (
           <rect key={c} y={[0, 24, 42, 56, 67][i]} width={W} height={H} fill={c} />
         ))}
@@ -26,7 +26,7 @@ export default function SunHours({ moments, official, kind }: { moments: Moment[
       </svg>
       <table>
         <thead>
-          <tr>{moments.map((m, i) => <th key={i} scope="col" className={i === near ? "now" : undefined}>{clock(m.time)}</th>)}</tr>
+          <tr>{moments.map((m, i) => <th key={i} scope="col" className={i === near ? "now" : undefined}>{clock(m.time, tz)}</th>)}</tr>
         </thead>
         <tbody>
           <tr className="name"><th colSpan={n} scope="rowgroup">Cloud</th></tr>
