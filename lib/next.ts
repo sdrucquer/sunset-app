@@ -5,6 +5,7 @@ import { planFor, type Plan } from "./plan";
 import { findSpot, mySpots, publicSpots } from "./allSpots";
 import { around } from "./areas";
 import { choosePicks } from "./picks";
+import { kindFor } from "./spots";
 import { primeDrives } from "./travel";
 import { addDays, daysBetween, isYmd, parseKind, sunDay, todayYmd, type Home, type Kind, type SunDay } from "./sun";
 
@@ -72,11 +73,12 @@ export async function loadNext({ k, d }: When = {}, now: Date = new Date()) {
   return { now, kind, home, day, plans, picks: choosePicks(plans.filter((p) => !p.spot.private), ratings, now), mine: plans.filter((p) => p.spot.private), ratings, days, forecast: days.find((x) => x.date === day.date)?.forecast ?? null, missed: asked ? null : next.missed };
 }
 
-/** One spot on one day. Without a date it is today's until that is over, then tomorrow's. */
+/** One spot on one day. Without a date it is today's until that is over, then tomorrow's. A sunset-only spot always gets its sunset. */
 export async function loadSpotPlan(id: string, { k, d }: When = {}, now: Date = new Date()) {
   const spot = await findSpot(id);
   if (!spot) return null;
-  const [kind, home, pace] = await Promise.all([readKind(k), readHome(), readPace()]);
+  const [asked, home, pace] = await Promise.all([readKind(k), readHome(), readPace()]);
+  const kind = kindFor(spot, asked);
   if (isYmd(d)) {
     const day = sunDay(home, kind, d);
     const plan = await planFor(spot, day, home, pace);

@@ -55,7 +55,7 @@ export default async function TrailPage({ params, searchParams }: { params: Prom
         <Link href={plan.kind === "sunset" && new Date() < plan.ridge ? `/gone?spot=${spot.id}` : `/after/${spot.id}${whenQuery(day)}`} className="btn" style={{ marginTop: 6 }}>
           I made it
         </Link>
-        <p className="note" style={{ textAlign: "center" }}>The drawing above is an illustration. The real trail map comes next.</p>
+        <p className="note" style={{ textAlign: "center" }}>The drawing isn&rsquo;t a map. We don&rsquo;t have a trail map yet, so check the park&rsquo;s own map or signs before you set off.</p>
         <TestNote estimated={!plan.terrainReal} />
       </main>
     </>
