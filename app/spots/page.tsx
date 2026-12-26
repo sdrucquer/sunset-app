@@ -11,7 +11,7 @@ import WhereFrom from "@/components/WhereFrom";
 import { isHere, readHomeLabel } from "@/lib/home";
 import Stars from "@/components/Stars";
 import { readStars } from "@/lib/stars";
-import { loadNext, type SpotRating } from "@/lib/next";
+import { loadNext, notFor, type SpotRating } from "@/lib/next";
 import type { Plan } from "@/lib/plan";
 import { clockAp, dayWord, type Kind, type SunDay, whenQuery } from "@/lib/sun";
 
@@ -28,6 +28,8 @@ export default async function SpotsPage({ searchParams }: { searchParams: Promis
     </Suspense>
   );
 }
+
+const whyNot = (spot: Plan["spot"]) => (spot.private ? "Marked as a sunset spot" : spot.sunrise.note);
 
 type Row = { plan: Plan; rating: SpotRating | null; day: SunDay };
 
@@ -61,6 +63,9 @@ async function SpotList({ query: { f = "", s } }: { query: Query }) {
     })
     .sort((a, b) => (f === "top" ? rated(b) - rated(a) : f === "best" ? best(b) - best(a) : 0) || drive(a) - drive(b));
 
+  // Places that don't work for the chosen end of the day stay in the list, at the bottom, with the reason.
+  const rest = only && (f === "" || f === "near" || f === "mine") ? (await notFor(only, both[0].home)).filter((x) => (f === "near" ? x.driveMin < 20 : f === "mine" ? x.spot.private : true)) : [];
+
   const link = (next: Query) => {
     const q = new URLSearchParams(Object.entries({ s, f, ...next }).filter((x): x is [string, string] => Boolean(x[1])));
     return `/spots${q.size ? `?${q}` : ""}`;
@@ -84,7 +89,7 @@ async function SpotList({ query: { f = "", s } }: { query: Query }) {
           {filters.map((x) => <Link key={x.id} href={link({ f: x.id })} replace scroll={false} aria-current={f === x.id ? "true" : undefined}>{x.label}</Link>)}
         </div>
         <WhereFrom from={homeLabel} here={here} />
-        {shown.length === 0 && <p className="sub">{f === "mine" ? "No private spots yet. Add one, like your own backyard. Keep it to yourself or share it with a few people." : "No spots match that yet. Try another filter, or add one you know."}</p>}
+        {shown.length === 0 && rest.length === 0 && <p className="sub">{f === "mine" ? "No private spots yet. Add one, like your own backyard. Keep it to yourself or share it with a few people." : "No spots match that yet. Try another filter, or add one you know."}</p>}
         {shown.map((r) => {
           const { spot, driveMin, hikeMin } = r[0].plan;
           const hours = spot.private ? null : only === "sunrise" ? "Check hours first" : spot.accessOk ? null : "Check closing time first";
@@ -110,9 +115,33 @@ async function SpotList({ query: { f = "", s } }: { query: Query }) {
                   <span className="go">{plan.driveMin === 0 ? "Out by" : "Leave"} <strong>{clockAp(plan.leave)}</strong></span>
                 </Link>
               ))}
+              {!only && !r.some((x) => x.plan.kind === "sunrise") && <p className="when why"><span>Sunrise</span><span>{whyNot(spot)}</span></p>}
             </article>
           );
         })}
+        {rest.length > 0 && (
+          <section className="stack" style={{ gap: 12, marginTop: 10 }}>
+            <div className="stack" style={{ gap: 2 }}>
+              <h2 className="h2">{only === "sunrise" ? "Sunset only for now" : "Sunrise only"}</h2>
+              <p className="sub">{only === "sunrise" ? "Not places for the morning, and here’s why." : "Not places for the evening."}</p>
+            </div>
+            {rest.map(({ spot, driveMin }) => (
+              <article key={spot.id} className="card place rest">
+                <Link href={`/spot/${spot.id}?k=${only === "sunrise" ? "sunset" : "sunrise"}`} className="top">
+                  <span className="thumb" style={spot.photo ? { backgroundImage: `url("${spot.photo.src}")` } : undefined}>
+                    {!spot.photo && <Sky height={390} mood={only === "sunrise" ? "tonight" : "sunrise"} />}
+                    {spot.id.startsWith("mine-") && <MineCover id={spot.id} />}
+                  </span>
+                  <span className="stack" style={{ gap: 3, minWidth: 0, flex: 1 }}>
+                    <span className="display" style={{ fontSize: 16, lineHeight: "20px", fontWeight: 600 }}>{spot.private && <Lock />}{spot.name}</span>
+                    <span className="note">{driveMin === 0 ? "Right here" : `${driveMin} min drive`}</span>
+                    <span className="note" style={{ color: "var(--soft)" }}>{only === "sunrise" ? whyNot(spot) : "This one faces the morning"}</span>
+                  </span>
+                </Link>
+              </article>
+            ))}
+          </section>
+        )}
         <Link href="/suggest" className="btn ghost" style={{ borderStyle: "dashed" }}>Add a spot</Link>
         <TestNote estimated={shown.some((r) => r.some(({ plan: p }) => !p.driveReal || !p.terrainReal))} />
       </main>
