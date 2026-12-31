@@ -212,6 +212,16 @@ a, button, label, summary { touch-action: manipulation; -webkit-tap-highlight-co
 .mapbtn { position: absolute; z-index: 500; top: 10px; min-height: 44px; padding: 0 13px; border: 0; border-radius: 12px; background: var(--ink); color: var(--cream); font-size: 13px; font-weight: 600; }
 .pinmap .pinned { display: flex !important; align-items: center; justify-content: center; border-radius: 9px; background: var(--ink); color: var(--gold); border: 1.5px solid var(--gold); font-size: 12px; font-weight: 700; box-sizing: border-box; }
 
+/* The trail on a map */
+.trailmap { position: relative; height: calc(360px + env(safe-area-inset-top)); flex-shrink: 0; overflow: hidden; background: var(--surface); isolation: isolate; }
+.trailmap .leaflet-container { background: var(--surface); font: inherit; }
+.trailmap .leaflet-control-attribution { font-size: 10px; }
+.trailmap .pinned { display: flex !important; align-items: center; justify-content: center; border-radius: 9px; background: var(--ink); color: var(--gold); border: 1.5px solid var(--gold); font-size: 12px; font-weight: 700; box-sizing: border-box; }
+.trailmap .mapbtn { top: calc(14px + env(safe-area-inset-top)); right: 16px; }
+.trailsteps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.trailsteps li { display: grid; grid-template-columns: 58px 1fr; gap: 10px; font-size: 15px; line-height: 21px; }
+.trailsteps b { color: var(--gold); font-weight: 600; font-size: 14px; }
+
 /* People */
 .face { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; border-radius: 999px; font-family: var(--display); font-weight: 700; line-height: 1; color: var(--ink); }
 .face.more { background: var(--line); color: var(--soft); font-family: var(--ui); font-weight: 600; }
