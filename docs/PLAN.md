@@ -43,7 +43,8 @@ What makes it different from other sunset apps: it combines the forecast, the ti
 - Private spots ("Just me" when adding a spot): the list lives on the person's phone (cookie plus browser copy). The server works out times and forgets the location. The kept hills carry no coordinates. "Send to family" makes a link; the person gets their own copy, which can't be taken back.
 - Review page (`/review`, linked from You): first visitor sets the passcode. Shows spots people sent in and the screened candidates in `lib/candidates.json`. Approved spots go live without a deploy (`approved_spots` table). Delete the "review" row in `app_config` to reset the passcode.
 - Reviews from Google or AllTrails are never copied in. Spots link out to them.
-- Still not built: tree height data, trail maps, a spots map.
+- Trail maps (`lib/trailMaps.ts`): the walking screen shows a real map and written steps for spots in that list, Monocacy Hill first. Lines come from OpenStreetMap, because Google's walking route there goes the long way around. The "Show where I am" dot stays on the phone. Set `walked` once one of us has followed the route.
+- Still not built: tree height data, trail maps for the other spots, a spots map.
 
 ## Plans, shared lists and friends (built 22 Dec 2026)
 
