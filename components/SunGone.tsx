@@ -14,6 +14,8 @@ const show = (t: number) => new Date(t).toLocaleTimeString("en-US", { timeZone: 
 export default function SunGone({ spots, start }: { spots: { id: string; name: string }[]; start?: string }) {
   const [at, setAt] = useState<number | null>(null);
   const [spot, setSpot] = useState(start ?? "");
+  // Once a spot is picked the long list folds away, so Save is right there.
+  const [picking, setPicking] = useState(!start);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [reply, setReply] = useState<Reply | null>(null);
@@ -97,6 +99,7 @@ export default function SunGone({ spots, start }: { spots: { id: string; name: s
       </div>
     );
   }
+  const picked = spots.find((s) => s.id === spot);
   return (
     <div className="stack" style={{ gap: 20 }}>
       <div className="stack" style={{ gap: 6 }}>
@@ -105,11 +108,21 @@ export default function SunGone({ spots, start }: { spots: { id: string; name: s
         <button type="button" className="quiet-link" style={{ alignSelf: "flex-start", padding: 0 }} onClick={() => mark(null)}>Tapped by mistake? Start again</button>
       </div>
       <div className="stack" style={{ gap: 10 }}>
-        <h2 className="h2">Where are you?</h2>
-        {spots.map((s) => <button key={s.id} type="button" className="choice" aria-pressed={spot === s.id} onClick={() => { setSpot(s.id); setError(""); }} style={{ minHeight: 52, padding: "0 16px", textAlign: "left" }}>{s.name}</button>)}
+        <h2 className="h2">{picked && !picking ? "You're at" : "Where are you?"}</h2>
+        {picked && !picking ? (
+          <button type="button" className="choice" aria-label={`${picked.name}. Change spot`} onClick={() => setPicking(true)} style={{ minHeight: 52, padding: "0 16px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, textAlign: "left" }}>
+            <span>{picked.name}</span>
+            <span className="note" style={{ flexShrink: 0 }}>Change</span>
+          </button>
+        ) : (
+          <>
+            <p className="note">Tap your spot, then save.</p>
+            {spots.map((s) => <button key={s.id} type="button" className="choice" aria-pressed={spot === s.id} onClick={() => { setSpot(s.id); setPicking(false); setError(""); window.scrollTo({ top: 0 }); }} style={{ minHeight: 52, padding: "0 16px", textAlign: "left" }}>{s.name}</button>)}
+          </>
+        )}
       </div>
       {error && <p className="status error" role="alert">{error}</p>}
-      <button type="button" className="btn" onClick={save} disabled={busy}>{busy ? "Saving…" : "Save it"}</button>
+      {picked && !picking && <button type="button" className="btn" onClick={save} disabled={busy}>{busy ? "Saving…" : "Save it"}</button>}
     </div>
   );
 }
